@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, Plus, Trash2, Pencil, ChevronDown, ImageUp } from "lucide-react";
 import type { Course } from "@/lib/academy-data";
 import { useCourses } from "@/lib/courses-store";
@@ -29,6 +29,7 @@ export function CourseEditor({ course }: { course: Course }) {
   const [coverError, setCoverError] = useState("");
   const [lessonNotice, setLessonNotice] = useState("");
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
 
   const [newUnitTitle, setNewUnitTitle] = useState("");
   const [openUnitId, setOpenUnitId] = useState<string | null>(null);
@@ -90,7 +91,9 @@ export function CourseEditor({ course }: { course: Course }) {
         </div>
       )}
       {/* Course meta */}
-      <div className="space-y-2">
+      <div className="space-y-4">
+        <div>
+        <label htmlFor={`${id}-cover`} className="mb-2 block text-sm font-bold">صورة الغلاف (بوستر الكورس)</label>
         <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-subtle)]">
           <div className="relative grid aspect-[16/5] place-items-center overflow-hidden">
             {coverPreview ? (
@@ -101,7 +104,7 @@ export function CourseEditor({ course }: { course: Course }) {
                 <span className="text-sm">لم تتم إضافة صورة للكورس</span>
               </div>
             )}
-            <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverChange} className="hidden" />
+            <input id={`${id}-cover`} ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverChange} className="sr-only" />
             <button type="button" disabled={coverUploading} onClick={() => coverInputRef.current?.click()} className="absolute bottom-3 end-3 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-90 disabled:opacity-60">
               <ImageUp size={17} />
               {coverUploading ? "جاري رفع الصورة..." : coverPreview ? "تغيير صورة الكورس" : "رفع صورة للكورس"}
@@ -109,60 +112,85 @@ export function CourseEditor({ course }: { course: Course }) {
           </div>
           {coverError && <p className="px-4 py-2 text-sm font-bold text-red-500">{coverError}</p>}
         </div>
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={saveMeta}
-          placeholder="عنوان الكورس"
-          className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-        />
-        <input
-          type="number"
-          min="0"
-          value={price}
-          onChange={(e) => {
-            setPrice(e.target.value);
-            if (Number(e.target.value) <= 0) setRequiresSubscription(false);
-          }}
-          onBlur={saveMeta}
-          placeholder="سعر الكورس بالجنيه"
-          className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-        />
-        <input
-          type="text"
-          value={subtitle}
-          onChange={(e) => setSubtitle(e.target.value)}
-          onBlur={saveMeta}
-          placeholder="وصف مختصر"
-          className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        </div>
+        <div>
+          <label htmlFor={`${id}-title`} className="mb-1.5 block text-sm font-bold">عنوان الكورس</label>
           <input
+            id={`${id}-title`}
             type="text"
-            value={instructorName}
-            onChange={(e) => setInstructorName(e.target.value)}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             onBlur={saveMeta}
-            placeholder="اسم المدرب"
-            className="h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-          <input
-            type="text"
-            value={instructorTitle}
-            onChange={(e) => setInstructorTitle(e.target.value)}
-            onBlur={saveMeta}
-            placeholder="وصف المدرب"
-            className="h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+            placeholder="عنوان الكورس"
+            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
           />
         </div>
-        <textarea
-          value={instructorBio}
-          onChange={(e) => setInstructorBio(e.target.value)}
-          onBlur={saveMeta}
-          placeholder="نبذة عن المدرب"
-          rows={2}
-          className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] resize-none"
-        />
+        <div>
+          <label htmlFor={`${id}-price`} className="mb-1.5 block text-sm font-bold">السعر بالجنيه المصري</label>
+          <input
+            id={`${id}-price`}
+            type="number"
+            min="0"
+            value={price}
+            onChange={(e) => {
+              setPrice(e.target.value);
+              if (Number(e.target.value) <= 0) setRequiresSubscription(false);
+            }}
+            onBlur={saveMeta}
+            placeholder="سعر الكورس بالجنيه"
+            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+          />
+        </div>
+        <div>
+          <label htmlFor={`${id}-subtitle`} className="mb-1.5 block text-sm font-bold">وصف مختصر</label>
+          <input
+            id={`${id}-subtitle`}
+            type="text"
+            value={subtitle}
+            onChange={(e) => setSubtitle(e.target.value)}
+            onBlur={saveMeta}
+            placeholder="وصف مختصر"
+            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+          />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor={`${id}-iname`} className="mb-1.5 block text-sm font-bold">اسم المدرب</label>
+            <input
+              id={`${id}-iname`}
+              type="text"
+              value={instructorName}
+              onChange={(e) => setInstructorName(e.target.value)}
+              onBlur={saveMeta}
+              placeholder="اسم المدرب"
+              className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-ititle`} className="mb-1.5 block text-sm font-bold">لقب المدرب</label>
+            <input
+              id={`${id}-ititle`}
+              type="text"
+              value={instructorTitle}
+              onChange={(e) => setInstructorTitle(e.target.value)}
+              onBlur={saveMeta}
+              placeholder="وصف المدرب"
+              className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor={`${id}-ibio`} className="mb-2 block text-sm font-bold">نبذة عن المدرب</label>
+          <textarea
+            id={`${id}-ibio`}
+            value={instructorBio}
+            onChange={(e) => setInstructorBio(e.target.value)}
+            onBlur={saveMeta}
+            placeholder="نبذة عن المدرب"
+            rows={2}
+            className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] resize-none"
+          />
+        </div>
         <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
           <input
             type="checkbox"
@@ -313,8 +341,10 @@ export function CourseEditor({ course }: { course: Course }) {
           })}
         </div>
 
-        <form onSubmit={handleAddUnit} className="flex gap-2 mt-2">
+        <label htmlFor={`${id}-newunit`} className="mt-4 mb-1.5 block text-sm font-bold">عنوان الوحدة الجديدة</label>
+        <form onSubmit={handleAddUnit} className="flex gap-2">
           <input
+            id={`${id}-newunit`}
             type="text"
             value={newUnitTitle}
             onChange={(e) => setNewUnitTitle(e.target.value)}

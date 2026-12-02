@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ChevronLeft, Plus, Trash2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, Plus, Trash2, X, ImageUp } from "lucide-react";
 import { useCourses } from "@/lib/courses-store";
 
+const inputClass =
+  "w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]";
+const labelClass = "mb-1.5 block text-sm font-bold";
+
 export function CoursesPanel() {
-  const { courses, addCourse, deleteCourse, loadAdminCourses } = useCourses();
+  const { courses, addCourse, updateCourse, deleteCourse, loadAdminCourses } = useCourses();
   const navigate = useNavigate();
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -16,16 +21,69 @@ export function CoursesPanel() {
   const [requiresSubscription, setRequiresSubscription] = useState(true);
   const [price, setPrice] = useState("1999");
   const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState("");
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
 
   useEffect(() => {
     loadAdminCourses().catch(() => setError("تعذر تحميل الكورسات.")).finally(() => setLoading(false));
   }, []);
 
+  // Free the object URL when the preview changes or the panel unmounts
+  useEffect(() => {
+    if (!coverPreview) return;
+    return () => URL.revokeObjectURL(coverPreview);
+  }, [coverPreview]);
+
+  function closeModal() {
+    if (submitting) return; // don't abandon an in-flight create
+    setShowAddForm(false);
+    setFormError("");
+  }
+
+  // Close on Escape
+  useEffect(() => {
+    if (!showAddForm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeModal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showAddForm, submitting]);
+
+  // Lock body scroll while the modal is open
+  useEffect(() => {
+    if (!showAddForm) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showAddForm]);
+
+  function resetForm() {
+    setTitle("");
+    setSubtitle("");
+    setInstructorName("");
+    setInstructorTitle("");
+    setInstructorBio("");
+    setRequiresSubscription(true);
+    setPrice("1999");
+    setCoverFile(null);
+    setCoverPreview("");
+    setFormError("");
+  }
+
   async function handleAddCourse(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+    setFormError("");
     setError("");
+    setSubmitting(true);
+
     let course;
     try {
       course = await addCourse({
@@ -38,17 +96,30 @@ export function CoursesPanel() {
         price: Number(price) || 0,
       });
     } catch {
-      setError("تعذر إضافة الكورس.");
+      setFormError("تعذر إضافة الكورس.");
+      setSubmitting(false);
       return;
     }
-    setTitle("");
-    setSubtitle("");
-    setInstructorName("");
-    setInstructorTitle("");
-    setInstructorBio("");
-    setRequiresSubscription(true);
-    setPrice("1999");
+
+    // Upload the cover (if any) right after creation
+    let coverFailed = false;
+    if (coverFile) {
+      try {
+        await updateCourse(course.id, { coverImageFile: coverFile });
+      } catch {
+        coverFailed = true;
+      }
+    }
+
+    setSubmitting(false);
     setShowAddForm(false);
+    resetForm();
+
+    if (coverFailed) {
+      // Stay on the list so the message is visible; the course itself was created.
+      setError(`تم إنشاء كورس "${course.title}" لكن تعذر رفع صورة الغلاف. ارفعها من صفحة تعديل الكورس.`);
+      return;
+    }
     navigate(`/admin/courses/${course.id}`);
   }
 
@@ -58,7 +129,7 @@ export function CoursesPanel() {
         <p className="text-sm text-[var(--color-muted)]">{courses.length} كورس</p>
         <button
           type="button"
-          onClick={() => setShowAddForm((s) => !s)}
+          onClick={() => setShowAddForm(true)}
           className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity"
         >
           <Plus size={15} />
@@ -69,78 +140,203 @@ export function CoursesPanel() {
       {loading && <p className="text-sm text-[var(--color-muted)] mb-4">جاري التحميل...</p>}
       {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
 
-      {showAddForm && (
-        <form
-          onSubmit={handleAddCourse}
-          className="space-y-2 p-4 mb-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]"
-        >
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="عنوان الكورس"
-            required
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-          <input
-            type="number"
-            min="0"
-            value={price}
-            onChange={(e) => {
-              setPrice(e.target.value);
-              if (Number(e.target.value) <= 0) setRequiresSubscription(false);
-            }}
-            placeholder="سعر الكورس بالجنيه"
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-          <input
-            type="text"
-            value={subtitle}
-            onChange={(e) => setSubtitle(e.target.value)}
-            placeholder="وصف مختصر"
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={instructorName}
-              onChange={(e) => setInstructorName(e.target.value)}
-              placeholder="اسم المدرب"
-              className="h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-            />
-            <input
-              type="text"
-              value={instructorTitle}
-              onChange={(e) => setInstructorTitle(e.target.value)}
-              placeholder="وصف المدرب"
-              className="h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-            />
-          </div>
-          <textarea
-            value={instructorBio}
-            onChange={(e) => setInstructorBio(e.target.value)}
-            placeholder="نبذة عن المدرب"
-            rows={2}
-            className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] resize-none"
-          />
-          <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={requiresSubscription}
-              disabled={Number(price) <= 0}
-              onChange={(e) => setRequiresSubscription(e.target.checked)}
-              className="w-4 h-4 accent-[var(--color-primary)]"
-            />
-            {Number(price) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
-          </label>
-          <button
-            type="submit"
-            className="h-9 px-4 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity"
+      <AnimatePresence>
+        {showAddForm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeModal}
+            className="fixed inset-0 z-[80] bg-black/50 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto"
           >
-            إضافة الكورس
-          </button>
-        </form>
-      )}
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${id}-heading`}
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl my-10 bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)]">
+                <h2 id={`${id}-heading`} className="text-lg font-bold" style={{ fontFamily: "var(--font-display)" }}>
+                  إضافة كورس جديد
+                </h2>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="إغلاق"
+                  className="grid place-items-center w-8 h-8 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
+                >
+                  <X size={16} strokeWidth={1.75} />
+                </button>
+              </div>
+
+              <form onSubmit={handleAddCourse} className="p-6 space-y-5">
+                {/* Cover upload */}
+                <div>
+                  <label htmlFor={`${id}-cover`} className="mb-2 block text-sm font-bold">
+                    صورة الغلاف (بوستر الكورس)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => coverInputRef.current?.click()}
+                    className="relative w-full overflow-hidden rounded-xl border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg)] aspect-[16/7] grid place-items-center hover:border-[var(--color-primary)] transition-colors"
+                  >
+                    {coverPreview ? (
+                      <>
+                        <img src={coverPreview} alt="معاينة الغلاف" className="absolute inset-0 w-full h-full object-cover" />
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                          <span className="block text-xs text-white text-center">اضغط لتغيير الصورة</span>
+                        </span>
+                      </>
+                    ) : (
+                      <span className="flex flex-col items-center gap-2 text-[var(--color-muted)]">
+                        <ImageUp size={28} strokeWidth={1.5} />
+                        <span className="text-sm font-bold">اضغط لرفع صورة الغلاف</span>
+                        <span className="text-xs">JPG, PNG, أو WEBP · الحجم الأمثل 16:7</span>
+                      </span>
+                    )}
+                  </button>
+                  <input
+                    id={`${id}-cover`}
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = ""; // allow re-selecting the same file
+                      if (!file) return;
+                      setCoverFile(file);
+                      setCoverPreview(URL.createObjectURL(file)); // previous URL revoked by the effect
+                    }}
+                    className="sr-only"
+                  />
+                </div>
+
+                {/* Title */}
+                <div>
+                  <label htmlFor={`${id}-title`} className={labelClass}>
+                    عنوان الكورس <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id={`${id}-title`}
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="مثال: التصوير بالموبايل من الصفر"
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* Price */}
+                <div>
+                  <label htmlFor={`${id}-price`} className={labelClass}>السعر بالجنيه المصري</label>
+                  <input
+                    id={`${id}-price`}
+                    type="number"
+                    min="0"
+                    value={price}
+                    onChange={(e) => {
+                      setPrice(e.target.value);
+                      if (Number(e.target.value) <= 0) setRequiresSubscription(false);
+                    }}
+                    placeholder="0 لجعل الكورس مجاني"
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* Subtitle */}
+                <div>
+                  <label htmlFor={`${id}-subtitle`} className={labelClass}>وصف مختصر</label>
+                  <input
+                    id={`${id}-subtitle`}
+                    type="text"
+                    value={subtitle}
+                    onChange={(e) => setSubtitle(e.target.value)}
+                    placeholder="سطر واحد يظهر تحت عنوان الكورس"
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* Instructor name + title */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor={`${id}-iname`} className={labelClass}>اسم المدرب</label>
+                    <input
+                      id={`${id}-iname`}
+                      type="text"
+                      value={instructorName}
+                      onChange={(e) => setInstructorName(e.target.value)}
+                      placeholder="مثال: محمود شريف"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`${id}-ititle`} className={labelClass}>لقب المدرب</label>
+                    <input
+                      id={`${id}-ititle`}
+                      type="text"
+                      value={instructorTitle}
+                      onChange={(e) => setInstructorTitle(e.target.value)}
+                      placeholder="مثال: مصور محترف"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                {/* Instructor bio */}
+                <div>
+                  <label htmlFor={`${id}-ibio`} className="mb-2 block text-sm font-bold">نبذة عن المدرب</label>
+                  <textarea
+                    id={`${id}-ibio`}
+                    value={instructorBio}
+                    onChange={(e) => setInstructorBio(e.target.value)}
+                    placeholder="سطرين أو تلاتة عن خبرة المدرب"
+                    rows={3}
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-sm resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                  />
+                </div>
+
+                {/* Requires subscription */}
+                <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={requiresSubscription}
+                    disabled={Number(price) <= 0}
+                    onChange={(e) => setRequiresSubscription(e.target.checked)}
+                    className="w-4 h-4 accent-[var(--color-primary)]"
+                  />
+                  {Number(price) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
+                </label>
+
+                {formError && <p role="alert" className="text-sm text-red-500">{formError}</p>}
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-dashed border-[var(--color-border)]">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    disabled={submitting}
+                    className="h-10 px-5 rounded-full border border-[var(--color-border)] text-sm font-bold hover:bg-[var(--color-subtle)] transition-colors disabled:opacity-50"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="h-10 px-6 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                  >
+                    {submitting ? (coverFile ? "جاري الإضافة ورفع الغلاف..." : "جاري الإضافة...") : "إضافة الكورس"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="space-y-3">
         {courses.map((course) => (
