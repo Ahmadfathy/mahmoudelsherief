@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, FileAudio, FileImage, FileText, ImagePlus, LoaderCircle, Upload, X } from "lucide-react";
 import type { Lesson, LessonResourceLink, LessonResourceFile } from "@/lib/academy-data";
 import { friendlyApiError } from "@/lib/api";
@@ -53,6 +53,7 @@ export function LessonEditorForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
   const resourceInputRef = useRef<HTMLInputElement>(null);
   const thumbnailInputRef = useRef<HTMLInputElement>(null);
   const hasStoredVideo = Boolean(initial?.videoPath);
@@ -185,33 +186,45 @@ export function LessonEditorForm({
       onSubmit={handleSubmit}
       className="space-y-2 p-3 rounded-lg bg-[var(--color-subtle)] border border-[var(--color-border)]"
     >
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="عنوان الدرس"
-        required
-        className="w-full h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
-      />
+      <div>
+        <label htmlFor={`${fieldId}-title`} className="mb-1.5 block text-sm font-bold">عنوان الدرس</label>
+        <input
+          id={`${fieldId}-title`}
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="عنوان الدرس"
+          required
+          className="w-full h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
+        />
+      </div>
       <div className="flex gap-2">
-        <input
-          type="text"
-          value={videoUrl}
-          onChange={(e) => {
-            setVideoUrl(e.target.value);
-            setUploadedFileName(null);
-            setVideoFile(undefined);
-          }}
-          placeholder="رابط الفيديو (يوتيوب/فيميو/mp4)"
-          className="flex-1 h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
-        />
-        <input
-          type="text"
-          value={durationLabel}
-          onChange={(e) => setDurationLabel(e.target.value)}
-          placeholder="المدة (12:30)"
-          className="w-28 h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
-        />
+        <div className="flex-1 min-w-0">
+          <label htmlFor={`${fieldId}-video`} className="mb-1.5 block text-sm font-bold">رابط الفيديو</label>
+          <input
+            id={`${fieldId}-video`}
+            type="text"
+            value={videoUrl}
+            onChange={(e) => {
+              setVideoUrl(e.target.value);
+              setUploadedFileName(null);
+              setVideoFile(undefined);
+            }}
+            placeholder="رابط الفيديو (يوتيوب/فيميو/mp4)"
+            className="w-full h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
+          />
+        </div>
+        <div className="w-28 shrink-0">
+          <label htmlFor={`${fieldId}-duration`} className="mb-1.5 block text-sm font-bold">المدة</label>
+          <input
+            id={`${fieldId}-duration`}
+            type="text"
+            value={durationLabel}
+            onChange={(e) => setDurationLabel(e.target.value)}
+            placeholder="المدة (12:30)"
+            className="w-full h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
+          />
+        </div>
       </div>
       <div>
         <input
@@ -270,24 +283,32 @@ export function LessonEditorForm({
         )}
         <p className="mt-2 text-xs text-[var(--color-muted)]">JPG أو PNG أو WebP — الحد الأقصى 5 ميجابايت، والمقاس المقترح 1280×720.</p>
       </div>
-      <textarea
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="وصف الدرس (اختياري)"
-        rows={2}
-        className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)] resize-none"
-      />
+      <div>
+        <label htmlFor={`${fieldId}-description`} className="mb-2 block text-sm font-bold">وصف الدرس</label>
+        <textarea
+          id={`${fieldId}-description`}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="وصف الدرس (اختياري)"
+          rows={2}
+          className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)] resize-none"
+        />
+      </div>
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3">
         <input type="checkbox" checked={isPreview} onChange={(event) => setIsPreview(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]" />
         <span><strong className="block text-sm">عرض هذا الدرس مجانًا</strong><small className="mt-0.5 block text-xs text-[var(--color-muted)]">يستطيع أي شخص مشاهدة الفيديو بدون شراء الكورس، بينما تظل ملفات الدرس محمية.</small></span>
       </label>
-      <textarea
-        value={linksText}
-        onChange={(e) => setLinksText(e.target.value)}
-        placeholder={"روابط — سطر لكل رابط بصيغة: العنوان|الرابط"}
-        rows={2}
-        className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)] resize-none font-mono"
-      />
+      <div>
+        <label htmlFor={`${fieldId}-links`} className="mb-2 block text-sm font-bold">روابط إضافية</label>
+        <textarea
+          id={`${fieldId}-links`}
+          value={linksText}
+          onChange={(e) => setLinksText(e.target.value)}
+          placeholder={"روابط — سطر لكل رابط بصيغة: العنوان|الرابط"}
+          rows={2}
+          className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)] resize-none font-mono"
+        />
+      </div>
       <div className="rounded-lg border-2 border-dashed border-[var(--color-border)] bg-[var(--color-card)] p-3">
         <input
           ref={resourceInputRef}
