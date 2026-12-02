@@ -54,9 +54,10 @@ export function CourseEditor({ course }: { course: Course }) {
       {/* Split grid: units/lessons (right in RTL) + sticky info card (left in RTL) */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-8">
 
-      {/* MAIN area — units & lessons */}
+      {/* MAIN area — units & lessons, wrapped in its own card to visually match the info card */}
       <div className="min-w-0">
-        <div className="mb-4">
+        <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl p-5 md:p-6">
+        <div className="mb-5 pb-4 border-b border-[var(--color-border)]">
           <h2 className="text-xl md:text-2xl font-black text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
             الوحدات والدروس
           </h2>
@@ -202,6 +203,7 @@ export function CourseEditor({ course }: { course: Course }) {
             إضافة وحدة
           </button>
         </form>
+        </div>
       </div>
 
       {/* STICKY INFO CARD — read-only display + edit button */}
