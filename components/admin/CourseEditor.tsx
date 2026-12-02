@@ -1,13 +1,12 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { CheckCircle2, Plus, Trash2, Pencil, ChevronDown, ImageUp } from "lucide-react";
 import type { Course } from "@/lib/academy-data";
 import { useCourses } from "@/lib/courses-store";
 import { LessonEditorForm } from "./LessonEditorForm";
-import { friendlyApiError } from "@/lib/api";
+import { CourseMetaModal } from "./CourseMetaModal";
 
 export function CourseEditor({ course }: { course: Course }) {
   const {
-    updateCourse,
     addUnit,
     updateUnit,
     deleteUnit,
@@ -16,19 +15,8 @@ export function CourseEditor({ course }: { course: Course }) {
     deleteLesson,
   } = useCourses();
 
-  const [title, setTitle] = useState(course.title);
-  const [subtitle, setSubtitle] = useState(course.subtitle);
-  const [requiresSubscription, setRequiresSubscription] = useState(course.requiresSubscription);
-  const [price, setPrice] = useState(String(course.price ?? 0));
-  const [isPublished, setIsPublished] = useState(course.isPublished ?? false);
-  const [instructorName, setInstructorName] = useState(course.instructor.name);
-  const [instructorTitle, setInstructorTitle] = useState(course.instructor.title);
-  const [instructorBio, setInstructorBio] = useState(course.instructor.bio);
-  const [coverPreview, setCoverPreview] = useState(course.coverImageUrl ?? "");
-  const [coverUploading, setCoverUploading] = useState(false);
-  const [coverError, setCoverError] = useState("");
   const [lessonNotice, setLessonNotice] = useState("");
-  const coverInputRef = useRef<HTMLInputElement>(null);
+  const [metaModalOpen, setMetaModalOpen] = useState(false);
   const id = useId();
 
   const [newUnitTitle, setNewUnitTitle] = useState("");
@@ -44,17 +32,6 @@ export function CourseEditor({ course }: { course: Course }) {
     return () => window.clearTimeout(timeout);
   }, [lessonNotice]);
 
-  function saveMeta() {
-    updateCourse(course.id, {
-      title,
-      subtitle,
-      requiresSubscription: Number(price) > 0 && requiresSubscription,
-      price: Number(price) || 0,
-      isPublished,
-      instructor: { name: instructorName, title: instructorTitle, bio: instructorBio },
-    });
-  }
-
   function handleAddUnit(e: React.FormEvent) {
     e.preventDefault();
     if (!newUnitTitle.trim()) return;
@@ -62,25 +39,8 @@ export function CourseEditor({ course }: { course: Course }) {
     setNewUnitTitle("");
   }
 
-  async function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const localPreview = URL.createObjectURL(file);
-    setCoverPreview(localPreview);
-    setCoverUploading(true);
-    setCoverError("");
-    try {
-      const updated = await updateCourse(course.id, { coverImageFile: file });
-      setCoverPreview(updated.coverImageUrl ?? localPreview);
-    } catch (uploadError) {
-      setCoverPreview(course.coverImageUrl ?? "");
-      setCoverError(friendlyApiError(uploadError, "تعذر رفع صورة الكورس."));
-    } finally {
-      URL.revokeObjectURL(localPreview);
-      setCoverUploading(false);
-      event.target.value = "";
-    }
-  }
+  const price = course.price ?? 0;
+  const lessonsCount = course.units.reduce((n, u) => n + u.lessons.length, 0);
 
   return (
     <div className="space-y-5">
@@ -90,137 +50,20 @@ export function CourseEditor({ course }: { course: Course }) {
           <p className="text-sm font-bold">{lessonNotice}</p>
         </div>
       )}
-      {/* Course meta */}
-      <div className="space-y-4">
-        <div>
-        <label htmlFor={`${id}-cover`} className="mb-2 block text-sm font-bold">صورة الغلاف (بوستر الكورس)</label>
-        <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-subtle)]">
-          <div className="relative grid aspect-[16/5] place-items-center overflow-hidden">
-            {coverPreview ? (
-              <img src={coverPreview} alt={`غلاف ${course.title}`} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex flex-col items-center gap-2 text-[var(--color-muted)]">
-                <ImageUp size={32} strokeWidth={1.5} />
-                <span className="text-sm">لم تتم إضافة صورة للكورس</span>
-              </div>
-            )}
-            <input id={`${id}-cover`} ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverChange} className="sr-only" />
-            <button type="button" disabled={coverUploading} onClick={() => coverInputRef.current?.click()} className="absolute bottom-3 end-3 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-90 disabled:opacity-60">
-              <ImageUp size={17} />
-              {coverUploading ? "جاري رفع الصورة..." : coverPreview ? "تغيير صورة الكورس" : "رفع صورة للكورس"}
-            </button>
-          </div>
-          {coverError && <p className="px-4 py-2 text-sm font-bold text-red-500">{coverError}</p>}
-        </div>
-        </div>
-        <div>
-          <label htmlFor={`${id}-title`} className="mb-1.5 block text-sm font-bold">عنوان الكورس</label>
-          <input
-            id={`${id}-title`}
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={saveMeta}
-            placeholder="عنوان الكورس"
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-        </div>
-        <div>
-          <label htmlFor={`${id}-price`} className="mb-1.5 block text-sm font-bold">السعر بالجنيه المصري</label>
-          <input
-            id={`${id}-price`}
-            type="number"
-            min="0"
-            value={price}
-            onChange={(e) => {
-              setPrice(e.target.value);
-              if (Number(e.target.value) <= 0) setRequiresSubscription(false);
-            }}
-            onBlur={saveMeta}
-            placeholder="سعر الكورس بالجنيه"
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-        </div>
-        <div>
-          <label htmlFor={`${id}-subtitle`} className="mb-1.5 block text-sm font-bold">وصف مختصر</label>
-          <input
-            id={`${id}-subtitle`}
-            type="text"
-            value={subtitle}
-            onChange={(e) => setSubtitle(e.target.value)}
-            onBlur={saveMeta}
-            placeholder="وصف مختصر"
-            className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-          />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor={`${id}-iname`} className="mb-1.5 block text-sm font-bold">اسم المدرب</label>
-            <input
-              id={`${id}-iname`}
-              type="text"
-              value={instructorName}
-              onChange={(e) => setInstructorName(e.target.value)}
-              onBlur={saveMeta}
-              placeholder="اسم المدرب"
-              className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-            />
-          </div>
-          <div>
-            <label htmlFor={`${id}-ititle`} className="mb-1.5 block text-sm font-bold">لقب المدرب</label>
-            <input
-              id={`${id}-ititle`}
-              type="text"
-              value={instructorTitle}
-              onChange={(e) => setInstructorTitle(e.target.value)}
-              onBlur={saveMeta}
-              placeholder="وصف المدرب"
-              className="w-full h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor={`${id}-ibio`} className="mb-2 block text-sm font-bold">نبذة عن المدرب</label>
-          <textarea
-            id={`${id}-ibio`}
-            value={instructorBio}
-            onChange={(e) => setInstructorBio(e.target.value)}
-            onBlur={saveMeta}
-            placeholder="نبذة عن المدرب"
-            rows={2}
-            className="w-full px-3 py-2 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] resize-none"
-          />
-        </div>
-        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={requiresSubscription}
-            disabled={Number(price) <= 0}
-            onChange={(e) => {
-              setRequiresSubscription(e.target.checked);
-              updateCourse(course.id, { requiresSubscription: e.target.checked });
-            }}
-            className="w-4 h-4 accent-[var(--color-primary)]"
-          />
-          {Number(price) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
-        </label>
-        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={isPublished}
-            onChange={(e) => {
-              setIsPublished(e.target.checked);
-              void updateCourse(course.id, { isPublished: e.target.checked });
-            }}
-            className="w-4 h-4 accent-[var(--color-primary)]"
-          />
-          منشور للطلاب
-        </label>
-      </div>
 
-      {/* Units */}
-      <div>
-        <p className="text-sm font-bold mb-2">الوحدات والدروس</p>
+      {/* Split grid: units/lessons (right in RTL) + sticky info card (left in RTL) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-8">
+
+      {/* MAIN area — units & lessons */}
+      <div className="min-w-0">
+        <div className="mb-4">
+          <h2 className="text-xl md:text-2xl font-black text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
+            الوحدات والدروس
+          </h2>
+          <p className="text-sm text-[var(--color-muted)] mt-1">
+            {course.units.length} وحدة · {lessonsCount} درس
+          </p>
+        </div>
         <div className="space-y-2">
           {course.units.map((unit) => {
             const isOpen = openUnitId === unit.id;
@@ -360,6 +203,98 @@ export function CourseEditor({ course }: { course: Course }) {
           </button>
         </form>
       </div>
+
+      {/* STICKY INFO CARD — read-only display + edit button */}
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl overflow-hidden">
+          {/* Cover thumbnail */}
+          <div className="aspect-[16/9] bg-[var(--color-subtle)] relative">
+            {course.coverImageUrl ? (
+              <img src={course.coverImageUrl} alt={`غلاف ${course.title}`} className="w-full h-full object-cover" />
+            ) : (
+              <div className="grid place-items-center h-full text-[var(--color-muted)]">
+                <span className="flex flex-col items-center gap-2">
+                  <ImageUp size={28} strokeWidth={1.5} />
+                  <span className="text-xs">لم تتم إضافة صورة للكورس</span>
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="p-5 space-y-4">
+            {/* Status badges */}
+            <div className="flex flex-wrap gap-1.5">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                course.isPublished
+                  ? "bg-green-500/10 text-green-700"
+                  : "bg-[var(--color-subtle)] text-[var(--color-muted)]"
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${course.isPublished ? "bg-green-600" : "bg-[var(--color-muted)]"}`} />
+                {course.isPublished ? "منشور" : "غير منشور"}
+              </span>
+              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                course.requiresSubscription
+                  ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                  : "bg-[var(--color-secondary)]/15 text-[var(--color-secondary)]"
+              }`}>
+                {course.requiresSubscription ? "يتطلب اشتراك" : "مجاني"}
+              </span>
+            </div>
+
+            {/* Title */}
+            <div>
+              <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">عنوان الكورس</p>
+              <h3 className="text-lg font-black text-[var(--color-fg)] leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+                {course.title}
+              </h3>
+            </div>
+
+            {/* Subtitle */}
+            {course.subtitle && (
+              <div>
+                <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">الوصف</p>
+                <p className="text-sm text-[var(--color-fg)] leading-relaxed">{course.subtitle}</p>
+              </div>
+            )}
+
+            {/* Price */}
+            <div>
+              <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">السعر</p>
+              <p className="text-2xl font-black text-[var(--color-fg)] tabular" style={{ fontFamily: "var(--font-display)" }}>
+                {price > 0 ? `${price.toLocaleString("ar-EG")} ج.م` : "مجاني"}
+              </p>
+            </div>
+
+            {/* Instructor */}
+            <div className="pt-4 border-t border-dashed border-[var(--color-border)]">
+              <p className="text-xs text-[var(--color-muted)] mb-2 uppercase tracking-widest">المدرب</p>
+              <p className="font-bold text-[var(--color-fg)]">{course.instructor.name || "—"}</p>
+              {course.instructor.title && (
+                <p className="text-sm text-[var(--color-muted)]">{course.instructor.title}</p>
+              )}
+              {course.instructor.bio && (
+                <p className="text-xs text-[var(--color-muted)] leading-relaxed mt-2 line-clamp-3">
+                  {course.instructor.bio}
+                </p>
+              )}
+            </div>
+
+            {/* Edit button */}
+            <button
+              type="button"
+              onClick={() => setMetaModalOpen(true)}
+              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[var(--color-fg)] text-sm font-bold text-[var(--color-fg)] hover:bg-[var(--color-fg)] hover:text-[var(--color-bg)] transition-colors"
+            >
+              <Pencil size={14} strokeWidth={2} />
+              تعديل بيانات الكورس
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      </div>
+
+      <CourseMetaModal course={course} open={metaModalOpen} onClose={() => setMetaModalOpen(false)} />
     </div>
   );
 }
