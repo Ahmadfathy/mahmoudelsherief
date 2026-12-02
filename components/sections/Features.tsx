@@ -1,18 +1,24 @@
 import { motion, useReducedMotion, type TargetAndTransition } from "framer-motion";
-import { Download, Infinity, RefreshCw, MessageSquare, Calendar } from "lucide-react";
+import { RefreshCw, Infinity as InfinityIcon, Send, Video, MessageCircle } from "lucide-react";
 import { featuresContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-const iconMap = { Download, Infinity, RefreshCw, MessageSquare, Calendar };
+const iconMap = {
+  RefreshCw,
+  Infinity: InfinityIcon,
+  Send,
+  Video,
+  MessageCircle,
+};
 
 // Per-icon hover personality — triggered by hovering anywhere on the card
 const iconHover: Record<string, TargetAndTransition> = {
-  Download: { y: [0, 3, 0], transition: { duration: 0.4, ease: "easeInOut" } },
   Infinity: { rotate: [0, 180, 360], transition: { duration: 0.8, ease: "easeInOut" } },
   RefreshCw: { rotate: 360, transition: { duration: 0.6, ease: "easeInOut" } },
-  MessageSquare: { scale: [1, 1.1, 1], rotate: [0, -5, 5, 0], transition: { duration: 0.5, ease: "easeInOut" } },
-  Calendar: { rotate: [0, -3, 3, 0], transition: { duration: 0.4, ease: "easeInOut" } },
+  Send: { x: [0, -4, 0], y: [0, -3, 0], transition: { duration: 0.45, ease: "easeInOut" } },
+  Video: { scale: [1, 1.12, 1], transition: { duration: 0.4, ease: "easeInOut" } },
+  MessageCircle: { scale: [1, 1.1, 1], rotate: [0, -5, 5, 0], transition: { duration: 0.5, ease: "easeInOut" } },
 };
 
 export function Features() {
@@ -40,7 +46,7 @@ export function Features() {
             const Icon = iconMap[item.icon as keyof typeof iconMap];
             const span =
               i < 3
-                ? "lg:col-span-3"
+                ? "lg:col-span-2"
                 : "lg:col-span-3";
             const last = i === featuresContent.items.length - 1 ? "md:col-span-2" : "";
             return (
