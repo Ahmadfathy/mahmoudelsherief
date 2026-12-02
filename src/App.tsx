@@ -16,6 +16,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import StudentDashboard from "./pages/StudentDashboard";
 import Admin from "./pages/Admin";
+import AdminLogin from "./pages/AdminLogin";
 import AdminSubscribers from "./pages/AdminSubscribers";
 import AdminCourses from "./pages/AdminCourses";
 import AdminCourseEdit from "./pages/AdminCourseEdit";
@@ -47,6 +48,7 @@ export default function App() {
                 <Route path="/academy" element={<Academy />} />
                 <Route path="/academy/subscribe" element={<Subscribe />} />
                 <Route path="/academy/:slug" element={<CourseDetail />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/admin/subscribers" element={<AdminSubscribers />} />
                 <Route path="/admin/courses" element={<AdminCourses />} />

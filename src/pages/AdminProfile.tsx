@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { ProfileForm, type ProfileUser } from "@/components/account/ProfileForm";
 import { apiRequest, friendlyApiError, getAdminToken } from "@/lib/api";
 
@@ -27,5 +28,5 @@ function AdminProfileContent() {
 }
 
 export default function AdminProfile() {
-  return <AdminGuard><AdminProfileContent /></AdminGuard>;
+  return <AdminGuard><AdminLayout><AdminProfileContent /></AdminLayout></AdminGuard>;
 }

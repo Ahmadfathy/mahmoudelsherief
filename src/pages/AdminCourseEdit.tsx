@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { CourseEditor } from "@/components/admin/CourseEditor";
 import { useCourses } from "@/lib/courses-store";
 
@@ -21,6 +22,7 @@ export default function AdminCourseEdit() {
 
   return (
     <AdminGuard>
+      <AdminLayout>
       <Link
         to="/admin/courses"
         className="inline-flex items-center gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors mb-4"
@@ -41,6 +43,7 @@ export default function AdminCourseEdit() {
       ) : (
         <p className="text-red-500 text-sm">{error || "الكورس مش موجود."}</p>
       )}
+      </AdminLayout>
     </AdminGuard>
   );
 }
