@@ -1,5 +1,5 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { LogOut, Shield, UserRoundCog, Menu } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { LogOut, Shield, UserRoundCog, Menu, Home } from "lucide-react";
 import { adminLogout } from "@/lib/admin-auth";
 
 const profileLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -34,6 +34,21 @@ export function AdminHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {/* Back to public site — text on desktop, icon-only on mobile */}
+          <Link
+            to="/"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
+          >
+            <Home size={15} strokeWidth={1.75} />
+            <span>العودة للموقع</span>
+          </Link>
+          <Link
+            to="/"
+            aria-label="العودة للموقع"
+            className="md:hidden grid place-items-center w-9 h-9 rounded-full border border-[var(--color-border)] hover:border-[var(--color-fg)] text-[var(--color-fg)] transition-colors"
+          >
+            <Home size={16} strokeWidth={1.75} />
+          </Link>
           <NavLink to="/admin/profile" className={profileLinkClass} aria-label="حسابي">
             <UserRoundCog size={16} />
             <span className="hidden lg:inline">حسابي</span>
