@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   ArrowRight, ArrowLeft, Camera,
   Sparkles, Landmark, Calendar, Clock, MapPin,
-  Download, Infinity as InfinityIcon, RefreshCw, MessageSquare,
+  Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
   Copy, Check, Info,
 } from "lucide-react";
@@ -14,11 +14,11 @@ import { pricingContent, featuresContent, offlineCourseContent } from "@/lib/con
 type Variant = "online" | "offline";
 
 const featureIconMap = {
-  Download,
   Infinity: InfinityIcon,
   RefreshCw,
-  MessageSquare,
-  Calendar,
+  Send,
+  Video,
+  MessageCircle,
 };
 
 /**

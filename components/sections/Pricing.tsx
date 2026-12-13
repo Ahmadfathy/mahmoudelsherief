@@ -1,6 +1,6 @@
 import { Check, ShieldCheck, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
-import { pricingContent as p } from "@/lib/content";
+import { pricingContent as p, featuresContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -65,12 +65,12 @@ export function Pricing() {
                 <div className="h-px bg-[var(--color-border)] mb-6" />
 
                 <ul className="space-y-3 mb-8">
-                  {p.includes.map((item, i) => (
+                  {featuresContent.items.map((feature, i) => (
                     <li key={i} className="flex items-start gap-3">
                       <span className="shrink-0 mt-1 grid place-items-center w-5 h-5 rounded-full bg-[var(--color-secondary)]/15 text-[var(--color-secondary)]">
                         <Check size={12} strokeWidth={3} />
                       </span>
-                      <span className="text-[var(--color-fg)]">{item}</span>
+                      <span className="text-[var(--color-fg)]">{feature.title}</span>
                     </li>
                   ))}
                 </ul>
