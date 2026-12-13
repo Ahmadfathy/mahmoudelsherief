@@ -140,6 +140,14 @@ export function getCourseStats() {
   ];
 }
 
+/**
+ * Convert a number (or string of digits) to Arabic-Indic numerals.
+ * 4 → "٤"     28 → "٢٨"     9 → "٩"
+ */
+export function toArabicDigits(n: number | string): string {
+  return String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}
+
 export const audienceContent = {
   eyebrow: "لمين الكورس",
   title: {

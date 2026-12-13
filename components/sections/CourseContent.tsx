@@ -1,10 +1,16 @@
 import { Link } from "react-router-dom";
 import { PlayCircle } from "lucide-react";
-import { courseContent } from "@/lib/content";
+import { courseContent, getCourseStats, toArabicDigits } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { Accordion } from "@/components/ui/Accordion";
 
 export function CourseContent() {
+  // Heading number is derived from the sections array (content.ts highlight stays as a fallback)
+  const courseStats = getCourseStats();
+  const sectionsCount = courseStats.find((s) => s.label === "أقسام")?.value ?? 0;
+  const highlight = sectionsCount
+    ? `${toArabicDigits(sectionsCount)} أقسام`
+    : courseContent.title.highlight;
 
   return (
     <section
@@ -48,7 +54,7 @@ export function CourseContent() {
             >
               {courseContent.title.before}{" "}
               <span className="marker-yellow">
-                {courseContent.title.highlight}
+                {highlight}
               </span>{" "}
               {courseContent.title.after}
             </h2>
