@@ -41,3 +41,7 @@ next-env.d.ts
 
 # Large hero video — hosted on CDN
 public/videos/hero.mp4
+
+# Hero video — hosted externally
+public/videos/hero.mp4
+public/videos/*.mp4
