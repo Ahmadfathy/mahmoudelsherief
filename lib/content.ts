@@ -50,16 +50,12 @@ export const courseContent = {
   },
   brief:
     "كل قسم مبني على اللي قبله. هتنتقل من الأساسيات لمستوى احترافي بطريقة منظمة وممتعة.",
-  stats: [
-    { label: "ساعات", value: "9" },
-    { label: "أقسام", value: "4" },
-    { label: "محاضرات", value: "28" },
-  ],
   sections: [
     {
       number: "01",
       title: "أساسيات التصوير بالموبايل",
       duration: "ساعتين",
+      durationHours: 2,
       lessons: [
         { title: "تجهيز الموبايل قبل التصوير" },
         { title: "أفضل إعدادات الكاميرا (الجريد / الليفل)" },
@@ -71,6 +67,7 @@ export const courseContent = {
       number: "02",
       title: "التصوير الحركي والزوايا",
       duration: "ساعتين",
+      durationHours: 2,
       lessons: [
         { title: "التحرك بالموبايل بشكل ثابت واحترافي" },
         { title: "أنواع اللقطات" },
@@ -83,6 +80,7 @@ export const courseContent = {
       number: "03",
       title: "إتقان الإضاءة",
       duration: "ساعتين",
+      durationHours: 2,
       lessons: [
         { title: "اتجاه الضوء" },
         { title: "توزيع الإضاءة داخل الاستديو" },
@@ -94,6 +92,7 @@ export const courseContent = {
       number: "04",
       title: "المونتاج وتحرير الفيديو",
       duration: "3 ساعات",
+      durationHours: 3,
       lessons: [
         { title: "ترتيب اللقطات وطريقة القص (الجزء الاول / الجزء التانى)" },
         { title: "التحكم في سرعة الفيديو (عادي / منحى)" },
@@ -114,6 +113,32 @@ export const courseContent = {
     },
   ],
 };
+
+/**
+ * Dynamically compute course stats from the sections array.
+ *
+ * - `hours`   : sum of `durationHours` across all sections
+ * - `sections`: number of sections
+ * - `lessons` : total number of lessons across all sections
+ *
+ * When adding a section, set BOTH `duration` (display string) and `durationHours` (number).
+ */
+export function getCourseStats() {
+  const totalHours = courseContent.sections.reduce(
+    (sum, section) => sum + (section.durationHours ?? 0),
+    0
+  );
+  const totalLessons = courseContent.sections.reduce(
+    (sum, section) => sum + section.lessons.length,
+    0
+  );
+
+  return [
+    { label: "ساعات", value: totalHours },
+    { label: "أقسام", value: courseContent.sections.length },
+    { label: "محاضرات", value: totalLessons },
+  ];
+}
 
 export const audienceContent = {
   eyebrow: "لمين الكورس",
