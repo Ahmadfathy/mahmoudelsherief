@@ -13,7 +13,7 @@ export interface AccordionLesson {
 interface AccordionItemData {
   number: string;
   title: string;
-  duration: string;
+  duration?: string; // no longer displayed
   lessons: AccordionLesson[];
 }
 
@@ -98,7 +98,7 @@ function AccordionItem({
               {item.title}
             </h3>
             <span className="text-sm text-[var(--color-muted)] mt-1 block">
-              {item.duration} · {item.lessons.length} دروس
+              {item.lessons.length} دروس
             </span>
           </div>
         </div>

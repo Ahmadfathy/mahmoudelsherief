@@ -54,61 +54,59 @@ export const courseContent = {
     {
       number: "01",
       title: "أساسيات التصوير بالموبايل",
-      duration: "ساعتين",
-      durationHours: 2,
+      duration: "",
+      durationHours: 0,
       lessons: [
         { title: "تجهيز الموبايل قبل التصوير" },
-        { title: "أفضل إعدادات الكاميرا (الجريد / الليفل)" },
+        { title: "أفضل إعدادات الكاميرا (الجريد)" },
+        { title: "أفضل إعدادات الكاميرا (الليفل)" },
         { title: "فهم جودة الفيديو والفريم" },
-        { title: "تثبيت الفوكس والاضاءة" },
+        { title: "تثبيت الفوكس والإضاءة" },
       ],
     },
     {
       number: "02",
       title: "التصوير الحركي والزوايا",
-      duration: "ساعتين",
-      durationHours: 2,
+      duration: "",
+      durationHours: 0,
       lessons: [
-        { title: "التحرك بالموبايل بشكل ثابت واحترافي" },
+        { title: "قواعد التكوين والإطار" },
+        { title: "زوايا التصوير" },
         { title: "أنواع اللقطات" },
-        { title: "قواعد التكوين والاطار" },
-        { title: "أفضل الزوايا لتصوير المنتجات والاشخاص" },
-        { title: "تصوير المشاهد slow motion" },
       ],
     },
     {
       number: "03",
       title: "إتقان الإضاءة",
-      duration: "ساعتين",
-      durationHours: 2,
+      duration: "",
+      durationHours: 0,
       lessons: [
-        { title: "اتجاه الضوء" },
+        { title: "اتجاه الإضاءة" },
         { title: "توزيع الإضاءة داخل الاستديو" },
-        { title: "التصوير في ضوء الشمس" },
-        { title: "التحكم في الضوء والظل باستخدام الريفلاكتور" },
+        { title: "التحكم في الظل والنور باستخدام الريفلاكتور" },
+        { title: "أنواع الإضاءات" },
       ],
     },
     {
       number: "04",
-      title: "المونتاج وتحرير الفيديو",
-      duration: "3 ساعات",
-      durationHours: 3,
+      title: "المونتاج",
+      duration: "",
+      durationHours: 0,
       lessons: [
-        { title: "ترتيب اللقطات وطريقة القص (الجزء الاول / الجزء التانى)" },
-        { title: "التحكم في سرعة الفيديو (عادي / منحى)" },
-        { title: "اضافة المزيكا" },
-        { title: "اضافة صورة او فيديو او لوجو" },
-        { title: "ازاي تعمل انيميشن على الفيديو" },
-        { title: "ازاي تعمل انتقالات مع ساوند ايفكت" },
-        { title: "ازاي تعمل انتقالات خارجية" },
-        { title: "الكي فريم (Key frame)" },
+        { title: "ترتيب اللقطات وطريقة القص (الجزء الأول)" },
+        { title: "ترتيب اللقطات وطريقة القص (الجزء التاني)" },
+        { title: "إزاي تعمل إضافة لصورة / فيديو / لوجو" },
+        { title: "إزاي تعمل انتقالات مع ساوند إيفكت" },
+        { title: "إزاي تعمل ترانزيشن خارجي" },
+        { title: "إزاي تعمل أنيميشن على الفيديو" },
+        { title: "الكتابة اليدوية والتلقائية على الفيديو" },
+        { title: "طريقة إظهار كتابة خلف العنصر" },
+        { title: "key frame" },
+        { title: "شغل البشرة وإضاءات الفيديو وألوانه" },
         { title: "مونتاج جاهز بالقوالب" },
-        { title: "الكتابة اليدوية والتلقائية" },
-        { title: "شغل البشرة والاضاءات والوان الفيديو" },
-        { title: "ظهور الكتابة خلف العنصر" },
-        { title: "ازالة الكروما الخضراء" },
-        { title: "ازاي تعمل ماسك واضافة شخصين في نفس المشهد" },
-        { title: "تصدير الفيديو" },
+        { title: "إزالة الكروما الخضراء" },
+        { title: "الماسك وطريقة الظهور بشخصيتين في نفس المشهد" },
+        { title: "إزاي أعمل تصدير للفيديو النهائي" },
       ],
     },
   ],
@@ -117,24 +115,18 @@ export const courseContent = {
 /**
  * Dynamically compute course stats from the sections array.
  *
- * - `hours`   : sum of `durationHours` across all sections
  * - `sections`: number of sections
  * - `lessons` : total number of lessons across all sections
  *
- * When adding a section, set BOTH `duration` (display string) and `durationHours` (number).
+ * Hours are no longer shown; `durationHours` stays on each section for future use.
  */
 export function getCourseStats() {
-  const totalHours = courseContent.sections.reduce(
-    (sum, section) => sum + (section.durationHours ?? 0),
-    0
-  );
   const totalLessons = courseContent.sections.reduce(
     (sum, section) => sum + section.lessons.length,
     0
   );
 
   return [
-    { label: "ساعات", value: totalHours },
     { label: "أقسام", value: courseContent.sections.length },
     { label: "محاضرات", value: totalLessons },
   ];
