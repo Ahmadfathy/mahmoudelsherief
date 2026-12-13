@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Image as ImageIcon, MessageCircle, Mic2, Video } from "lucide-react";
+import { Image as ImageIcon, Instagram, MessageCircle, Mic2, Video } from "lucide-react";
 import { testimonialsContent } from "@/lib/content";
 import { apiRequest } from "@/lib/api";
 import { Reveal } from "@/components/ui/Reveal";
@@ -12,11 +12,6 @@ type Testimonial = {
   file_url: string;
 };
 
-declare global {
-  interface Window {
-    instgrm?: { Embeds: { process: () => void } };
-  }
-}
 
 function SectionHeading({ icon, title }: { icon: ReactNode; title: string }) {
   return <Reveal><div className="mb-8 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-white">{icon}</span><h3 className="text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{title}</h3></div></Reveal>;
@@ -34,22 +29,7 @@ export function Testimonials() {
   const images = items.filter((item) => item.type === "image");
   const videos = items.filter((item) => item.type === "video");
   const audios = items.filter((item) => item.type === "audio");
-  const useStaticVideos = videos.length === 0;
-
-  useEffect(() => {
-    if (!useStaticVideos) return;
-    const existing = document.querySelector<HTMLScriptElement>('script[data-instagram-embed]');
-    if (existing) {
-      window.instgrm?.Embeds.process();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://www.instagram.com/embed.js";
-    script.async = true;
-    script.dataset.instagramEmbed = "true";
-    script.onload = () => window.instgrm?.Embeds.process();
-    document.body.appendChild(script);
-  }, [useStaticVideos]);
+  const reels = testimonialsContent.videos;
 
   return (
     <section id="testimonials" aria-labelledby="testimonials-heading" className="relative overflow-hidden bg-[var(--color-subtle)] py-24 md:py-32">
@@ -68,9 +48,40 @@ export function Testimonials() {
           </div>
         </div>
 
-        <div className="mb-20">
-          <SectionHeading icon={<Video size={18} />} title="فيديوهات آراء الطلاب" />
-          {videos.length > 0 ? <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{videos.map((item, index) => <Reveal key={item.id} delay={index * 0.08}><article className="overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-3"><video src={item.file_url} controls preload="metadata" playsInline className="aspect-video w-full rounded-xl bg-black object-contain" />{(item.title || item.customer_name) && <div className="px-1 pb-1 pt-3"><p className="font-bold">{item.title}</p>{item.customer_name && <p className="text-sm text-[var(--color-muted)]">{item.customer_name}</p>}</div>}</article></Reveal>)}</div> : <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{testimonialsContent.videos.map((video, index) => <Reveal key={video.permalink} delay={index * 0.08}><div className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-3"><blockquote className="instagram-media" data-instgrm-permalink={video.permalink} data-instgrm-version="14" style={{ background: "transparent", border: 0, margin: 0, maxWidth: "540px", minWidth: "100%", padding: 0, width: "100%" }}><div className="grid aspect-[9/16] place-items-center rounded-xl bg-[var(--color-subtle)] p-4 text-center"><a href={video.permalink} target="_blank" rel="noopener noreferrer" className="text-sm text-[var(--color-primary)] underline">عرض على إنستجرام</a></div></blockquote></div></Reveal>)}</div>}
+        <div className="mb-20 space-y-16">
+          {/* A — admin-uploaded videos: only when the API returns at least one */}
+          {videos.length > 0 && (
+            <div>
+              <SectionHeading icon={<Video size={18} />} title={testimonialsContent.uploadedVideosHeading} />
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{videos.map((item, index) => <Reveal key={item.id} delay={index * 0.08}><article className="overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-3"><video src={item.file_url} controls preload="metadata" playsInline className="aspect-video w-full rounded-xl bg-black object-contain" />{(item.title || item.customer_name) && <div className="px-1 pb-1 pt-3"><p className="font-bold">{item.title}</p>{item.customer_name && <p className="text-sm text-[var(--color-muted)]">{item.customer_name}</p>}</div>}</article></Reveal>)}</div>
+            </div>
+          )}
+
+          {/* B — static Instagram reels: always shown */}
+          <div>
+            <SectionHeading icon={<Instagram size={18} />} title={testimonialsContent.videosHeading} />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {reels.map((video, index) => (
+                <Reveal key={video.permalink} delay={index * 0.08}>
+                  <article className="overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-2">
+                    <div className="relative h-[640px] w-full overflow-hidden rounded-2xl bg-black lg:h-[540px]">
+                      {/* Instagram's official embed endpoint — no embed.js needed */}
+                      <iframe
+                        src={`${video.permalink.replace(/\/$/, "")}/embed/`}
+                        className="absolute inset-0 h-full w-full"
+                        loading="lazy"
+                        allow="encrypted-media"
+                        allowFullScreen
+                        scrolling="no"
+                        frameBorder="0"
+                        title="Instagram reel"
+                      />
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
         </div>
 
         {audios.length > 0 && <div><SectionHeading icon={<Mic2 size={18} />} title="تسجيلات صوتية من الطلاب" /><div className="grid gap-5 md:grid-cols-2">{audios.map((item, index) => <Reveal key={item.id} delay={index * 0.06}><article className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-sm"><div className="mb-4 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]"><Mic2 size={20} /></span><div><p className="font-bold">{item.title || "رأي صوتي"}</p>{item.customer_name && <p className="text-sm text-[var(--color-muted)]">{item.customer_name}</p>}</div></div><audio src={item.file_url} controls preload="metadata" className="w-full" /></article></Reveal>)}</div></div>}

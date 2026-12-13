@@ -190,7 +190,8 @@ export const testimonialsContent = {
   },
   brief: "مش مجرد كلام — ده شغل طلابي بعد الكورس وردود أفعالهم.",
   imagesHeading: "رسايل من طلابي",
-  videosHeading: "أراء بعض الطلاب على إنستجرام",
+  videosHeading: "أراء بعض الطلاب على إنستجرام", // static Instagram reels section
+  uploadedVideosHeading: "مقاطع من الطلاب", // admin-uploaded videos section (shown only when any exist)
   // Placeholder testimonial images (WhatsApp screenshots placeholders)
   images: [
     { src: "/testimonials/1.jpeg", alt: "رسالة من طالب", aspect: "tall" },
@@ -204,6 +205,10 @@ export const testimonialsContent = {
     { permalink: "https://www.instagram.com/reel/DW9pqLgEo6c" },
     { permalink: "https://www.instagram.com/reel/DWzTst7AUhi" },
     { permalink: "https://www.instagram.com/reel/DWhDdSQE15Z" },
+    { permalink: "https://www.instagram.com/reel/DS4o0-1DLXZ" },
+    { permalink: "https://www.instagram.com/reel/DSzgOLSDCu8" },
+    { permalink: "https://www.instagram.com/reel/DSuNV8_DDUj" },
+    { permalink: "https://www.instagram.com/reel/DSwu4EgDA-I" },
   ],
 };
 
