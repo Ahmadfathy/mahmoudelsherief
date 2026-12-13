@@ -272,7 +272,7 @@ export const offlineCourseContent = {
   },
   // REVIEW-ONLY FLAG: when true, shows the scheduled-course preview below the waitlist block.
   // Set to false (or delete) once review is done, so only the waitlist shows until a real course is scheduled.
-  showScheduledPreview: true,
+  showScheduledPreview: false,
 
   // Toggle between two states by flipping isScheduled.
   // When true, fill in `scheduled` with real details. When false, show the waitlist CTA.
