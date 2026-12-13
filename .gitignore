@@ -38,3 +38,6 @@ next-env.d.ts
 # vercel
 .vercel
 .claude/skills/
+
+# Large hero video — hosted on CDN
+public/videos/hero.mp4
