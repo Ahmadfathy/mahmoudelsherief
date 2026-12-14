@@ -30,7 +30,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <CoursesProvider>
-          <BrowserRouter>
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <AuthModalProvider>
               <Routes>
                 <Route path="/" element={<Home />} />

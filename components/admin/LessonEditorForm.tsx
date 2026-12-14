@@ -200,19 +200,21 @@ export function LessonEditorForm({
       </div>
       <div className="flex gap-2">
         <div className="flex-1 min-w-0">
-          <label htmlFor={`${fieldId}-video`} className="mb-1.5 block text-sm font-bold">رابط الفيديو</label>
-          <input
+          <label htmlFor={`${fieldId}-video`} className="mb-1.5 block text-sm font-bold">رابط الفيديو أو كود التضمين</label>
+          <textarea
             id={`${fieldId}-video`}
-            type="text"
             value={videoUrl}
             onChange={(e) => {
               setVideoUrl(e.target.value);
               setUploadedFileName(null);
               setVideoFile(undefined);
             }}
-            placeholder="رابط الفيديو (يوتيوب/فيميو/mp4)"
-            className="w-full h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-card)]"
+            placeholder="رابط يوتيوب/فيميو/mp4 أو كود iframe من Bunny Stream"
+            rows={3}
+            dir="ltr"
+            className="w-full min-h-20 resize-y rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-left text-sm"
           />
+          <p className="mt-1 text-xs text-[var(--color-muted)]" dir="rtl">يمكنك لصق كود التضمين كاملًا من Bunny Stream، وسيتم حفظ رابط المشغل الآمن فقط.</p>
         </div>
         <div className="w-28 shrink-0">
           <label htmlFor={`${fieldId}-duration`} className="mb-1.5 block text-sm font-bold">المدة</label>

@@ -25,6 +25,7 @@ export function CourseMetaModal({
   const [title, setTitle] = useState(course.title);
   const [subtitle, setSubtitle] = useState(course.subtitle);
   const [price, setPrice] = useState(String(course.price ?? 0));
+  const [discountedPrice, setDiscountedPrice] = useState(course.discountedPrice == null ? "" : String(course.discountedPrice));
   const [requiresSubscription, setRequiresSubscription] = useState(course.requiresSubscription);
   const [isPublished, setIsPublished] = useState(course.isPublished ?? false);
   const [instructorName, setInstructorName] = useState(course.instructor.name);
@@ -46,6 +47,7 @@ export function CourseMetaModal({
     setTitle(course.title);
     setSubtitle(course.subtitle);
     setPrice(String(course.price ?? 0));
+    setDiscountedPrice(course.discountedPrice == null ? "" : String(course.discountedPrice));
     setRequiresSubscription(course.requiresSubscription);
     setIsPublished(course.isPublished ?? false);
     setInstructorName(course.instructor.name);
@@ -87,18 +89,24 @@ export function CourseMetaModal({
     };
   }, [open]);
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
+  async function save(publish = isPublished) {
     if (!title.trim()) return;
+    const numericPrice = Number(price) || 0;
+    const numericDiscountedPrice = discountedPrice === "" ? null : Number(discountedPrice);
+    if (numericDiscountedPrice !== null && numericDiscountedPrice >= numericPrice) {
+      setError("السعر بعد الخصم يجب أن يكون أقل من السعر الأصلي.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
       await updateCourse(course.id, {
         title: title.trim(),
         subtitle: subtitle.trim(),
-        price: Number(price) || 0,
-        requiresSubscription: Number(price) > 0 && requiresSubscription,
-        isPublished,
+        price: numericPrice,
+        discountedPrice: numericDiscountedPrice,
+        requiresSubscription: (numericDiscountedPrice ?? numericPrice) > 0 && requiresSubscription,
+        isPublished: publish,
         instructor: {
           name: instructorName.trim(),
           title: instructorTitle.trim(),
@@ -112,6 +120,11 @@ export function CourseMetaModal({
       setError(friendlyApiError(err, "تعذر حفظ التعديلات."));
       setSubmitting(false);
     }
+  }
+
+  function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    void save();
   }
 
   return (
@@ -221,6 +234,26 @@ export function CourseMetaModal({
                 />
               </div>
 
+              {/* Discounted price */}
+              <div>
+                <label htmlFor={`${id}-discounted-price`} className={labelClass}>السعر بعد الخصم</label>
+                <input
+                  id={`${id}-discounted-price`}
+                  type="number"
+                  min="0"
+                  max={Math.max(0, (Number(price) || 0) - 0.01)}
+                  step="0.01"
+                  value={discountedPrice}
+                  onChange={(e) => {
+                    setDiscountedPrice(e.target.value);
+                    if (e.target.value !== "" && Number(e.target.value) <= 0) setRequiresSubscription(false);
+                  }}
+                  placeholder="اختياري — اتركه فارغًا بدون خصم"
+                  className={inputClass}
+                />
+                <p className="mt-1 text-xs text-[var(--color-muted)]">السعر الفعلي الذي سيدفعه الطالب قبل تطبيق كود الخصم.</p>
+              </div>
+
               {/* Subtitle */}
               <div>
                 <label htmlFor={`${id}-subtitle`} className={labelClass}>وصف مختصر</label>
@@ -276,11 +309,11 @@ export function CourseMetaModal({
                   <input
                     type="checkbox"
                     checked={requiresSubscription}
-                    disabled={Number(price) <= 0}
+                    disabled={(discountedPrice === "" ? Number(price) : Number(discountedPrice)) <= 0}
                     onChange={(e) => setRequiresSubscription(e.target.checked)}
                     className="w-4 h-4 accent-[var(--color-primary)]"
                   />
-                  {Number(price) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
+                  {(discountedPrice === "" ? Number(price) : Number(discountedPrice)) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
                 </label>
                 <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
                   <input
@@ -312,6 +345,16 @@ export function CourseMetaModal({
                 >
                   {submitting ? "جاري الحفظ..." : "حفظ التعديلات"}
                 </button>
+                {!isPublished && (
+                  <button
+                    type="button"
+                    onClick={() => void save(true)}
+                    disabled={submitting || !title.trim()}
+                    className="h-10 px-6 rounded-full bg-green-600 text-white text-sm font-bold hover:bg-green-700 transition-colors disabled:opacity-50"
+                  >
+                    {submitting ? "جاري النشر..." : "Publish"}
+                  </button>
+                )}
               </div>
             </form>
           </motion.div>

@@ -16,7 +16,7 @@ export type Lesson = {
   title: string;
   durationLabel?: string;
   durationSeconds?: number;
-  videoType?: "youtube" | "vimeo" | "url" | "upload";
+  videoType?: "youtube" | "vimeo" | "bunny" | "url" | "upload";
   videoUrl?: string;
   videoPath?: string;
   videoOriginalName?: string;
@@ -56,6 +56,8 @@ export type Course = {
   coverImageUrl?: string;
   description?: string;
   price?: number;
+  discountedPrice?: number | null;
+  effectivePrice?: number;
   currency?: string;
   requiresSubscription: boolean;
   isPublished?: boolean;

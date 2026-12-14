@@ -20,6 +20,7 @@ export function CoursesPanel() {
   const [instructorBio, setInstructorBio] = useState("");
   const [requiresSubscription, setRequiresSubscription] = useState(true);
   const [price, setPrice] = useState("1999");
+  const [discountedPrice, setDiscountedPrice] = useState("");
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -72,14 +73,20 @@ export function CoursesPanel() {
     setInstructorBio("");
     setRequiresSubscription(true);
     setPrice("1999");
+    setDiscountedPrice("");
     setCoverFile(null);
     setCoverPreview("");
     setFormError("");
   }
 
-  async function handleAddCourse(e: React.FormEvent) {
-    e.preventDefault();
+  async function createCourse(publish: boolean) {
     if (!title.trim()) return;
+    const numericPrice = Number(price) || 0;
+    const numericDiscountedPrice = discountedPrice === "" ? null : Number(discountedPrice);
+    if (numericDiscountedPrice !== null && numericDiscountedPrice >= numericPrice) {
+      setFormError("السعر بعد الخصم يجب أن يكون أقل من السعر الأصلي.");
+      return;
+    }
     setFormError("");
     setError("");
     setSubmitting(true);
@@ -89,11 +96,13 @@ export function CoursesPanel() {
       course = await addCourse({
         title: title.trim(),
         subtitle: subtitle.trim(),
-        requiresSubscription: Number(price) > 0 && requiresSubscription,
+        requiresSubscription: (numericDiscountedPrice ?? numericPrice) > 0 && requiresSubscription,
         instructorName: instructorName.trim(),
         instructorTitle: instructorTitle.trim(),
         instructorBio: instructorBio.trim(),
-        price: Number(price) || 0,
+        price: numericPrice,
+        discountedPrice: numericDiscountedPrice,
+        isPublished: publish,
       });
     } catch {
       setFormError("تعذر إضافة الكورس.");
@@ -121,6 +130,11 @@ export function CoursesPanel() {
       return;
     }
     navigate(`/admin/courses/${course.id}`);
+  }
+
+  function handleAddCourse(e: React.FormEvent) {
+    e.preventDefault();
+    void createCourse(false);
   }
 
   return (
@@ -249,6 +263,26 @@ export function CoursesPanel() {
                   />
                 </div>
 
+                {/* Discounted price */}
+                <div>
+                  <label htmlFor={`${id}-discounted-price`} className={labelClass}>السعر بعد الخصم</label>
+                  <input
+                    id={`${id}-discounted-price`}
+                    type="number"
+                    min="0"
+                    max={Math.max(0, (Number(price) || 0) - 0.01)}
+                    step="0.01"
+                    value={discountedPrice}
+                    onChange={(e) => {
+                      setDiscountedPrice(e.target.value);
+                      if (e.target.value !== "" && Number(e.target.value) <= 0) setRequiresSubscription(false);
+                    }}
+                    placeholder="اختياري — اتركه فارغًا بدون خصم"
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-[var(--color-muted)]">يجب أن يكون أقل من السعر الأصلي، وهو السعر الذي سيدفعه الطالب.</p>
+                </div>
+
                 {/* Subtitle */}
                 <div>
                   <label htmlFor={`${id}-subtitle`} className={labelClass}>وصف مختصر</label>
@@ -306,11 +340,11 @@ export function CoursesPanel() {
                   <input
                     type="checkbox"
                     checked={requiresSubscription}
-                    disabled={Number(price) <= 0}
+                    disabled={(discountedPrice === "" ? Number(price) : Number(discountedPrice)) <= 0}
                     onChange={(e) => setRequiresSubscription(e.target.checked)}
                     className="w-4 h-4 accent-[var(--color-primary)]"
                   />
-                  {Number(price) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
+                  {(discountedPrice === "" ? Number(price) : Number(discountedPrice)) <= 0 ? "مجاني تلقائيًا — لا يحتاج اشتراك" : "يتطلب اشتراك مفعّل"}
                 </label>
 
                 {formError && <p role="alert" className="text-sm text-red-500">{formError}</p>}
@@ -329,7 +363,15 @@ export function CoursesPanel() {
                     disabled={submitting}
                     className="h-10 px-6 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
-                    {submitting ? (coverFile ? "جاري الإضافة ورفع الغلاف..." : "جاري الإضافة...") : "إضافة الكورس"}
+                    {submitting ? (coverFile ? "جاري الإضافة ورفع الغلاف..." : "جاري الإضافة...") : "حفظ كمسودة"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting || !title.trim()}
+                    onClick={() => void createCourse(true)}
+                    className="h-10 px-6 rounded-full bg-green-600 text-white text-sm font-bold hover:bg-green-700 transition-colors disabled:opacity-50"
+                  >
+                    {submitting ? "جاري النشر..." : "Publish"}
                   </button>
                 </div>
               </form>

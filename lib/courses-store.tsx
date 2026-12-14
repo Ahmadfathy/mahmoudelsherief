@@ -21,6 +21,12 @@ function number(value: unknown, fallback = 0) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function nullableNumber(value: unknown) {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 function durationLabel(seconds: number) {
   if (!seconds) return undefined;
   const minutes = Math.floor(seconds / 60);
@@ -83,6 +89,8 @@ export function mapCourse(raw: JsonRecord): Course {
     description: text(raw.description) || undefined,
     coverImageUrl: text(raw.cover_image_url) || undefined,
     price: number(raw.price),
+    discountedPrice: nullableNumber(raw.discounted_price),
+    effectivePrice: number(raw.effective_price, nullableNumber(raw.discounted_price) ?? number(raw.price)),
     currency: text(raw.currency) || "EGP",
     requiresSubscription: raw.requires_subscription === undefined ? true : Boolean(raw.requires_subscription),
     isPublished: Boolean(raw.is_published),
@@ -107,6 +115,8 @@ type CourseInput = {
   instructorTitle: string;
   instructorBio: string;
   price: number;
+  discountedPrice: number | null;
+  isPublished: boolean;
 };
 
 type CoursesContextValue = {
@@ -132,6 +142,7 @@ const CoursesContext = createContext<CoursesContextValue | null>(null);
 
 function videoType(url?: string): Lesson["videoType"] {
   if (!url) return "url";
+  if (/player\.mediadelivery\.net\/embed\//i.test(url)) return "bunny";
   if (/youtu\.be|youtube\.com/i.test(url)) return "youtube";
   if (/vimeo\.com/i.test(url)) return "vimeo";
   return "url";
@@ -247,8 +258,9 @@ export function CoursesProvider({ children }: { children: ReactNode }) {
         instructor_title: input.instructorTitle || null,
         instructor_bio: input.instructorBio || null,
         price: input.price,
+        discounted_price: input.discountedPrice,
         currency: "EGP",
-        is_published: true,
+        is_published: input.isPublished,
       }),
     });
     const course = mapCourse(response.course);
@@ -262,6 +274,7 @@ export function CoursesProvider({ children }: { children: ReactNode }) {
     if (patch.subtitle !== undefined) payload.subtitle = patch.subtitle;
     if (patch.description !== undefined) payload.description = patch.description;
     if (patch.price !== undefined) payload.price = patch.price;
+    if (patch.discountedPrice !== undefined) payload.discounted_price = patch.discountedPrice;
     if (patch.currency !== undefined) payload.currency = patch.currency;
     if (patch.requiresSubscription !== undefined) payload.requires_subscription = patch.requiresSubscription;
     if (patch.isPublished !== undefined) payload.is_published = patch.isPublished;

@@ -53,6 +53,7 @@ export default function StudentDashboard() {
         {!loading && !error && courses.length === 0 && <p className="text-[var(--color-muted)]">لا توجد كورسات منشورة حاليًا.</p>}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course, index) => {
+            const effectivePrice = course.effectivePrice ?? course.discountedPrice ?? course.price ?? 0;
             const subscriptionStatus = subscriptionStatuses[course.id];
             const active = !course.requiresSubscription || hasAccess(course.slug) || subscriptionStatus === "approved";
             const pending = subscriptionStatus === "pending";
@@ -66,7 +67,7 @@ export default function StudentDashboard() {
                 <div className="p-5">
                   <h3 className="mb-1 text-lg font-black">{course.title}</h3>
                   <p className="mb-4 line-clamp-2 min-h-10 text-sm text-[var(--color-muted)]">{course.subtitle}</p>
-                  <div className="mb-4 flex items-center justify-between border-t border-[var(--color-border)] pt-4 text-sm"><span className="text-[var(--color-muted)]">سعر الكورس</span><span className={`font-black ${(course.price ?? 0) <= 0 ? "text-green-600" : ""}`}>{(course.price ?? 0) <= 0 ? "مجاني" : `${(course.price ?? 0).toLocaleString("ar-EG")} ${course.currency === "EGP" ? "ج.م" : course.currency}`}</span></div>
+                  <div className="mb-4 flex items-center justify-between border-t border-[var(--color-border)] pt-4 text-sm"><span className="text-[var(--color-muted)]">سعر الكورس</span><span className="flex items-baseline gap-2"><span className={`font-black ${effectivePrice <= 0 ? "text-green-600" : ""}`}>{effectivePrice <= 0 ? "مجاني" : `${effectivePrice.toLocaleString("ar-EG")} ${course.currency === "EGP" ? "ج.م" : course.currency}`}</span>{course.discountedPrice != null && course.discountedPrice < (course.price ?? 0) && <span className="text-xs text-[var(--color-muted)] line-through">{(course.price ?? 0).toLocaleString("ar-EG")} ج.م</span>}</span></div>
                   {pending ? (
                     <div className="flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-amber-500/15 font-bold text-amber-600">
                       <CheckCircle2 size={18} />

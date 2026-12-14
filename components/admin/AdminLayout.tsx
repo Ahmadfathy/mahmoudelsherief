@@ -11,7 +11,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <AdminHeader onOpenSidebar={() => setSidebarOpen(true)} />
       <AdminSidebar mobileOpen={sidebarOpen} onMobileClose={closeSidebar} />
-      <main className="min-w-0 lg:ms-60 px-5 md:px-8 py-6 md:py-10">{children}</main>
+      <main className="min-w-0 px-5 py-6 md:px-8 md:py-10 lg:ps-[17rem]">{children}</main>
     </div>
   );
 }

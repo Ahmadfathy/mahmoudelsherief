@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Plus, Search, UserRound, X, XCircle } from "lucide-react";
+import { CheckCircle2, Plus, Search, Trash2, UserRound, X, XCircle } from "lucide-react";
 import { apiRequest, friendlyApiError, getAdminToken } from "@/lib/api";
 import { DEFAULT_COUNTRY, PhoneInput, phoneForSubmit } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
@@ -301,6 +301,27 @@ function RegisteredUsersPanel() {
     }
   }
 
+  async function deleteUser(user: StudentUser) {
+    const confirmed = window.confirm(
+      `هل أنت متأكد من حذف المشترك «${user.name}» نهائيًا؟\nسيتم حذف اشتراكاته وطلبات الدفع وتقدمه في الدروس، ولا يمكن التراجع عن ذلك.`
+    );
+    if (!confirmed) return;
+
+    setBusyId(user.id);
+    setError("");
+    try {
+      await apiRequest(`/admin/users/${user.id}`, {
+        method: "DELETE",
+        token: getAdminToken(),
+      });
+      await loadUsers();
+    } catch (requestError) {
+      setError(friendlyApiError(requestError, "تعذر حذف المشترك."));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -327,7 +348,7 @@ function RegisteredUsersPanel() {
                   <td className="px-4 py-3">{user.subscriptions_count}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-[var(--color-muted)]">{new Date(user.created_at).toLocaleDateString("ar-EG")}</td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.status === "active" ? "bg-green-500/15 text-green-600" : "bg-red-500/15 text-red-500"}`}>{user.status === "active" ? "نشط" : "موقوف"}</span></td>
-                  <td className="px-4 py-3"><button type="button" disabled={busyId === user.id} onClick={() => void toggleStatus(user)} className={`h-8 whitespace-nowrap rounded-full px-3 text-xs font-bold disabled:opacity-50 ${user.status === "active" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600"}`}>{user.status === "active" ? "إيقاف الحساب" : "تفعيل الحساب"}</button></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-2 whitespace-nowrap"><button type="button" disabled={busyId === user.id} onClick={() => void toggleStatus(user)} className={`h-8 rounded-full px-3 text-xs font-bold disabled:opacity-50 ${user.status === "active" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600"}`}>{user.status === "active" ? "إيقاف الحساب" : "تفعيل الحساب"}</button><button type="button" disabled={busyId === user.id} onClick={() => void deleteUser(user)} aria-label={`حذف ${user.name}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-red-600 px-3 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"><Trash2 size={13} />حذف</button></div></td>
                 </tr>
               ))}
             </tbody>
@@ -340,15 +361,5 @@ function RegisteredUsersPanel() {
 }
 
 export function SubscribersPanel() {
-  const [view, setView] = useState<"users" | "subscriptions">("users");
-
-  return (
-    <div>
-      <div className="mb-6 flex gap-2 border-b border-[var(--color-border)] pb-4">
-        <button type="button" onClick={() => setView("users")} className={`h-10 rounded-full px-5 text-sm font-bold ${view === "users" ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-subtle)]"}`}>الحسابات المسجّلة</button>
-        <button type="button" onClick={() => setView("subscriptions")} className={`h-10 rounded-full px-5 text-sm font-bold ${view === "subscriptions" ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-subtle)]"}`}>طلبات الاشتراك</button>
-      </div>
-      {view === "users" ? <RegisteredUsersPanel /> : <SubscriptionRequestsPanel />}
-    </div>
-  );
+  return <RegisteredUsersPanel />;
 }

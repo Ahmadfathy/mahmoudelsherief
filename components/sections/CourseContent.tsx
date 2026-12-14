@@ -3,6 +3,7 @@ import { PlayCircle } from "lucide-react";
 import { courseContent, getCourseStats, toArabicDigits } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { Accordion } from "@/components/ui/Accordion";
+import { useCourses } from "@/lib/courses-store";
 
 export function CourseContent() {
   // Heading number is derived from the sections array (content.ts highlight stays as a fallback)
@@ -11,6 +12,9 @@ export function CourseContent() {
   const highlight = sectionsCount
     ? `${toArabicDigits(sectionsCount)} أقسام`
     : courseContent.title.highlight;
+  const { courses } = useCourses();
+  const previewCourse = [...courses].sort((first, second) => first.sortOrder - second.sortOrder)[0];
+  const previewHref = previewCourse ? `/academy/${previewCourse.slug}` : "/academy";
 
   return (
     <section
@@ -84,7 +88,7 @@ export function CourseContent() {
               عايز تجرّب قبل ما تشترك؟
             </p>
             <Link
-              to="/academy/kors-tsoyr-balmobayl"
+              to={previewHref}
               className="inline-flex items-center gap-3 h-12 md:h-14 px-7 md:px-9 rounded-2xl border-2 border-[var(--color-fg)] text-[var(--color-fg)] font-bold text-base md:text-lg transition-all duration-200 hover:bg-[var(--color-fg)] hover:text-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
             >
               <PlayCircle size={20} strokeWidth={2} />

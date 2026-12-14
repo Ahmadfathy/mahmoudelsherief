@@ -21,7 +21,7 @@ import { useCourses } from "@/lib/courses-store";
 import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { useCourseProgress } from "@/lib/progress";
-import { apiDownload, apiUrl, friendlyApiError, getStudentToken } from "@/lib/api";
+import { ApiError, apiDownload, apiUrl, friendlyApiError, getStudentToken } from "@/lib/api";
 
 function getYouTubeId(url: string): string | null {
   try {
@@ -44,6 +44,14 @@ function getYouTubeId(url: string): string | null {
 }
 
 function getEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "player.mediadelivery.net" && parsed.pathname.startsWith("/embed/")) {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall through to the legacy Vimeo matcher.
+  }
   const vimeo = url.match(/vimeo\.com\/(\d+)/);
   return vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : null;
 }
@@ -292,7 +300,9 @@ export default function CourseDetail() {
     setPageError("");
     const canLoadProtected = Boolean(user && course && (!course.requiresSubscription || hasAccess(course.slug)));
     loadCourse(slug, canLoadProtected)
-      .catch((requestError) => setPageError(friendlyApiError(requestError, "الكورس غير موجود.")))
+      .catch((requestError) => setPageError(requestError instanceof ApiError && requestError.status === 404
+        ? "رابط الكورس غير موجود أو تم تغييره. ارجع إلى قائمة الكورسات واختر الكورس من جديد."
+        : friendlyApiError(requestError, "تعذر تحميل الكورس.")))
       .finally(() => setPageLoading(false));
   }, [slug, user?.id, courseLocked]);
 
@@ -348,7 +358,15 @@ export default function CourseDetail() {
   }, [activeLessonId]);
 
   if (pageLoading && !course) return <div className="min-h-screen grid place-items-center">جاري تحميل الكورس...</div>;
-  if (!course) return <div className="min-h-screen grid place-items-center text-red-500">{pageError || "الكورس غير موجود."}</div>;
+  if (!course) return (
+    <div className="min-h-screen grid place-items-center px-5">
+      <div className="max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center">
+        <h1 className="text-xl font-black">الكورس غير موجود</h1>
+        <p className="mt-3 text-sm leading-7 text-[var(--color-muted)]">{pageError || "رابط الكورس غير صحيح أو تم تغييره."}</p>
+        <Link to="/academy" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 font-bold text-white">عرض الكورسات المتاحة</Link>
+      </div>
+    </div>
+  );
 
   const locked = courseLocked;
   const selectedLesson = flatLessons.find((lesson) => lesson.id === activeLessonId);
@@ -426,7 +444,7 @@ export default function CourseDetail() {
                 </div>
                 <aside className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
                   <div className="border-b border-[var(--color-border)] p-4"><h2 className="font-black">الدروس المجانية</h2><p className="mt-1 text-xs text-[var(--color-muted)]">شاهد قبل الاشتراك في الكورس</p></div>
-                  <div className="divide-y divide-[var(--color-border)]">{previewLessons.map((lesson) => <button key={lesson.id} type="button" onClick={() => selectLesson(lesson.id)} className={`flex w-full items-center gap-3 p-3 text-start text-sm ${lesson.id === activeLesson.id ? "bg-[var(--color-primary)]/10 font-bold text-[var(--color-primary)]" : "hover:bg-[var(--color-subtle)]"}`}>{lesson.thumbnailImageUrl ? <img src={lesson.thumbnailImageUrl} alt="" className="h-10 w-16 rounded-md object-cover" /> : <PlayCircle size={18} />}<span className="min-w-0 flex-1"><span className="block truncate">{lesson.title}</span><small className="text-green-600">مجاني</small></span></button>)}</div>
+                  <div className="divide-y divide-[var(--color-border)]">{previewLessons.map((lesson) => <button key={lesson.id} type="button" onClick={() => selectLesson(lesson.id)} className={`flex w-full items-center gap-3 p-3 text-start text-sm ${lesson.id === activeLesson.id ? "bg-[var(--color-primary)]/10 font-bold text-[var(--color-primary)]" : "hover:bg-[var(--color-subtle)]"}`}>{lesson.thumbnailImageUrl ? <img src={lesson.thumbnailImageUrl} alt="" className="h-10 w-16 rounded-md object-cover" /> : <PlayCircle size={18} />}<span className="min-w-0 flex-1"><span className="block truncate">{lesson.title}</span><span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600"><PlayCircle size={11} />درس مجاني</span></span></button>)}</div>
                 </aside>
               </div>
             )}
@@ -589,7 +607,15 @@ export default function CourseDetail() {
                                       ) : (
                                         <Circle size={16} className="shrink-0 text-[var(--color-muted)]" />
                                       )}
-                                      <span className="leading-snug">{lesson.title}</span>
+                                      <span className="min-w-0 flex-1 leading-snug">
+                                        <span className="block">{lesson.title}</span>
+                                        {lesson.isPreview && (
+                                          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600">
+                                            <PlayCircle size={11} />
+                                            درس مجاني
+                                          </span>
+                                        )}
+                                      </span>
                                     </button>
                                   </li>
                                 );

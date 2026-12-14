@@ -40,6 +40,7 @@ export function CourseEditor({ course }: { course: Course }) {
   }
 
   const price = course.price ?? 0;
+  const effectivePrice = course.effectivePrice ?? course.discountedPrice ?? price;
   const lessonsCount = course.units.reduce((n, u) => n + u.lessons.length, 0);
 
   return (
@@ -52,7 +53,7 @@ export function CourseEditor({ course }: { course: Course }) {
       )}
 
       {/* Split grid: units/lessons (right in RTL) + sticky info card (left in RTL) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-8">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
 
       {/* MAIN area — units & lessons, wrapped in its own card to visually match the info card */}
       <div className="min-w-0">
@@ -207,7 +208,7 @@ export function CourseEditor({ course }: { course: Course }) {
       </div>
 
       {/* STICKY INFO CARD — read-only display + edit button */}
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside className="min-w-0 xl:sticky xl:top-24 xl:self-start">
         <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl overflow-hidden">
           {/* Cover thumbnail */}
           <div className="aspect-[16/9] bg-[var(--color-subtle)] relative">
@@ -262,9 +263,14 @@ export function CourseEditor({ course }: { course: Course }) {
             {/* Price */}
             <div>
               <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">السعر</p>
-              <p className="text-2xl font-black text-[var(--color-fg)] tabular" style={{ fontFamily: "var(--font-display)" }}>
-                {price > 0 ? `${price.toLocaleString("ar-EG")} ج.م` : "مجاني"}
-              </p>
+              <div className="flex items-baseline gap-2">
+                <p className="text-2xl font-black text-[var(--color-fg)] tabular" style={{ fontFamily: "var(--font-display)" }}>
+                  {effectivePrice > 0 ? `${effectivePrice.toLocaleString("ar-EG")} ج.م` : "مجاني"}
+                </p>
+                {course.discountedPrice != null && course.discountedPrice < price && (
+                  <span className="text-sm text-[var(--color-muted)] line-through">{price.toLocaleString("ar-EG")} ج.م</span>
+                )}
+              </div>
             </div>
 
             {/* Instructor */}
