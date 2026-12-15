@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight, ArrowLeft, Camera,
   Sparkles, Landmark, Calendar, Clock, MapPin,
   Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
-  Copy, Check, Info, ImageUp,
+  Copy, Check, Info, ImageUp, X,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
@@ -265,10 +265,31 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
         : "السلام عليكم، حولت مبلغ الكورس الأون لاين. دي صورة التحويل والرقم المحوّل منه. شكراً."
     );
 
-  const actionSteps = [
+  type ActionStep = {
+    key: string;
+    showFor: Variant[];
+    icon: typeof Send;
+    title: string;
+    description: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+    ctaExternal?: boolean;
+    /** Custom body (e.g. a form) rendered full-width under the step header instead of a CTA */
+    render?: () => ReactNode;
+  };
+
+  const actionSteps: ActionStep[] = [
+    {
+      key: "upload",
+      showFor: ["online"], // replaces the WhatsApp screenshot step for online
+      icon: ImageUp,
+      title: "ارفع إيصال التحويل",
+      description: "بعد ما تحوّل المبلغ، اختار طريقة الدفع وارفع صورة الإيصال هنا وهنراجعه ونفعّل اشتراكك.",
+      render: () => <ReceiptUploadForm />,
+    },
     {
       key: "whatsapp",
-      showFor: ["online", "offline"],
+      showFor: ["offline"], // online uses the upload form instead
       icon: Send,
       title: "ابعت سكرين التحويل على واتساب",
       description: isOffline
@@ -319,7 +340,7 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
       <div className="space-y-4">
         {visibleSteps.map((step, i) => {
           const Icon = step.icon;
-          const CTA = step.ctaExternal ? (
+          const CTA = step.render || !step.ctaHref ? null : step.ctaExternal ? (
             <a href={step.ctaHref} target="_blank" rel="noopener noreferrer" className={ctaClass}>
               {step.ctaLabel}
               <ArrowLeft size={16} strokeWidth={2.5} />
@@ -337,8 +358,9 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.5 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex items-start gap-4 md:gap-5 bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl md:rounded-3xl p-5 md:p-6"
+              className="relative bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl md:rounded-3xl p-5 md:p-6"
             >
+              <div className="flex items-start gap-4 md:gap-5">
               <span
                 className="shrink-0 text-2xl md:text-3xl font-black tabular text-[var(--color-secondary)]"
                 style={{ fontFamily: "var(--font-display)" }}
@@ -354,9 +376,15 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
                 <h3 className="text-base md:text-lg font-bold text-[var(--color-fg)] mb-1.5" style={{ fontFamily: "var(--font-display)" }}>
                   {step.title}
                 </h3>
-                <p className="text-sm text-[var(--color-muted)] leading-relaxed mb-4">{step.description}</p>
+                <p className={`text-sm text-[var(--color-muted)] leading-relaxed ${CTA ? "mb-4" : ""}`}>{step.description}</p>
                 {CTA}
               </div>
+              </div>
+
+              {/* Custom body spans the full card width so the form isn't squeezed beside the number/icon on mobile */}
+              {step.render && (
+                <div className="mt-5 pt-5 border-t border-dashed border-[var(--color-border)]">{step.render()}</div>
+              )}
             </motion.div>
           );
         })}
@@ -374,15 +402,17 @@ type DiscountPricing = {
 };
 
 /**
- * Direct receipt upload (online variant only) — restored from before commit 6ceb6ab.
- * Alternative to sending the receipt on WhatsApp: posts to /payments for admin review.
+ * Direct receipt upload — step 01 of the online variant (restored from before commit 6ceb6ab).
+ * Posts to /payments for admin review. Rendered inside its ActionStepsBlock card, so no card chrome here.
  */
 function ReceiptUploadForm() {
   const [searchParams] = useSearchParams();
   const { courses } = useCourses();
   const { user } = useAuth();
   const { openLogin } = useAuthModal();
-  const [method, setMethod] = useState<"vodafone_cash" | "instapay">("vodafone_cash");
+  const fieldId = useId();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [method, setMethod] = useState<"vodafone_cash" | "instapay" | "">("");
   const [senderPhone, setSenderPhone] = useState("");
   const [reference, setReference] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -432,8 +462,19 @@ function ReceiptUploadForm() {
     }
   }
 
+  function clearReceipt() {
+    setReceipt(null);
+    setReceiptPreview("");
+    if (fileInputRef.current) fileInputRef.current.value = ""; // allow picking the same file again
+  }
+
   async function submitPayment(event: React.FormEvent) {
     event.preventDefault();
+    if (!method) {
+      setError("اختر طريقة الدفع");
+      setSubmitting(false);
+      return;
+    }
     if (!user) {
       openLogin();
       return;
@@ -461,8 +502,7 @@ function ReceiptUploadForm() {
       await apiRequest("/payments", { method: "POST", token, body: form });
       setSuccess(true);
       setReference("");
-      setReceipt(null);
-      setReceiptPreview("");
+      clearReceipt();
     } catch (requestError) {
       setError(friendlyApiError(requestError));
     } finally {
@@ -471,108 +511,126 @@ function ReceiptUploadForm() {
   }
 
   const methodOptions = [
-    { value: "vodafone_cash" as const, label: "Vodafone Cash" },
-    { value: "instapay" as const, label: "InstaPay" },
+    { value: "vodafone_cash" as const, label: "فودافون كاش" },
+    { value: "instapay" as const, label: "إنستاباي" },
   ];
+  const labelClass = "block mb-1.5 text-sm font-bold text-[var(--color-fg)]";
+  const inputClass = "w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]";
 
   return (
-    <div className="mt-10 mx-auto w-full max-w-xl">
-      <div className="mb-4 text-center">
-        <h3 className="text-xl font-black text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
-          أو ارفع إيصالك هنا مباشرة
-        </h3>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">
-          بديل لإرسال الصورة على واتساب — ارفع الإيصال مباشرة ليتم مراجعته.
-        </p>
+    <form onSubmit={submitPayment} noValidate className="space-y-4 text-start">
+      {/* Payment method — required, no default */}
+      <div>
+        <span id={`${fieldId}-method`} className={labelClass}>طريقة الدفع</span>
+        <div role="radiogroup" aria-labelledby={`${fieldId}-method`} className="grid grid-cols-2 gap-2">
+          {methodOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={method === option.value}
+              onClick={() => {
+                setMethod(option.value);
+                setError("");
+              }}
+              className={`h-11 rounded-lg border text-sm font-bold transition-colors ${
+                method === option.value
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                  : "border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-fg)] hover:border-[var(--color-fg)]"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <motion.form
-        onSubmit={submitPayment}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.4 }}
-        className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6"
-      >
-        <h2 className="text-xl font-black mb-4">سجّل عملية الدفع</h2>
-        <div className="space-y-3 text-start">
-          {/* Method — previously chosen by clicking the per-method cards, which no longer exist */}
-          <div role="radiogroup" aria-label="طريقة الدفع" className="grid grid-cols-2 gap-2">
-            {methodOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={method === option.value}
-                onClick={() => setMethod(option.value)}
-                className={`h-11 rounded-lg border text-sm font-bold transition-colors ${
-                  method === option.value
-                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                    : "border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-fg)] hover:border-[var(--color-fg)]"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
-            <label className="mb-2 block text-sm font-bold">هل لديك كود خصم؟</label>
-            <div className="flex gap-2">
-              <input value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setPricing(null); setCouponError(""); }} placeholder="اكتب كود الخصم" dir="ltr" className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 uppercase" />
-              <button type="button" onClick={() => void applyCoupon()} disabled={applyingCoupon || !couponCode.trim()} className="h-11 shrink-0 rounded-lg bg-[var(--color-fg)] px-5 text-sm font-bold text-[var(--color-bg)] disabled:opacity-50">{applyingCoupon ? "جاري..." : "تطبيق"}</button>
-            </div>
-            {couponError && <p className="mt-2 text-xs font-bold text-red-500">{couponError}</p>}
-            {pricing && (
-              <div className="mt-3 space-y-1 border-t border-dashed border-[var(--color-border)] pt-3 text-sm">
-                <div className="flex justify-between text-[var(--color-muted)]"><span>السعر الأصلي</span><span>{pricing.original_amount.toLocaleString("ar-EG")} ج.م</span></div>
-                <div className="flex justify-between text-green-600"><span>قيمة الخصم</span><span>- {pricing.discount_amount.toLocaleString("ar-EG")} ج.م</span></div>
-                <div className="flex justify-between font-black"><span>المبلغ المطلوب تحويله</span><span>{pricing.final_amount.toLocaleString("ar-EG")} ج.م</span></div>
-              </div>
-            )}
-          </div>
-          <input value={senderPhone} onChange={(event) => setSenderPhone(event.target.value)} placeholder="رقم الهاتف المحوّل منه" className="w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]" />
-          <input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="رقم العملية (اختياري)" className="w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]" />
-          <label className="block cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center transition-colors hover:border-[var(--color-primary)]">
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(event) => handleReceiptChange(event.target.files?.[0] ?? null)}
-              className="sr-only"
-            />
-            <span className={`grid items-center gap-4 ${receiptPreview ? "sm:grid-cols-[1fr_160px]" : ""}`}>
-              <span className="flex min-w-0 flex-col items-center gap-2">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-                  <ImageUp size={22} strokeWidth={2} />
-                </span>
-                <span className="font-bold text-[var(--color-fg)]">
-                  {receipt ? "تم اختيار الإيصال" : "اختيار صورة إيصال الدفع"}
-                </span>
-                <span className="max-w-full truncate text-xs text-[var(--color-muted)]">
-                  {receipt ? receipt.name : "اضغط هنا لاختيار صورة أو ملف PDF"}
-                </span>
-              </span>
-              {receiptPreview && (
-                <img
-                  src={receiptPreview}
-                  alt="معاينة إيصال الدفع"
-                  className="h-36 w-full rounded-lg border border-[var(--color-border)] bg-white object-contain"
-                />
-              )}
-            </span>
-          </label>
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          {success && (
-            <div className="rounded-xl bg-green-500/10 p-3 text-center text-sm text-green-600">
-              <p className="font-bold">تم إرسال الدفع للمراجعة بنجاح.</p>
-              <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
-            </div>
-          )}
-          <button type="submit" disabled={submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50">
-            {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
-          </button>
-          <p className="text-xs text-center text-[var(--color-muted)]">لو واجهتك مشكلة، <a href={config.whatsappSubscribe} target="_blank" rel="noreferrer" className="text-[#25D366] font-bold">تواصل معنا على واتساب</a>.</p>
+      {/* Coupon */}
+      <div>
+        <label htmlFor={`${fieldId}-coupon`} className={labelClass}>كود الخصم (اختياري)</label>
+        <div className="flex gap-2">
+          <input id={`${fieldId}-coupon`} value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setPricing(null); setCouponError(""); }} placeholder="مثال: SAVE20" dir="ltr" className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 uppercase" />
+          <button type="button" onClick={() => void applyCoupon()} disabled={applyingCoupon || !couponCode.trim()} className="h-11 shrink-0 rounded-lg bg-[var(--color-fg)] px-5 text-sm font-bold text-[var(--color-bg)] disabled:opacity-50">{applyingCoupon ? "جاري..." : "تطبيق"}</button>
         </div>
-      </motion.form>
-    </div>
+        {couponError && <p className="mt-2 text-xs font-bold text-red-500">{couponError}</p>}
+        {pricing && (
+          <div className="mt-3 space-y-1 rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm">
+            <div className="flex justify-between text-[var(--color-muted)]"><span>السعر الأصلي</span><span>{pricing.original_amount.toLocaleString("ar-EG")} ج.م</span></div>
+            <div className="flex justify-between text-green-600"><span>قيمة الخصم</span><span>- {pricing.discount_amount.toLocaleString("ar-EG")} ج.م</span></div>
+            <div className="flex justify-between font-black"><span>المبلغ المطلوب تحويله</span><span>{pricing.final_amount.toLocaleString("ar-EG")} ج.م</span></div>
+          </div>
+        )}
+      </div>
+
+      {/* Sender phone */}
+      <div>
+        <label htmlFor={`${fieldId}-phone`} className={labelClass}>رقم الهاتف المحوّل منه</label>
+        <input id={`${fieldId}-phone`} type="tel" dir="ltr" value={senderPhone} onChange={(event) => setSenderPhone(event.target.value)} placeholder="01xxxxxxxxx" className={`${inputClass} text-end`} />
+      </div>
+
+      {/* Transaction reference */}
+      <div>
+        <label htmlFor={`${fieldId}-ref`} className={labelClass}>رقم العملية (اختياري)</label>
+        <input id={`${fieldId}-ref`} value={reference} onChange={(event) => setReference(event.target.value)} placeholder="من رسالة التأكيد" className={inputClass} />
+      </div>
+
+      {/* Receipt */}
+      <div>
+        <label htmlFor={`${fieldId}-receipt`} className={labelClass}>صورة الإيصال</label>
+        <label htmlFor={`${fieldId}-receipt`} className="block cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center transition-colors hover:border-[var(--color-primary)]">
+          <input
+            id={`${fieldId}-receipt`}
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,application/pdf"
+            onChange={(event) => handleReceiptChange(event.target.files?.[0] ?? null)}
+            className="sr-only"
+          />
+          <span className={`grid items-center gap-4 ${receiptPreview ? "sm:grid-cols-[1fr_160px]" : ""}`}>
+            <span className="flex min-w-0 flex-col items-center gap-2">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                <ImageUp size={22} strokeWidth={2} />
+              </span>
+              <span className="font-bold text-[var(--color-fg)]">
+                {receipt ? "تم اختيار الإيصال" : "اختيار صورة إيصال الدفع"}
+              </span>
+              <span className="max-w-full truncate text-xs text-[var(--color-muted)]">
+                {receipt ? receipt.name : "صورة أو ملف PDF"}
+              </span>
+            </span>
+            {receiptPreview && (
+              <img
+                src={receiptPreview}
+                alt="معاينة إيصال الدفع"
+                className="h-36 w-full rounded-lg border border-[var(--color-border)] bg-white object-contain"
+              />
+            )}
+          </span>
+        </label>
+        {receipt && (
+          <button
+            type="button"
+            onClick={clearReceipt}
+            className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border)] px-4 text-xs font-bold text-[var(--color-muted)] transition-colors hover:border-red-500 hover:text-red-500"
+          >
+            <X size={14} strokeWidth={2.25} />
+            حذف الصورة
+          </button>
+        )}
+      </div>
+
+      {error && <p role="alert" className="text-sm font-bold text-red-500">{error}</p>}
+      {success && (
+        <div className="rounded-xl bg-green-500/10 p-3 text-center text-sm text-green-600">
+          <p className="font-bold">تم إرسال الدفع للمراجعة بنجاح.</p>
+          <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
+        </div>
+      )}
+      <button type="submit" disabled={submitting || !method} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+        {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
+      </button>
+      {!method && <p className="-mt-2 text-xs text-center text-[var(--color-muted)]">اختر طريقة الدفع الأول عشان تقدر ترسل.</p>}
+    </form>
   );
 }
 
@@ -632,7 +690,6 @@ export default function Payment() {
             <div className="min-w-0 space-y-10">
               <PaymentMethodsBlock />
               <ActionStepsBlock isOffline={isOffline} variant={variant} />
-              {variant === "online" && <ReceiptUploadForm />}
             </div>
 
           </div>
