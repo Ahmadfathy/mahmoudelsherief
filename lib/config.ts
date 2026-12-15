@@ -51,7 +51,7 @@ export const config = {
 
   // Hero video
   heroVideo: "/videos/hero.mp4",
-  heroPoster: "/videos/hero-poster.svg",
+  heroPoster: "/videos/hero-poster.png",
 
   // Brand
   brandName: "Mahmoud Sherief",
