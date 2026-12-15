@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from "react";
-import { CheckCircle2, Plus, Trash2, Pencil, ChevronDown, ImageUp } from "lucide-react";
+import { CheckCircle2, Plus, Trash2, Pencil, ChevronDown, GripVertical, ImageUp } from "lucide-react";
 import type { Course } from "@/lib/academy-data";
 import { useCourses } from "@/lib/courses-store";
 import { LessonEditorForm } from "./LessonEditorForm";
 import { CourseMetaModal } from "./CourseMetaModal";
+import { friendlyApiError } from "@/lib/api";
 
 export function CourseEditor({ course }: { course: Course }) {
   const {
@@ -12,10 +13,14 @@ export function CourseEditor({ course }: { course: Course }) {
     deleteUnit,
     addLesson,
     updateLesson,
+    reorderLessons,
     deleteLesson,
   } = useCourses();
 
   const [lessonNotice, setLessonNotice] = useState("");
+  const [lessonError, setLessonError] = useState("");
+  const [draggedLesson, setDraggedLesson] = useState<{ unitId: string; lessonId: string } | null>(null);
+  const [dragOverLessonId, setDragOverLessonId] = useState<string | null>(null);
   const [metaModalOpen, setMetaModalOpen] = useState(false);
   const id = useId();
 
@@ -39,6 +44,30 @@ export function CourseEditor({ course }: { course: Course }) {
     setNewUnitTitle("");
   }
 
+  async function handleLessonDrop(unitId: string, targetLessonId: string) {
+    const dragged = draggedLesson;
+    setDraggedLesson(null);
+    setDragOverLessonId(null);
+    if (!dragged || dragged.unitId !== unitId || dragged.lessonId === targetLessonId) return;
+
+    const unit = course.units.find((item) => item.id === unitId);
+    if (!unit) return;
+    const lessonIds = unit.lessons.map((lesson) => lesson.id);
+    const fromIndex = lessonIds.indexOf(dragged.lessonId);
+    const targetIndex = lessonIds.indexOf(targetLessonId);
+    if (fromIndex < 0 || targetIndex < 0) return;
+
+    lessonIds.splice(fromIndex, 1);
+    lessonIds.splice(targetIndex, 0, dragged.lessonId);
+    setLessonError("");
+    try {
+      await reorderLessons(course.id, unitId, lessonIds);
+      setLessonNotice("تم حفظ ترتيب الدروس بنجاح.");
+    } catch (error) {
+      setLessonError(friendlyApiError(error, "تعذر حفظ ترتيب الدروس."));
+    }
+  }
+
   const price = course.price ?? 0;
   const effectivePrice = course.effectivePrice ?? course.discountedPrice ?? price;
   const lessonsCount = course.units.reduce((n, u) => n + u.lessons.length, 0);
@@ -49,6 +78,11 @@ export function CourseEditor({ course }: { course: Course }) {
         <div className="fixed start-1/2 top-5 z-[260] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-800 shadow-xl" role="status">
           <CheckCircle2 size={22} className="shrink-0" />
           <p className="text-sm font-bold">{lessonNotice}</p>
+        </div>
+      )}
+      {lessonError && (
+        <div className="fixed start-1/2 top-5 z-[260] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 shadow-xl" role="alert">
+          {lessonError}
         </div>
       )}
 
@@ -65,6 +99,7 @@ export function CourseEditor({ course }: { course: Course }) {
           <p className="text-sm text-[var(--color-muted)] mt-1">
             {course.units.length} وحدة · {lessonsCount} درس
           </p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">اسحب أي درس من علامة التحريك لتغيير ترتيبه داخل الوحدة.</p>
         </div>
         <div className="space-y-2">
           {course.units.map((unit) => {
@@ -113,7 +148,7 @@ export function CourseEditor({ course }: { course: Course }) {
 
                 {isOpen && (
                   <div className="p-2.5 pt-0 space-y-2">
-                    {unit.lessons.map((lesson) =>
+                    {unit.lessons.map((lesson, lessonIndex) =>
                       editingLesson?.unitId === unit.id && editingLesson.lessonId === lesson.id ? (
                         <LessonEditorForm
                           key={lesson.id}
@@ -128,9 +163,37 @@ export function CourseEditor({ course }: { course: Course }) {
                       ) : (
                         <div
                           key={lesson.id}
-                          className="flex items-center justify-between gap-2 p-2.5 rounded-md bg-[var(--color-subtle)] text-sm"
+                          draggable
+                          onDragStart={(event) => {
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", lesson.id);
+                            setDraggedLesson({ unitId: unit.id, lessonId: lesson.id });
+                          }}
+                          onDragOver={(event) => {
+                            if (draggedLesson?.unitId !== unit.id) return;
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+                            setDragOverLessonId(lesson.id);
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            void handleLessonDrop(unit.id, lesson.id);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedLesson(null);
+                            setDragOverLessonId(null);
+                          }}
+                          className={`flex items-center justify-between gap-2 rounded-md border p-2.5 text-sm transition-all ${
+                            dragOverLessonId === lesson.id && draggedLesson?.lessonId !== lesson.id
+                              ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10"
+                              : "border-transparent bg-[var(--color-subtle)]"
+                          } ${draggedLesson?.lessonId === lesson.id ? "opacity-50" : ""}`}
                         >
                           <span className="flex min-w-0 items-center gap-3">
+                            <span className="flex shrink-0 cursor-grab items-center gap-1 text-[var(--color-muted)] active:cursor-grabbing" title="اسحب لتغيير الترتيب">
+                              <GripVertical size={18} />
+                              <span className="min-w-5 text-center text-xs font-bold tabular-nums">{lessonIndex + 1}</span>
+                            </span>
                             {lesson.thumbnailImageUrl && <img src={lesson.thumbnailImageUrl} alt="" className="h-10 w-16 shrink-0 rounded-md border border-[var(--color-border)] object-cover" />}
                             <span className="min-w-0"><span className="block truncate">{lesson.title}</span>{lesson.isPreview && <span className="mt-1 inline-flex rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600">درس مجاني</span>}</span>
                           </span>

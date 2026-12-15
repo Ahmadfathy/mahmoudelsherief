@@ -422,10 +422,10 @@ export default function CourseDetail() {
         {pageError && <p className="mb-4 text-sm text-red-500">{pageError}</p>}
 
         {locked ? (
-          <div className="space-y-6">
-            {activeLesson?.isPreview && (
-              <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-                <div className="min-w-0">
+          <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+            <div className="min-w-0">
+              {activeLesson?.isPreview ? (
+                <>
                   <div className="mb-3 flex items-center justify-between gap-3"><div><span className="inline-flex rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-600">درس مجاني</span><h1 className="mt-2 text-xl font-black">{activeLesson.title}</h1></div></div>
                   <div className="grid aspect-video place-items-center overflow-hidden rounded-2xl border border-[var(--color-border)] bg-black">
                     {activeLesson.thumbnailImageUrl && !thumbnailDismissed ? (
@@ -441,14 +441,65 @@ export default function CourseDetail() {
                     )}
                   </div>
                   {activeLesson.description && <p className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 leading-7 text-[var(--color-muted)]">{activeLesson.description}</p>}
-                </div>
-                <aside className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
-                  <div className="border-b border-[var(--color-border)] p-4"><h2 className="font-black">الدروس المجانية</h2><p className="mt-1 text-xs text-[var(--color-muted)]">شاهد قبل الاشتراك في الكورس</p></div>
-                  <div className="divide-y divide-[var(--color-border)]">{previewLessons.map((lesson) => <button key={lesson.id} type="button" onClick={() => selectLesson(lesson.id)} className={`flex w-full items-center gap-3 p-3 text-start text-sm ${lesson.id === activeLesson.id ? "bg-[var(--color-primary)]/10 font-bold text-[var(--color-primary)]" : "hover:bg-[var(--color-subtle)]"}`}>{lesson.thumbnailImageUrl ? <img src={lesson.thumbnailImageUrl} alt="" className="h-10 w-16 rounded-md object-cover" /> : <PlayCircle size={18} />}<span className="min-w-0 flex-1"><span className="block truncate">{lesson.title}</span><span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600"><PlayCircle size={11} />درس مجاني</span></span></button>)}</div>
-                </aside>
+                  <div className="mt-6"><PaywallCard courseTitle={course.title} isLoggedIn={!!user} onLogin={openLogin} /></div>
+                </>
+              ) : (
+                <PaywallCard courseTitle={course.title} isLoggedIn={!!user} onLogin={openLogin} />
+              )}
+            </div>
+
+            <aside className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] lg:sticky lg:top-20 lg:max-h-[75vh] lg:overflow-y-auto">
+              <div className="border-b border-[var(--color-border)] p-4">
+                <h2 className="font-black">محتوى الكورس</h2>
+                <p className="mt-1 text-xs text-[var(--color-muted)]">يمكنك مشاهدة عناوين جميع الدروس قبل الاشتراك</p>
               </div>
-            )}
-            <PaywallCard courseTitle={course.title} isLoggedIn={!!user} onLogin={openLogin} />
+              <div>
+                {course.units.map((unit) => (
+                  <section key={unit.id} className="border-b border-[var(--color-border)] last:border-0">
+                    <h3 className="bg-[var(--color-subtle)] px-4 py-3 text-sm font-black">{unit.title}</h3>
+                    <div className="divide-y divide-[var(--color-border)]">
+                      {unit.lessons.map((lesson) => {
+                        const active = lesson.id === activeLesson?.id;
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            disabled={!lesson.isPreview}
+                            onClick={() => lesson.isPreview && selectLesson(lesson.id)}
+                            className={`flex w-full items-center gap-3 p-3 text-start text-sm transition-colors ${
+                              active
+                                ? "bg-[var(--color-primary)]/10 font-bold text-[var(--color-primary)]"
+                                : lesson.isPreview
+                                  ? "hover:bg-[var(--color-subtle)]"
+                                  : "cursor-not-allowed text-[var(--color-muted)]"
+                            }`}
+                          >
+                            {lesson.thumbnailImageUrl ? (
+                              <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-subtle)]">
+                                <img src={lesson.thumbnailImageUrl} alt="" className="h-full w-full object-cover" />
+                                {!lesson.isPreview && <span className="absolute inset-0 grid place-items-center bg-black/45"><Lock size={15} className="text-white" /></span>}
+                              </span>
+                            ) : lesson.isPreview ? (
+                              <PlayCircle size={18} className="shrink-0 text-green-600" />
+                            ) : (
+                              <Lock size={17} className="shrink-0" />
+                            )}
+                            <span className="min-w-0 flex-1">
+                              <span className="block leading-snug">{lesson.title}</span>
+                              {lesson.isPreview ? (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600"><PlayCircle size={11} />درس مجاني</span>
+                              ) : (
+                                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold"><Lock size={10} />للمشتركين فقط</span>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </aside>
           </div>
         ) : (
           <div className="flex flex-col-reverse lg:flex-row gap-6">

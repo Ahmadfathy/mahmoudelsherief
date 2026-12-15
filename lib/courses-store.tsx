@@ -135,6 +135,7 @@ type CoursesContextValue = {
   deleteUnit: (courseId: string, unitId: string) => Promise<void>;
   addLesson: (courseId: string, unitId: string, lesson: Omit<Lesson, "id">) => Promise<void>;
   updateLesson: (courseId: string, unitId: string, lessonId: string, patch: Partial<Lesson>) => Promise<void>;
+  reorderLessons: (courseId: string, unitId: string, lessonIds: string[]) => Promise<void>;
   deleteLesson: (courseId: string, unitId: string, lessonId: string) => Promise<void>;
 };
 
@@ -372,6 +373,46 @@ export function CoursesProvider({ children }: { children: ReactNode }) {
     } : course));
   }
 
+  async function reorderLessons(courseId: string, unitId: string, lessonIds: string[]) {
+    let previousLessons: Lesson[] = [];
+    setCourses((current) => current.map((course) => course.id === courseId ? {
+      ...course,
+      units: course.units.map((unit) => {
+        if (unit.id !== unitId) return unit;
+        previousLessons = unit.lessons;
+        const byId = new Map(unit.lessons.map((lesson) => [lesson.id, lesson]));
+        return {
+          ...unit,
+          lessons: lessonIds
+            .map((lessonId, index) => {
+              const lesson = byId.get(lessonId);
+              return lesson ? { ...lesson, sortOrder: index } : null;
+            })
+            .filter((lesson): lesson is Lesson => lesson !== null),
+        };
+      }),
+    } : course));
+
+    try {
+      const response = await apiRequest<{ lessons: JsonRecord[] }>(`/admin/units/${unitId}/lessons/reorder`, {
+        method: "PUT",
+        token: getAdminToken(),
+        body: JSON.stringify({ lesson_ids: lessonIds.map(Number) }),
+      });
+      const reordered = response.lessons.map(mapLesson);
+      setCourses((current) => current.map((course) => course.id === courseId ? {
+        ...course,
+        units: course.units.map((unit) => unit.id === unitId ? { ...unit, lessons: reordered } : unit),
+      } : course));
+    } catch (error) {
+      setCourses((current) => current.map((course) => course.id === courseId ? {
+        ...course,
+        units: course.units.map((unit) => unit.id === unitId ? { ...unit, lessons: previousLessons } : unit),
+      } : course));
+      throw error;
+    }
+  }
+
   async function deleteLesson(courseId: string, unitId: string, lessonId: string) {
     await apiRequest(`/admin/lessons/${lessonId}`, { method: "DELETE", token: getAdminToken() });
     setCourses((current) => current.map((course) => course.id === courseId ? {
@@ -399,6 +440,7 @@ export function CoursesProvider({ children }: { children: ReactNode }) {
     deleteUnit,
     addLesson,
     updateLesson,
+    reorderLessons,
     deleteLesson,
   }), [courses, loading, error, refreshCourses]);
 
