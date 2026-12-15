@@ -5,11 +5,15 @@ import {
   Sparkles, Landmark, Calendar, Clock, MapPin,
   Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
-  Copy, Check, Info,
+  Copy, Check, Info, ImageUp,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
 import { pricingContent, featuresContent, offlineCourseContent } from "@/lib/content";
+import { useCourses } from "@/lib/courses-store";
+import { useAuth } from "@/lib/auth-context";
+import { useAuthModal } from "@/lib/auth-modal-context";
+import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
 
 type Variant = "online" | "offline";
 
@@ -361,6 +365,217 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
   );
 }
 
+type DiscountPricing = {
+  code: string;
+  original_amount: number;
+  discount_amount: number;
+  final_amount: number;
+  currency: string;
+};
+
+/**
+ * Direct receipt upload (online variant only) — restored from before commit 6ceb6ab.
+ * Alternative to sending the receipt on WhatsApp: posts to /payments for admin review.
+ */
+function ReceiptUploadForm() {
+  const [searchParams] = useSearchParams();
+  const { courses } = useCourses();
+  const { user } = useAuth();
+  const { openLogin } = useAuthModal();
+  const [method, setMethod] = useState<"vodafone_cash" | "instapay">("vodafone_cash");
+  const [senderPhone, setSenderPhone] = useState("");
+  const [reference, setReference] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [pricing, setPricing] = useState<DiscountPricing | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const requestedCourseId = searchParams.get("course");
+  const selectedCourse = courses.find((course) => course.id === requestedCourseId) ?? courses[0];
+
+  async function applyCoupon() {
+    if (!user) return openLogin();
+    const token = getStudentToken();
+    if (!token) return openLogin();
+    if (!selectedCourse || !couponCode.trim()) return;
+    setApplyingCoupon(true);
+    setCouponError("");
+    try {
+      const response = await apiRequest<DiscountPricing>("/discount-codes/validate", {
+        method: "POST",
+        token,
+        body: JSON.stringify({ code: couponCode.trim(), course_id: Number(selectedCourse.id) }),
+      });
+      setPricing(response);
+      setCouponCode(response.code);
+    } catch (requestError) {
+      setPricing(null);
+      setCouponError(friendlyApiError(requestError));
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  function handleReceiptChange(file: File | null) {
+    setReceipt(file);
+    setReceiptPreview("");
+
+    if (file?.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => setReceiptPreview(String(reader.result ?? ""));
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async function submitPayment(event: React.FormEvent) {
+    event.preventDefault();
+    if (!user) {
+      openLogin();
+      return;
+    }
+    const token = getStudentToken();
+    if (!token) {
+      openLogin();
+      return;
+    }
+    if (!selectedCourse) {
+      setError("تعذر تحميل بيانات الكورس. حدّث الصفحة وحاول مرة أخرى.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    setSuccess(false);
+    const form = new FormData();
+    form.append("course_id", selectedCourse.id);
+    form.append("method", method);
+    if (pricing?.code) form.append("coupon_code", pricing.code);
+    if (senderPhone) form.append("sender_phone", senderPhone);
+    if (reference) form.append("transaction_reference", reference);
+    if (receipt) form.append("receipt", receipt);
+    try {
+      await apiRequest("/payments", { method: "POST", token, body: form });
+      setSuccess(true);
+      setReference("");
+      setReceipt(null);
+      setReceiptPreview("");
+    } catch (requestError) {
+      setError(friendlyApiError(requestError));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const methodOptions = [
+    { value: "vodafone_cash" as const, label: "Vodafone Cash" },
+    { value: "instapay" as const, label: "InstaPay" },
+  ];
+
+  return (
+    <div className="mt-10 mx-auto w-full max-w-xl">
+      <div className="mb-4 text-center">
+        <h3 className="text-xl font-black text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
+          أو ارفع إيصالك هنا مباشرة
+        </h3>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">
+          بديل لإرسال الصورة على واتساب — ارفع الإيصال مباشرة ليتم مراجعته.
+        </p>
+      </div>
+
+      <motion.form
+        onSubmit={submitPayment}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6"
+      >
+        <h2 className="text-xl font-black mb-4">سجّل عملية الدفع</h2>
+        <div className="space-y-3 text-start">
+          {/* Method — previously chosen by clicking the per-method cards, which no longer exist */}
+          <div role="radiogroup" aria-label="طريقة الدفع" className="grid grid-cols-2 gap-2">
+            {methodOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={method === option.value}
+                onClick={() => setMethod(option.value)}
+                className={`h-11 rounded-lg border text-sm font-bold transition-colors ${
+                  method === option.value
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                    : "border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-fg)] hover:border-[var(--color-fg)]"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+            <label className="mb-2 block text-sm font-bold">هل لديك كود خصم؟</label>
+            <div className="flex gap-2">
+              <input value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setPricing(null); setCouponError(""); }} placeholder="اكتب كود الخصم" dir="ltr" className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 uppercase" />
+              <button type="button" onClick={() => void applyCoupon()} disabled={applyingCoupon || !couponCode.trim()} className="h-11 shrink-0 rounded-lg bg-[var(--color-fg)] px-5 text-sm font-bold text-[var(--color-bg)] disabled:opacity-50">{applyingCoupon ? "جاري..." : "تطبيق"}</button>
+            </div>
+            {couponError && <p className="mt-2 text-xs font-bold text-red-500">{couponError}</p>}
+            {pricing && (
+              <div className="mt-3 space-y-1 border-t border-dashed border-[var(--color-border)] pt-3 text-sm">
+                <div className="flex justify-between text-[var(--color-muted)]"><span>السعر الأصلي</span><span>{pricing.original_amount.toLocaleString("ar-EG")} ج.م</span></div>
+                <div className="flex justify-between text-green-600"><span>قيمة الخصم</span><span>- {pricing.discount_amount.toLocaleString("ar-EG")} ج.م</span></div>
+                <div className="flex justify-between font-black"><span>المبلغ المطلوب تحويله</span><span>{pricing.final_amount.toLocaleString("ar-EG")} ج.م</span></div>
+              </div>
+            )}
+          </div>
+          <input value={senderPhone} onChange={(event) => setSenderPhone(event.target.value)} placeholder="رقم الهاتف المحوّل منه" className="w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]" />
+          <input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="رقم العملية (اختياري)" className="w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]" />
+          <label className="block cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center transition-colors hover:border-[var(--color-primary)]">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={(event) => handleReceiptChange(event.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+            <span className={`grid items-center gap-4 ${receiptPreview ? "sm:grid-cols-[1fr_160px]" : ""}`}>
+              <span className="flex min-w-0 flex-col items-center gap-2">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                  <ImageUp size={22} strokeWidth={2} />
+                </span>
+                <span className="font-bold text-[var(--color-fg)]">
+                  {receipt ? "تم اختيار الإيصال" : "اختيار صورة إيصال الدفع"}
+                </span>
+                <span className="max-w-full truncate text-xs text-[var(--color-muted)]">
+                  {receipt ? receipt.name : "اضغط هنا لاختيار صورة أو ملف PDF"}
+                </span>
+              </span>
+              {receiptPreview && (
+                <img
+                  src={receiptPreview}
+                  alt="معاينة إيصال الدفع"
+                  className="h-36 w-full rounded-lg border border-[var(--color-border)] bg-white object-contain"
+                />
+              )}
+            </span>
+          </label>
+          {error && <p className="text-sm text-red-500">{error}</p>}
+          {success && (
+            <div className="rounded-xl bg-green-500/10 p-3 text-center text-sm text-green-600">
+              <p className="font-bold">تم إرسال الدفع للمراجعة بنجاح.</p>
+              <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
+            </div>
+          )}
+          <button type="submit" disabled={submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50">
+            {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
+          </button>
+          <p className="text-xs text-center text-[var(--color-muted)]">لو واجهتك مشكلة، <a href={config.whatsappSubscribe} target="_blank" rel="noreferrer" className="text-[#25D366] font-bold">تواصل معنا على واتساب</a>.</p>
+        </div>
+      </motion.form>
+    </div>
+  );
+}
+
 export default function Payment() {
   const [searchParams] = useSearchParams();
   const variant: Variant = searchParams.get("type") === "offline" ? "offline" : "online";
@@ -417,6 +632,7 @@ export default function Payment() {
             <div className="min-w-0 space-y-10">
               <PaymentMethodsBlock />
               <ActionStepsBlock isOffline={isOffline} variant={variant} />
+              {variant === "online" && <ReceiptUploadForm />}
             </div>
 
           </div>
