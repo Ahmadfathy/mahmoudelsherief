@@ -265,6 +265,18 @@ export const featuresContent = {
   ],
 };
 
+export const whatsappChannelContent = {
+  heading: "اشترك في قناة الواتساب",
+  tagline: "معلومات تصوير، تحديثات الكورس، ومواعيد الورش العملية — أول باول",
+  bullets: [
+    { icon: "Camera", text: "نصائح تصوير قصيرة ومجانية" },
+    { icon: "Bell", text: "إعلان مواعيد الورش العملية (مطاعم، ملابس، منتجات)" },
+    { icon: "CalendarClock", text: "الإعلان عن مواعيد الكورس الأوفلاين" },
+    { icon: "GraduationCap", text: "تحديثات الكورس وأخبار جديدة" },
+  ],
+  cta: "اشترك في القناة",
+};
+
 export const pricingContent = {
   eyebrow: "اشتراك الكورس الأون لاين",
   title: {

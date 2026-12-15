@@ -12,6 +12,7 @@ import { Features } from "@/components/sections/Features";
 import { OfflineCourse } from "@/components/sections/OfflineCourse";
 import { Pricing } from "@/components/sections/Pricing";
 import { FAQ } from "@/components/sections/FAQ";
+import { WhatsAppChannel } from "@/components/sections/WhatsAppChannel";
 
 export default function Home() {
   return (
@@ -23,6 +24,7 @@ export default function Home() {
         <WhoNeedsThis />
         <CourseContent />
         <Features />
+        <WhatsAppChannel />
         <Testimonials />
         <OfflineCourse />
         <Pricing />

@@ -47,6 +47,7 @@ export const config = {
   // Direct contact buttons
   tel: "tel:+201012205238",
   whatsappContact: "https://wa.me/201012205238",
+  whatsappChannel: "https://whatsapp.com/channel/0029Vb9Io1x9sBI1ghoyQB0Y",
   mailto: "mailto:mahmoudsherief6@gmail.com",
 
   // Hero video
