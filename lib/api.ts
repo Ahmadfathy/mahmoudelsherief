@@ -1,8 +1,9 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
 
 const STUDENT_TOKEN_KEY = "academy-api-token";
-const ADMIN_TOKEN_KEY = "academy-admin-api-token";
+export const ADMIN_TOKEN_KEY = "academy-admin-api-token";
 export const STUDENT_SESSION_EXPIRED_EVENT = "academy-student-session-expired";
+export const ADMIN_SESSION_EXPIRED_EVENT = "academy-admin-session-expired";
 
 export class ApiError extends Error {
   status: number;
@@ -25,13 +26,24 @@ export function setStudentToken(token: string | null) {
   else window.localStorage.removeItem(STUDENT_TOKEN_KEY);
 }
 
+// Admin token lives in localStorage so the session is shared across tabs (like the student token).
+// Note: it survives browser close — add an expiry check on /me if that becomes a concern.
 export function getAdminToken() {
-  return window.sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  const token = window.localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (token) return token;
+  // One-time migration: tabs logged in before the switch still hold the token in sessionStorage
+  const legacy = window.sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  if (legacy) {
+    window.localStorage.setItem(ADMIN_TOKEN_KEY, legacy);
+    window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  }
+  return legacy;
 }
 
 export function setAdminToken(token: string | null) {
-  if (token) window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-  else window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+  else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+  window.sessionStorage.removeItem(ADMIN_TOKEN_KEY); // clear any legacy copy
   window.dispatchEvent(new Event("admin-auth-changed"));
 }
 
@@ -103,6 +115,15 @@ export async function apiRequest<T>(
       token === getStudentToken()
     ) {
       window.dispatchEvent(new CustomEvent(STUDENT_SESSION_EXPIRED_EVENT));
+    }
+    // Same for the admin token: only an explicit 401 ends the session (network/5xx errors keep it)
+    if (
+      response.status === 401 &&
+      token &&
+      typeof window !== "undefined" &&
+      token === getAdminToken()
+    ) {
+      window.dispatchEvent(new CustomEvent(ADMIN_SESSION_EXPIRED_EVENT));
     }
     const fallbackMessage = response.status === 413
       ? "حجم الملف أكبر من الحد المسموح به على السيرفر."

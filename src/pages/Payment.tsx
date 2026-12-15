@@ -475,6 +475,10 @@ function ReceiptUploadForm() {
       setSubmitting(false);
       return;
     }
+    if (!senderPhone.trim() || !receipt) {
+      setError("كمّل رقم الهاتف وصورة الإيصال");
+      return;
+    }
     if (!user) {
       openLogin();
       return;
@@ -514,6 +518,7 @@ function ReceiptUploadForm() {
     { value: "vodafone_cash" as const, label: "فودافون كاش" },
     { value: "instapay" as const, label: "إنستاباي" },
   ];
+  const isFormValid = Boolean(method && senderPhone.trim() && receipt);
   const labelClass = "block mb-1.5 text-sm font-bold text-[var(--color-fg)]";
   const inputClass = "w-full h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]";
 
@@ -521,7 +526,7 @@ function ReceiptUploadForm() {
     <form onSubmit={submitPayment} noValidate className="space-y-4 text-start">
       {/* Payment method — required, no default */}
       <div>
-        <span id={`${fieldId}-method`} className={labelClass}>طريقة الدفع</span>
+        <span id={`${fieldId}-method`} className={labelClass}>طريقة الدفع <span className="text-red-500">*</span></span>
         <div role="radiogroup" aria-labelledby={`${fieldId}-method`} className="grid grid-cols-2 gap-2">
           {methodOptions.map((option) => (
             <button
@@ -564,7 +569,7 @@ function ReceiptUploadForm() {
 
       {/* Sender phone */}
       <div>
-        <label htmlFor={`${fieldId}-phone`} className={labelClass}>رقم الهاتف المحوّل منه</label>
+        <label htmlFor={`${fieldId}-phone`} className={labelClass}>رقم الهاتف المحوّل منه <span className="text-red-500">*</span></label>
         <input id={`${fieldId}-phone`} type="tel" dir="ltr" value={senderPhone} onChange={(event) => setSenderPhone(event.target.value)} placeholder="01xxxxxxxxx" className={`${inputClass} text-end`} />
       </div>
 
@@ -576,7 +581,7 @@ function ReceiptUploadForm() {
 
       {/* Receipt */}
       <div>
-        <label htmlFor={`${fieldId}-receipt`} className={labelClass}>صورة الإيصال</label>
+        <label htmlFor={`${fieldId}-receipt`} className={labelClass}>صورة الإيصال <span className="text-red-500">*</span></label>
         <label htmlFor={`${fieldId}-receipt`} className="block cursor-pointer rounded-xl border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg)] p-5 text-center transition-colors hover:border-[var(--color-primary)]">
           <input
             id={`${fieldId}-receipt`}
@@ -626,10 +631,14 @@ function ReceiptUploadForm() {
           <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
         </div>
       )}
-      <button type="submit" disabled={submitting || !method} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+      <button type="submit" disabled={!isFormValid || submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50">
         {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
       </button>
-      {!method && <p className="-mt-2 text-xs text-center text-[var(--color-muted)]">اختر طريقة الدفع الأول عشان تقدر ترسل.</p>}
+      {!isFormValid && !submitting && (
+        <p className="-mt-2 text-xs text-center text-[var(--color-muted)]">
+          كمّل الحقول المطلوبة (<span className="text-red-500">*</span>) عشان تقدر ترسل.
+        </p>
+      )}
     </form>
   );
 }

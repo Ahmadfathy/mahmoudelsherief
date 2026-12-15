@@ -1,15 +1,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Camera, GraduationCap, CircleUserRound } from "lucide-react";
+import { Menu, X, Camera, GraduationCap, CircleUserRound, Shield } from "lucide-react";
 import { navItems } from "@/lib/content";
 import { ThemeToggle } from "./ThemeToggle";
 import { config } from "@/lib/config";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
+import { useAdminSession } from "@/lib/admin-auth";
 
 export function Header() {
   const { user } = useAuth();
+  const { isAdmin, checking } = useAdminSession();
+  // Admin takes precedence over the student state; wait for the /me check to avoid a flash
+  const showAdmin = isAdmin && !checking;
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("hero");
@@ -158,7 +162,15 @@ export function Header() {
               <GraduationCap size={16} strokeWidth={1.75} />
               الأكاديمية
             </Link>
-            {user ? (
+            {showAdmin ? (
+              <Link
+                to="/admin"
+                className="hidden md:inline-flex items-center justify-center gap-1.5 bg-[var(--color-fg)] text-[var(--color-bg)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
+              >
+                <Shield size={16} strokeWidth={2} />
+                لوحة الأدمن
+              </Link>
+            ) : user ? (
               <Link
                 to="/dashboard"
                 aria-label="الدخول إلى حسابي"
@@ -265,6 +277,16 @@ export function Header() {
                   <GraduationCap size={18} strokeWidth={1.75} />
                   الأكاديمية
                 </Link>
+                {showAdmin ? (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-2 w-full bg-[var(--color-fg)] text-[var(--color-bg)] text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
+                  >
+                    <Shield size={20} strokeWidth={1.8} />
+                    لوحة الأدمن
+                  </Link>
+                ) : (
                 <Link
                   to={user ? "/dashboard" : "/subscribe"}
                   onClick={() => setMobileOpen(false)}
@@ -273,6 +295,7 @@ export function Header() {
                   {user && <CircleUserRound size={20} strokeWidth={1.8} />}
                   {user ? "حسابي" : "اشترك الآن"}
                 </Link>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-[var(--color-muted)]">
                     المظهر

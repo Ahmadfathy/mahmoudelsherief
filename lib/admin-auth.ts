@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ApiError, apiRequest, getAdminToken, setAdminToken } from "@/lib/api";
+import { ADMIN_SESSION_EXPIRED_EVENT, ADMIN_TOKEN_KEY, ApiError, apiRequest, getAdminToken, setAdminToken } from "@/lib/api";
 
 type AdminUser = { id: number; name: string; email: string; role: string; status: string };
 
@@ -35,8 +35,25 @@ export function useAdminSession() {
 
   useEffect(() => {
     const sync = () => setIsAdmin(Boolean(getAdminToken()));
-    window.addEventListener("admin-auth-changed", sync);
-    return () => window.removeEventListener("admin-auth-changed", sync);
+    window.addEventListener("admin-auth-changed", sync); // same-tab changes
+
+    // Server said the admin token is invalid (401) — the ONLY automatic way the session gets cleared
+    const handleExpired = () => {
+      setAdminToken(null); // also fires admin-auth-changed → sync runs
+    };
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleExpired);
+
+    // Cross-tab sync: `storage` fires only in OTHER tabs when localStorage changes (key null = storage cleared)
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === ADMIN_TOKEN_KEY || e.key === null) sync();
+    };
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("admin-auth-changed", sync);
+      window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleExpired);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -47,10 +64,12 @@ export function useAdminSession() {
     }
     apiRequest<{ user: AdminUser }>("/me", { token })
       .then(({ user }) => {
-        if (user.role !== "admin") setAdminToken(null);
-        else setIsAdmin(true);
+        // Only confirm. Never clear here — adminLogin already validated the role before saving the token.
+        if (user.role === "admin") setIsAdmin(true);
       })
-      .catch(() => setAdminToken(null))
+      .catch(() => {
+        // Network or transient error — do nothing. Keep the session.
+      })
       .finally(() => setChecking(false));
   }, []);
 
