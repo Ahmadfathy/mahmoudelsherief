@@ -631,7 +631,7 @@ function ReceiptUploadForm() {
           <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
         </div>
       )}
-      <button type="submit" disabled={!isFormValid || submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-white font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50">
+      <button type="submit" disabled={!isFormValid || submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50">
         {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
       </button>
       {!isFormValid && !submitting && (
@@ -661,7 +661,7 @@ export default function Payment() {
             <span>الرجوع</span>
           </Link>
           <Link to="/" className="flex items-center gap-2 font-bold text-lg" style={{ fontFamily: "var(--font-display)" }}>
-            <span className="grid place-items-center w-8 h-8 rounded-full bg-[var(--color-primary)] text-white">
+            <span className="grid place-items-center w-8 h-8 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} strokeWidth={1.75} />
             </span>
             <span>{config.brandName}</span>

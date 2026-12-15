@@ -84,7 +84,7 @@ export function PaymentsPanel() {
     <div>
       <div className="flex flex-wrap gap-2 mb-5">
         {(["all", "pending", "verified", "rejected"] as const).map((item) => (
-          <button key={item} onClick={() => setFilter(item)} className={`h-9 px-4 rounded-full text-sm font-bold ${filter === item ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-subtle)]"}`}>
+          <button key={item} onClick={() => setFilter(item)} className={`h-9 px-4 rounded-full text-sm font-bold ${filter === item ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]" : "bg-[var(--color-subtle)]"}`}>
             {item === "all" ? "الكل" : labels[item]}
           </button>
         ))}

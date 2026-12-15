@@ -112,7 +112,7 @@ export function ProfileForm({ token, user, onUpdated }: ProfileFormProps) {
           <label className="block"><span className="mb-2 block font-bold">رقم الموبايل</span><PhoneInput value={phone} onChange={setPhone} country={country} onCountryChange={setCountry} inputBackgroundClassName="bg-[var(--color-bg)]" /></label>
           {message(profileError, true)}
           {message(profileMessage)}
-          <button type="submit" disabled={savingProfile} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"><Save size={18} />{savingProfile ? "جاري الحفظ..." : "حفظ التعديلات"}</button>
+          <button type="submit" disabled={savingProfile} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-60"><Save size={18} />{savingProfile ? "جاري الحفظ..." : "حفظ التعديلات"}</button>
         </div>
       </form>
 
@@ -127,7 +127,7 @@ export function ProfileForm({ token, user, onUpdated }: ProfileFormProps) {
           <label className="block"><span className="mb-2 block font-bold">تأكيد كلمة السر الجديدة</span><PasswordInput value={passwordConfirmation} onChange={setPasswordConfirmation} placeholder="أعد كتابة كلمة السر الجديدة" autoComplete="new-password" minLength={8} /></label>
           {message(passwordError, true)}
           {message(passwordMessage)}
-          <button type="submit" disabled={savingPassword} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-primary)] font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-white disabled:opacity-60"><KeyRound size={18} />{savingPassword ? "جاري التغيير..." : "تغيير كلمة السر"}</button>
+          <button type="submit" disabled={savingPassword} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-primary)] font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] disabled:opacity-60"><KeyRound size={18} />{savingPassword ? "جاري التغيير..." : "تغيير كلمة السر"}</button>
         </div>
       </form>
     </div>

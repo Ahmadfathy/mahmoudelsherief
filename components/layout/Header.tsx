@@ -175,14 +175,14 @@ export function Header() {
                 to="/dashboard"
                 aria-label="الدخول إلى حسابي"
                 title="حسابي"
-                className="hidden md:grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-white transition-transform hover:scale-105"
+                className="hidden md:grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] transition-transform hover:scale-105"
               >
                 <CircleUserRound size={22} strokeWidth={1.8} />
               </Link>
             ) : (
               <Link
                 to="/subscribe"
-                className="hidden md:inline-flex items-center justify-center bg-[var(--color-primary)] text-white text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
+                className="hidden md:inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
               >
                 اشترك الآن
               </Link>
@@ -290,7 +290,7 @@ export function Header() {
                 <Link
                   to={user ? "/dashboard" : "/subscribe"}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full bg-[var(--color-primary)] text-white text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
+                  className="flex items-center justify-center gap-2 w-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
                 >
                   {user && <CircleUserRound size={20} strokeWidth={1.8} />}
                   {user ? "حسابي" : "اشترك الآن"}

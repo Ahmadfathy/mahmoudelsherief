@@ -42,10 +42,10 @@ export default function StudentDashboard() {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <AcademyHeader />
       <main className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
-        <div className="mb-10 rounded-3xl bg-[var(--color-primary)] p-6 text-white md:p-9">
-          <p className="mb-2 text-sm text-white/75">لوحة الطالب</p>
+        <div className="mb-10 rounded-3xl bg-[var(--color-primary)] p-6 text-[var(--color-on-primary)] md:p-9">
+          <p className="mb-2 text-sm text-[var(--color-on-primary)]/75">لوحة الطالب</p>
           <h1 className="text-3xl font-black md:text-4xl" style={{ fontFamily: "var(--font-display)" }}>أهلًا، {user.name}</h1>
-          <p className="mt-2 text-white/80">اختار الكورس المناسب واشترك فيه، أو كمّل كورساتك المفعّلة.</p>
+          <p className="mt-2 text-[var(--color-on-primary)]/80">اختار الكورس المناسب واشترك فيه، أو كمّل كورساتك المفعّلة.</p>
         </div>
         <div className="mb-6"><h2 className="text-2xl font-black">الكورسات المتاحة</h2><p className="text-sm text-[var(--color-muted)]">كل كورسات الأكاديمية في مكان واحد</p></div>
         {loading && <p className="text-[var(--color-muted)]">جاري تحميل الكورسات...</p>}
@@ -74,7 +74,7 @@ export default function StudentDashboard() {
                       طلبك قيد المراجعة
                     </div>
                   ) : (
-                    <Link to={active ? `/academy/${course.slug}` : `/payment?course=${course.id}`} className={`flex h-11 w-full items-center justify-center gap-2 rounded-full font-bold text-white transition-opacity hover:opacity-90 ${active ? "bg-green-600" : "bg-[var(--color-primary)]"}`}>{active ? <PlayCircle size={18} /> : <Lock size={17} />}{active ? "دخول الكورس" : rejected ? "إعادة إرسال الطلب" : "اشترك في الكورس"}</Link>
+                    <Link to={active ? `/academy/${course.slug}` : `/payment?course=${course.id}`} className={`flex h-11 w-full items-center justify-center gap-2 rounded-full font-bold transition-opacity hover:opacity-90 ${active ? "bg-green-600 text-white" : "bg-[var(--color-primary)] text-[var(--color-on-primary)]"}`}>{active ? <PlayCircle size={18} /> : <Lock size={17} />}{active ? "دخول الكورس" : rejected ? "إعادة إرسال الطلب" : "اشترك في الكورس"}</Link>
                   )}
                 </div>
               </motion.article>

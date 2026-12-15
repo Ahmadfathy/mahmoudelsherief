@@ -24,7 +24,7 @@ const navItems = [
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
     isActive
-      ? "bg-[var(--color-primary)] text-white shadow-sm"
+      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
       : "text-[var(--color-fg)] hover:bg-[var(--color-subtle)]"
   }`;
 

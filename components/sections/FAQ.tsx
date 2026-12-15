@@ -29,7 +29,7 @@ export function FAQ() {
               <details className="group bg-[var(--color-card)] border border-[var(--color-border)] rounded-3xl overflow-hidden transition-colors hover:border-[var(--color-fg)]/30 open:border-[var(--color-secondary)]/40">
                 <summary className="faq-summary flex items-center justify-between gap-4 p-5 md:p-6 cursor-pointer list-none font-bold text-[var(--color-fg)] text-base md:text-lg">
                   <span>{item.question}</span>
-                  <span className="shrink-0 grid place-items-center w-9 h-9 rounded-full bg-[var(--color-subtle)] text-[var(--color-fg)] transition-transform duration-300 group-open:rotate-45 group-open:bg-[var(--color-secondary)] group-open:text-white">
+                  <span className="shrink-0 grid place-items-center w-9 h-9 rounded-full bg-[var(--color-subtle)] text-[var(--color-fg)] transition-transform duration-300 group-open:rotate-45 group-open:bg-[var(--color-secondary)] group-open:text-[var(--color-card)]">
                     <Plus size={18} strokeWidth={2.5} />
                   </span>
                 </summary>

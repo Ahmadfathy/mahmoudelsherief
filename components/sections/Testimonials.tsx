@@ -14,7 +14,7 @@ type Testimonial = {
 
 
 function SectionHeading({ icon, title }: { icon: ReactNode; title: string }) {
-  return <Reveal><div className="mb-8 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-white">{icon}</span><h3 className="text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{title}</h3></div></Reveal>;
+  return <Reveal><div className="mb-8 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">{icon}</span><h3 className="text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{title}</h3></div></Reveal>;
 }
 
 export function Testimonials() {

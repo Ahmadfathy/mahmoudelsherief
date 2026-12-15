@@ -110,7 +110,7 @@ function AccordionItem({
           className={`shrink-0 grid place-items-center w-10 h-10 rounded-full transition-colors duration-300
             ${
               isOpen
-                ? "bg-[var(--color-primary)] text-white"
+                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                 : "bg-[var(--color-subtle)] text-[var(--color-fg)] group-hover:bg-[var(--color-fg)] group-hover:text-[var(--color-bg)]"
             }`}
         >

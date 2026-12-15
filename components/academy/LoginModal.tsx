@@ -89,7 +89,7 @@ export function LoginModal({ open, onClose }: { open: boolean; onClose: () => vo
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-lg bg-[var(--color-primary)] text-white font-bold hover:opacity-90 transition-opacity"
+                className="w-full h-11 rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold hover:opacity-90 transition-opacity"
               >
                 {submitting ? "جاري الدخول..." : "دخول"}
               </button>

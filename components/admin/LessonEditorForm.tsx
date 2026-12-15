@@ -269,7 +269,7 @@ export function LessonEditorForm({
             <p className="mt-0.5 text-xs text-[var(--color-muted)]">تظهر كغلاف للدرس قبل تشغيل الفيديو.</p>
           </div>
           <input ref={thumbnailInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleThumbnailSelect} className="hidden" />
-          <button type="button" onClick={() => thumbnailInputRef.current?.click()} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-white hover:opacity-90">
+          <button type="button" onClick={() => thumbnailInputRef.current?.click()} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] hover:opacity-90">
             <ImagePlus size={16} />
             {thumbnailPreview ? "تغيير الصورة" : "رفع صورة"}
           </button>
@@ -323,7 +323,7 @@ export function LessonEditorForm({
         <button
           type="button"
           onClick={() => resourceInputRef.current?.click()}
-          className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-white transition-opacity hover:opacity-90"
+          className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90"
         >
           <Upload size={15} />
           رفع ملفات الدرس
@@ -354,7 +354,7 @@ export function LessonEditorForm({
         <button
           type="submit"
           disabled={submitting}
-          className="h-9 px-4 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity disabled:cursor-wait disabled:opacity-50"
+          className="h-9 px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity disabled:cursor-wait disabled:opacity-50"
         >
           {submitting ? "جاري حفظ الدرس..." : "حفظ الدرس"}
         </button>

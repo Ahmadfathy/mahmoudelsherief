@@ -341,7 +341,7 @@ export function CourseMetaModal({
                 <button
                   type="submit"
                   disabled={submitting || !title.trim()}
-                  className="h-10 px-6 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="h-10 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   {submitting ? "جاري الحفظ..." : "حفظ التعديلات"}
                 </button>

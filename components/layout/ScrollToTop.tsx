@@ -28,7 +28,7 @@ export function ScrollToTop() {
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           onClick={scrollToTop}
           aria-label="العودة للأعلى"
-          className="fixed bottom-6 end-6 z-50 grid place-items-center w-11 h-11 rounded-full bg-[var(--color-primary)] text-white shadow-lg hover:scale-110 active:scale-95 transition-transform duration-200"
+          className="fixed bottom-6 end-6 z-50 grid place-items-center w-11 h-11 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-lg hover:scale-110 active:scale-95 transition-transform duration-200"
         >
           <ArrowUp size={18} strokeWidth={2} />
         </motion.button>

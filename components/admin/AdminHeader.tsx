@@ -5,7 +5,7 @@ import { adminLogout } from "@/lib/admin-auth";
 const profileLinkClass = ({ isActive }: { isActive: boolean }) =>
   `h-9 px-4 rounded-full text-sm font-bold flex items-center gap-1.5 transition-colors ${
     isActive
-      ? "bg-[var(--color-primary)] text-white"
+      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
       : "hover:bg-[var(--color-subtle)] text-[var(--color-fg)]"
   }`;
 

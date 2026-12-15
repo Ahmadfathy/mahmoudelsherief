@@ -69,7 +69,7 @@ export default function ForgotPassword() {
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
           <Link to="/subscribe" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)] hover:text-[var(--color-fg)]"><ArrowRight size={17} />الرجوع لتسجيل الدخول</Link>
-          <Link to="/" className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-white"><Camera size={16} /></span>{config.brandName}</Link>
+          <Link to="/" className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]"><Camera size={16} /></span>{config.brandName}</Link>
         </div>
       </header>
       <main className="mx-auto max-w-lg px-5 py-16 md:py-24">
@@ -79,7 +79,7 @@ export default function ForgotPassword() {
               <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-green-500/10 text-green-600"><CheckCircle2 size={30} /></span>
               <h1 className="text-2xl font-black">تم تغيير كلمة السر</h1>
               <p className="mb-7 mt-3 text-[var(--color-muted)]">تقدر دلوقتي تسجّل الدخول بكلمة السر الجديدة.</p>
-              <button onClick={() => navigate("/subscribe", { replace: true })} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white">تسجيل الدخول</button>
+              <button onClick={() => navigate("/subscribe", { replace: true })} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)]">تسجيل الدخول</button>
             </div>
           ) : step === "email" ? (
             <>
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
               <form onSubmit={requestCode} className="space-y-4">
                 <label className="block"><span className="mb-1.5 block text-sm font-bold">البريد الإلكتروني</span><div className="relative"><Mail size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]" /><input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} autoComplete="email" autoFocus dir="ltr" className="h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] ps-11 pe-4 text-left outline-none focus:ring-2 focus:ring-[var(--color-primary)]" placeholder="you@example.com" /></div></label>
                 {error && <ErrorMessage text={error} />}
-                <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white disabled:opacity-50">{submitting ? "جاري الإرسال..." : "إرسال كود الاستعادة"}</button>
+                <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] disabled:opacity-50">{submitting ? "جاري الإرسال..." : "إرسال كود الاستعادة"}</button>
               </form>
             </>
           ) : (
@@ -102,7 +102,7 @@ export default function ForgotPassword() {
                 <label className="block"><span className="mb-1.5 block text-sm font-bold">كلمة السر الجديدة</span><PasswordInput value={password} onChange={(value) => { setPassword(value); setError(""); }} autoComplete="new-password" minLength={8} /></label>
                 <label className="block"><span className="mb-1.5 block text-sm font-bold">تأكيد كلمة السر</span><PasswordInput value={passwordConfirmation} onChange={(value) => { setPasswordConfirmation(value); setError(""); }} autoComplete="new-password" minLength={8} /></label>
                 {error && <ErrorMessage text={error} />}
-                <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white disabled:opacity-50">{submitting ? "جاري التغيير..." : "تعيين كلمة السر الجديدة"}</button>
+                <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] disabled:opacity-50">{submitting ? "جاري التغيير..." : "تعيين كلمة السر الجديدة"}</button>
               </form>
               <div className="mt-5 flex justify-between text-sm"><button type="button" onClick={() => { setStep("email"); setOtp(""); setError(""); }} className="text-[var(--color-muted)] hover:underline">تغيير الإيميل</button><button type="button" onClick={() => void resendCode()} disabled={submitting} className="font-bold text-[var(--color-primary)] hover:underline">إعادة إرسال الكود</button></div>
             </>

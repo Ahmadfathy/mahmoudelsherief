@@ -102,7 +102,7 @@ export default function Privacy() {
             الرجوع للرئيسية
           </Link>
           <Link to="/" className="flex items-center gap-2 font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} />
             </span>
             {config.brandName}

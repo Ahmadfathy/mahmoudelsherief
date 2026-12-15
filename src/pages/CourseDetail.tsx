@@ -363,7 +363,7 @@ export default function CourseDetail() {
       <div className="max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center">
         <h1 className="text-xl font-black">الكورس غير موجود</h1>
         <p className="mt-3 text-sm leading-7 text-[var(--color-muted)]">{pageError || "رابط الكورس غير صحيح أو تم تغييره."}</p>
-        <Link to="/academy" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 font-bold text-white">عرض الكورسات المتاحة</Link>
+        <Link to="/academy" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 font-bold text-[var(--color-on-primary)]">عرض الكورسات المتاحة</Link>
       </div>
     </div>
   );
@@ -721,7 +721,7 @@ function PaywallCard({
         )}
         <Link
           to="/academy/subscribe"
-          className="inline-flex items-center justify-center h-12 px-8 rounded-full bg-[var(--color-primary)] text-white font-bold hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center h-12 px-8 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold hover:opacity-90 transition-opacity"
         >
           {isLoggedIn ? "طلب اشتراك تاني" : "سجّل طلب اشتراك"}
         </Link>
@@ -736,7 +736,7 @@ function InstructorCard({ name, title, bio }: { name: string; title: string; bio
       <h3 className="text-xs font-bold text-[var(--color-muted)] mb-4">المدرب</h3>
       <div className="flex items-start gap-4">
         <div
-          className="w-12 h-12 shrink-0 rounded-full bg-[var(--color-primary)] text-white grid place-items-center font-bold"
+          className="w-12 h-12 shrink-0 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] grid place-items-center font-bold"
           style={{ fontFamily: "var(--font-display)" }}
         >
           {name.charAt(0)}

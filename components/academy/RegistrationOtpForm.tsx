@@ -68,7 +68,7 @@ export function RegistrationOtpForm({ email, initialMessage, courseId, onVerifie
         placeholder="00000"
       />
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-right text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><span>{error}</span></div>}
-      <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white disabled:opacity-50">{submitting ? "جاري التحقق..." : "تأكيد وإنشاء الحساب"}</button>
+      <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] disabled:opacity-50">{submitting ? "جاري التحقق..." : "تأكيد وإنشاء الحساب"}</button>
       <div className="flex items-center justify-between text-sm">
         <button type="button" onClick={onBack} className="text-[var(--color-muted)] hover:underline">تعديل البيانات</button>
         <button type="button" onClick={() => void resend()} disabled={resending} className="inline-flex items-center gap-1.5 font-bold text-[var(--color-primary)] disabled:opacity-50"><RotateCw size={14} />{resending ? "جاري الإرسال..." : "إعادة إرسال الكود"}</button>

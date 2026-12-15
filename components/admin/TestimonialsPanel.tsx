@@ -139,12 +139,12 @@ export function TestimonialsPanel() {
         </div>
         <div className="mt-4 rounded-xl border-2 border-dashed border-[var(--color-border)] p-4">
           <input ref={fileInputRef} type="file" accept={ACCEPT[type]} onChange={selectFile} className="hidden" />
-          <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-bold text-white"><Plus size={17} />اختيار {TYPE_LABEL[type]}</button>
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-bold text-[var(--color-on-primary)]"><Plus size={17} />اختيار {TYPE_LABEL[type]}</button>
           <span className="me-3 text-sm text-[var(--color-muted)]">{file?.name ?? "لم يتم اختيار ملف"}</span>
         </div>
         <label className="mt-4 flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} className="h-4 w-4 accent-[var(--color-primary)]" />منشور في الموقع</label>
         {error && <p className="mt-3 text-sm font-bold text-red-500">{error}</p>}
-        <button type="submit" disabled={saving} className="mt-4 h-11 rounded-full bg-[var(--color-primary)] px-6 font-bold text-white disabled:opacity-50">{saving ? "جاري الرفع..." : "رفع ونشر الرأي"}</button>
+        <button type="submit" disabled={saving} className="mt-4 h-11 rounded-full bg-[var(--color-primary)] px-6 font-bold text-[var(--color-on-primary)] disabled:opacity-50">{saving ? "جاري الرفع..." : "رفع ونشر الرأي"}</button>
       </form>
 
       {loading ? <p>جاري تحميل آراء العملاء...</p> : groups.map((group) => {

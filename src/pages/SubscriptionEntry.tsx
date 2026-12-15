@@ -96,7 +96,7 @@ export default function SubscriptionEntry() {
             الرجوع
           </Link>
           <Link to="/" className="flex items-center gap-2 font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} />
             </span>
             {config.brandName}
@@ -137,7 +137,7 @@ export default function SubscriptionEntry() {
           {user ? (
             <div className="text-center">
               <p className="mb-5 font-bold">أنت مسجل بالفعل باسم {user.name}</p>
-              <Link to="/dashboard" className="flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] font-bold text-white transition-opacity hover:opacity-90">
+              <Link to="/dashboard" className="flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90">
                 دخول لوحة حسابي
               </Link>
             </div>
@@ -150,7 +150,7 @@ export default function SubscriptionEntry() {
               <div><label className="mb-1.5 block text-sm font-bold">رقم الموبايل</label><PhoneInput value={registerPhone} onChange={(value) => { setRegisterPhone(value); if (errorField === "phone") { setError(""); setErrorField(null); } }} country={registerCountry} onCountryChange={setRegisterCountry} invalid={errorField === "phone"} inputBackgroundClassName="bg-[var(--color-bg)]" /><p className="mt-1 text-xs text-[var(--color-muted)]">اكتب الرقم بدون الصفر الأول</p></div>
               <div><label className="mb-1.5 block text-sm font-bold">كلمة السر</label><PasswordInput value={registerPassword} onChange={(value) => { setRegisterPassword(value); if (errorField === "password") { setError(""); setErrorField(null); } }} autoComplete="new-password" minLength={8} invalid={errorField === "password"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors ${errorField === "password" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)]"}`} /><p className="mt-1 text-xs text-[var(--color-muted)]">8 حروف أو أرقام على الأقل</p></div>
               {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><span>{error}</span></div>}
-              <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50">{submitting ? "جاري إنشاء الحساب..." : "إنشاء الحساب"}</button>
+              <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50">{submitting ? "جاري إنشاء الحساب..." : "إنشاء الحساب"}</button>
             </form>
           ) : (
             <form onSubmit={handleLogin} noValidate className="space-y-4">
@@ -169,7 +169,7 @@ export default function SubscriptionEntry() {
                 </div>
               </div>
               {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><span>{error}</span></div>}
-              <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50">
+              <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50">
                 {submitting ? "جاري تسجيل الدخول..." : "تسجيل الدخول والمتابعة"}
               </button>
             </form>

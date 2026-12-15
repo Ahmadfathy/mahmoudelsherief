@@ -34,7 +34,7 @@ export function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="grid place-items-center w-9 h-9 rounded-full bg-[var(--color-primary)] text-white">
+              <span className="grid place-items-center w-9 h-9 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
                 <Camera size={18} strokeWidth={1.75} />
               </span>
               <span

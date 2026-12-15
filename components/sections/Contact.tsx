@@ -115,7 +115,7 @@ export function Contact() {
                   className="group relative block h-full bg-[var(--color-card)] border border-[var(--color-border)] rounded-3xl p-6 md:p-7 transition-all duration-300 hover:border-[var(--color-secondary)]/40 hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)]"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="shrink-0 grid place-items-center w-14 h-14 rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] group-hover:bg-[var(--color-primary)] group-hover:text-white transition-colors duration-300">
+                    <div className="shrink-0 grid place-items-center w-14 h-14 rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-on-primary)] transition-colors duration-300">
                       <motion.span
                         className="inline-flex"
                         variants={reduceMotion ? undefined : { hover: iconHover[btn.icon] }}
@@ -172,7 +172,7 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="فيسبوك"
-                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-all duration-300"
+                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-all duration-300"
               >
                 <Facebook size={20} strokeWidth={1.75} />
               </a>
@@ -181,7 +181,7 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="إنستجرام"
-                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-all duration-300"
+                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-all duration-300"
               >
                 <Instagram size={20} strokeWidth={1.75} />
               </a>
@@ -190,7 +190,7 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="تيك توك"
-                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-all duration-300"
+                className="grid place-items-center w-12 h-12 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-all duration-300"
               >
                 <TikTokIcon size={20} />
               </a>

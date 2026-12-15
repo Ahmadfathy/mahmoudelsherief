@@ -261,7 +261,7 @@ export function CourseEditor({ course }: { course: Course }) {
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <Plus size={14} />
             إضافة وحدة

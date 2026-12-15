@@ -144,7 +144,7 @@ export function WhoNeedsThis() {
                     <span
                       className={`shrink-0 grid place-items-center w-10 h-10 md:w-11 md:h-11 rounded-xl transition-colors duration-300 ${
                         isActive
-                          ? "bg-[var(--color-secondary)] text-white"
+                          ? "bg-[var(--color-secondary)] text-[var(--color-card)]"
                           : "bg-[var(--color-subtle)] text-[var(--color-fg)]"
                       }`}
                     >

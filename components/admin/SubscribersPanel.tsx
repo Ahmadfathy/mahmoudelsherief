@@ -85,7 +85,7 @@ function SubscriptionRequestsPanel() {
             onClick={() => setFilter(item)}
             className={`h-9 px-4 rounded-full text-sm font-bold transition-colors ${
               filter === item
-                ? "bg-[var(--color-primary)] text-white"
+                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                 : "bg-[var(--color-subtle)] hover:bg-[var(--color-border)]"
             }`}
           >
@@ -248,7 +248,7 @@ function AddSubscriberModal({ onClose, onCreated }: { onClose: () => void; onCre
         </div>
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-        <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--color-border)] px-6 font-bold">إلغاء</button><button type="submit" disabled={submitting} className="h-11 rounded-full bg-[var(--color-primary)] px-7 font-bold text-white disabled:opacity-50">{submitting ? "جاري الإضافة..." : "إضافة المشترك"}</button></div>
+        <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--color-border)] px-6 font-bold">إلغاء</button><button type="submit" disabled={submitting} className="h-11 rounded-full bg-[var(--color-primary)] px-7 font-bold text-[var(--color-on-primary)] disabled:opacity-50">{submitting ? "جاري الإضافة..." : "إضافة المشترك"}</button></div>
       </form>
     </div>
   );
@@ -329,7 +329,7 @@ function RegisteredUsersPanel() {
           <Search size={17} className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)]" />
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو الإيميل" className="h-11 w-full rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-4 pe-11 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]" />
         </div>
-        <button type="button" onClick={() => setAddingSubscriber(true)} className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 font-bold text-white"><Plus size={18} />إضافة مشترك</button>
+        <button type="button" onClick={() => setAddingSubscriber(true)} className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 font-bold text-[var(--color-on-primary)]"><Plus size={18} />إضافة مشترك</button>
       </div>
       {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
       {loading ? (

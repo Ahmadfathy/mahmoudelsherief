@@ -10,6 +10,23 @@
   --color-secondary: #C47137;        /* terracotta/rust warm accent */
   --color-secondary-warm: #A85D28;   /* deeper terracotta for hover */
 
+  /*
+    --color-on-primary: text/icons on a bg-[var(--color-primary)] surface.
+    --color-primary FLIPS (slate in light, cream in dark), so the ink on it
+    must flip the opposite way. Never use text-white on bg-primary.
+  */
+  --color-on-primary: #FFFFFF;
+
+  /*
+    --color-ink-fixed / --color-paper-fixed are theme-INDEPENDENT.
+    Use them on surfaces whose background color does NOT flip between
+    light and dark mode (e.g., a bone-cream pill that stays cream in
+    both themes, a terracotta brand button). For normal surfaces that
+    flip with the theme, keep using --color-fg.
+  */
+  --color-ink-fixed: #2C3639;        /* always dark — use on light-fixed surfaces */
+  --color-paper-fixed: #F1EBE1;      /* always light — use on dark-fixed surfaces */
+
   /* Light mode — bone cream base */
   --color-bg: #F1EBE1;               /* bone/sand warm cream */
   --color-fg: #2C3639;               /* deep slate */
@@ -39,6 +56,7 @@
   --color-border: #3A332C;           /* warm dark border */
   --color-subtle: #221F1B;           /* deeper subtle */
   --color-primary: #E8DFD0;          /* flipped primary for dark mode */
+  --color-on-primary: #1C1A17;       /* dark ink on the cream primary */
   --color-secondary: #E39A68;        /* lighter terracotta for dark contrast */
 }
 

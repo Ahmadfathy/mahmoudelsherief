@@ -127,7 +127,7 @@ export function DiscountCodesPanel() {
           <label className="space-y-1.5 text-sm font-bold"><span className="block">حالة الكود</span><span className="flex h-11 items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 font-normal"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="h-4 w-4 accent-[var(--color-primary)]" />الكود مفعّل</span></label>
         </div>
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
-        <button disabled={saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 font-bold text-white disabled:opacity-50"><Plus size={17} />{saving ? "جاري الحفظ..." : editingId ? "حفظ التعديلات" : "إضافة الكود"}</button>
+        <button disabled={saving} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 font-bold text-[var(--color-on-primary)] disabled:opacity-50"><Plus size={17} />{saving ? "جاري الحفظ..." : editingId ? "حفظ التعديلات" : "إضافة الكود"}</button>
       </form>
 
       {loading ? <p>جاري تحميل الأكواد...</p> : codes.length === 0 ? <p className="text-[var(--color-muted)]">لا توجد أكواد خصم.</p> : (

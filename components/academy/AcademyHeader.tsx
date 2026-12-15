@@ -62,7 +62,7 @@ export function AcademyHeader() {
             >
               {user ? (
                 <span
-                  className="w-full h-full grid place-items-center bg-[var(--color-primary)] text-white text-sm font-bold"
+                  className="w-full h-full grid place-items-center bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {user.name.trim().charAt(0)}
