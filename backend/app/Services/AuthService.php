@@ -10,6 +10,12 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    /**
+     * Admin sessions end 12 hours after login, idle or not (no sliding renewal). Set per token, so the
+     * global sanctum.expiration (null) and student sessions are untouched.
+     */
+    public const ADMIN_TOKEN_TTL_HOURS = 12;
+
     public function __construct(private readonly EmailOtpService $otp) {}
 
     public function register(array $data): array
@@ -100,6 +106,7 @@ class AuthService
                 'token' => $lockedUser->createToken(
                     $data['device_name'] ?? 'web',
                     ['role:'.$loginRole],
+                    $lockedUser->isAdmin() ? now()->addHours(self::ADMIN_TOKEN_TTL_HOURS) : null,
                 )->plainTextToken,
             ];
         });

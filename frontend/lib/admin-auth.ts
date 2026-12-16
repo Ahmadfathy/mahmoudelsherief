@@ -1,6 +1,21 @@
 import { useEffect, useState } from "react";
 import { ADMIN_SESSION_EXPIRED_EVENT, ADMIN_TOKEN_KEY, ApiError, apiRequest, getAdminToken, setAdminToken } from "@/lib/api";
 
+// Set when the server ends the admin session (401, e.g. the 12-hour token expired); read once by
+// /admin/login to explain why the admin landed there. Per tab, so other tabs aren't affected.
+const ADMIN_EXPIRED_NOTICE_KEY = "admin-session-expired-notice";
+
+/** Returns true (once) if this tab was sent to the login page because the admin session expired. */
+export function takeAdminSessionExpiredNotice(): boolean {
+  try {
+    const flagged = window.sessionStorage.getItem(ADMIN_EXPIRED_NOTICE_KEY) === "1";
+    window.sessionStorage.removeItem(ADMIN_EXPIRED_NOTICE_KEY);
+    return flagged;
+  } catch {
+    return false;
+  }
+}
+
 type AdminUser = { id: number; name: string; email: string; role: string; status: string };
 
 export async function adminLogin(phone: string, password: string) {
@@ -39,7 +54,12 @@ export function useAdminSession() {
 
     // Server said the admin token is invalid (401) — the ONLY automatic way the session gets cleared
     const handleExpired = () => {
-      setAdminToken(null); // also fires admin-auth-changed → sync runs
+      try {
+        window.sessionStorage.setItem(ADMIN_EXPIRED_NOTICE_KEY, "1");
+      } catch {
+        // Storage unavailable: the redirect still happens, just without the notice.
+      }
+      setAdminToken(null); // also fires admin-auth-changed → sync runs → AdminGuard redirects to /admin/login
     };
     window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleExpired);
 
