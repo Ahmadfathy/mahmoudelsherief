@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\EmailOtpService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PasswordRecoveryController extends Controller
 {
@@ -19,14 +20,22 @@ class PasswordRecoveryController extends Controller
         ]);
 
         $email = strtolower(trim($data['email']));
-        if (User::query()->where('email', $email)->exists()) {
+        $user = User::query()->where('email', $email)->first();
+
+        if ($user?->isAdmin()) {
+            // Admin passwords can't be reset by email (high-value accounts; reset them out of band, e.g. via
+            // artisan). Same generic response, so the endpoint doesn't reveal which emails belong to admins.
+            Log::warning('Password reset requested for an admin account; no code issued.', [
+                'user_id' => $user->id,
+                'ip' => $request->ip(),
+            ]);
+        } elseif ($user) {
             $otp->issue($email, 'password_reset');
         }
 
+        // Generic on purpose: never reveals whether the email exists, and never contains the code.
         return response()->json([
-            'message' => config('otp.email_enabled')
-                ? 'لو البريد مسجل عندنا، تم إرسال كود استعادة كلمة المرور.'
-                : 'استخدم كود الاستعادة التجريبي 00000.',
+            'message' => 'لو البريد مسجل عندنا، تم إرسال كود استعادة كلمة المرور. راجع صندوق الوارد.',
         ]);
     }
 
@@ -48,7 +57,8 @@ class PasswordRecoveryController extends Controller
 
         $email = strtolower(trim($data['email']));
         $user = User::query()->where('email', $email)->first();
-        if (! $user) {
+        // Admins are refused here too, so a reset code issued before this rule existed can't be used.
+        if (! $user || $user->isAdmin()) {
             return response()->json(['message' => 'كود التحقق غير صحيح.'], 422);
         }
 

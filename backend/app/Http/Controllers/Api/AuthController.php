@@ -35,9 +35,8 @@ class AuthController extends Controller
         ]);
 
         return response()->json([
-            'message' => config('otp.email_enabled')
-                ? 'تم إنشاء الحساب وإرسال كود التحقق إلى بريدك الإلكتروني.'
-                : 'تم إنشاء الحساب. استخدم كود التحقق التجريبي 00000.',
+            // Never include the code itself (local dev reads it from laravel.log).
+            'message' => 'تم إنشاء الحساب وإرسال كود التحقق إلى بريدك الإلكتروني. راجع صندوق الوارد.',
             ...$service->register($data),
         ], 201);
     }
@@ -72,7 +71,7 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'message' => config('otp.email_enabled') ? 'تم إرسال كود جديد.' : 'الكود التجريبي هو 00000.',
+            'message' => 'تم إرسال كود جديد إلى بريدك الإلكتروني.',
         ]);
     }
 

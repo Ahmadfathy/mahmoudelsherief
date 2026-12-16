@@ -6,12 +6,13 @@ use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
-    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:6,1');
-    Route::post('verify-registration', [AuthController::class, 'verifyRegistration'])->middleware('throttle:10,1');
-    Route::post('resend-registration-otp', [AuthController::class, 'resendRegistrationOtp'])->middleware('throttle:3,1');
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::post('forgot-password', [PasswordRecoveryController::class, 'requestOtp'])->middleware('throttle:5,1');
-    Route::post('reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:10,1');
+    // Named limiters (AppServiceProvider): each route has its own counter; OTP routes are keyed by email + IP.
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+    Route::post('verify-registration', [AuthController::class, 'verifyRegistration'])->middleware('throttle:otp-verify');
+    Route::post('resend-registration-otp', [AuthController::class, 'resendRegistrationOtp'])->middleware('throttle:otp-resend');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('forgot-password', [PasswordRecoveryController::class, 'requestOtp'])->middleware('throttle:password-forgot');
+    Route::post('reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:password-reset');
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 });
 
