@@ -1,10 +1,16 @@
-import { Check, ShieldCheck, Monitor } from "lucide-react";
+import { Check, CheckCircle2, ShieldCheck, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
 import { pricingContent as p, featuresContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { useCourses } from "@/lib/courses-store";
+import { useHasSubscription } from "@/lib/subscription";
 
 export function Pricing() {
+  const { courses } = useCourses();
+  const mainCourse = courses[0];
+  const isSubscribed = useHasSubscription(mainCourse?.slug);
+
   return (
     <section
       id="pricing"
@@ -75,12 +81,19 @@ export function Pricing() {
                   ))}
                 </ul>
 
-                <Link
-                  to={p.ctaHref}
-                  className="w-full grid place-items-center h-14 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
-                >
-                  {p.ctaLabel}
-                </Link>
+                {isSubscribed ? (
+                  <div className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-[var(--color-subtle)] text-[var(--color-fg)] font-bold cursor-default">
+                    <CheckCircle2 size={18} />
+                    أنت مشترك بالفعل
+                  </div>
+                ) : (
+                  <Link
+                    to={p.ctaHref}
+                    className="w-full grid place-items-center h-14 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
+                  >
+                    {p.ctaLabel}
+                  </Link>
+                )}
 
                 <div className="mt-6 pt-6 border-t border-dashed border-[var(--color-border)]">
                   <div className="flex items-start gap-3">

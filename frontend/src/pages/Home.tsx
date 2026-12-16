@@ -13,8 +13,11 @@ import { OfflineCourse } from "@/components/sections/OfflineCourse";
 import { Pricing } from "@/components/sections/Pricing";
 import { FAQ } from "@/components/sections/FAQ";
 import { WhatsAppChannel } from "@/components/sections/WhatsAppChannel";
+import { useMainCourseSubscription } from "@/lib/subscription";
 
 export default function Home() {
+  const { ready, isSubscribed: isSubscribedToMainCourse } = useMainCourseSubscription();
+
   return (
     <>
       <Header />
@@ -27,7 +30,8 @@ export default function Home() {
         <WhatsAppChannel />
         <Testimonials />
         <OfflineCourse />
-        <Pricing />
+        {/* Hidden while loading (safer than showing then hiding) and for subscribed students */}
+        {ready && !isSubscribedToMainCourse && <Pricing />}
         <FAQ />
         <Contact />
       </main>

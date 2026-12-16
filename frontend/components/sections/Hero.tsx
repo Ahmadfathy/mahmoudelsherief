@@ -7,6 +7,7 @@ import "plyr-react/plyr.css";
 import { heroContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { config } from "@/lib/config";
+import { useMainCourseSubscription } from "@/lib/subscription";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -46,6 +47,9 @@ const PLYR_OPTIONS: PlyrProps["options"] = {
 
 export function Hero() {
   const videoRef = useRef<APITypes>(null);
+  const { ready, isSubscribed } = useMainCourseSubscription();
+  // Hidden while loading too, so a subscribed student never sees it flash.
+  const showOnlineCta = ready && !isSubscribed;
 
   return (
     <section
@@ -102,13 +106,15 @@ export function Hero() {
         {/* Primary CTA */}
         <Reveal delay={0.6}>
           <div className="mt-10 md:mt-12 flex flex-wrap items-center justify-center gap-3 md:gap-4">
-            <Link
-              to="/payment"
-              className="inline-flex items-center gap-3 h-14 px-8 md:px-10 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-base md:text-lg whitespace-nowrap transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] shadow-[0_15px_40px_-15px_rgba(44,54,57,0.4)]"
-            >
-              اشتراك في الكورس الأون لاين
-              <ArrowLeft size={20} strokeWidth={2.5} />
-            </Link>
+            {showOnlineCta && (
+              <Link
+                to="/payment"
+                className="inline-flex items-center gap-3 h-14 px-8 md:px-10 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-base md:text-lg whitespace-nowrap transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] shadow-[0_15px_40px_-15px_rgba(44,54,57,0.4)]"
+              >
+                اشتراك في الكورس الأون لاين
+                <ArrowLeft size={20} strokeWidth={2.5} />
+              </Link>
+            )}
 
             {/* Secondary — scrolls to the Offline section */}
             <a

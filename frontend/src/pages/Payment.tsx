@@ -5,7 +5,7 @@ import {
   Sparkles, Landmark, Calendar, Clock, MapPin,
   Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
-  Copy, Check, Info, ImageUp, X,
+  Copy, Check, Info, ImageUp, X, CheckCircle2, Loader2,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
 import { PaymentSuccessModal, METHOD_LABELS, type PaymentSuccessPaymentData } from "@/components/payment/PaymentSuccessModal";
+import { useSubscriptionStatus } from "@/lib/subscription";
 
 type Variant = "online" | "offline";
 
@@ -662,6 +663,13 @@ export default function Payment() {
   const [searchParams] = useSearchParams();
   const variant: Variant = searchParams.get("type") === "offline" ? "offline" : "online";
   const isOffline = variant === "offline";
+  const { courses } = useCourses();
+  const requestedCourseId = searchParams.get("course");
+  const selectedCourse = courses.find((c) => c.id === requestedCourseId) ?? courses[0];
+  const subscription = useSubscriptionStatus(selectedCourse?.slug);
+  // Offline workshop bookings are a separate product: never blocked, never wait on the check.
+  const isCheckingSubscription = !isOffline && !subscription.ready;
+  const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col" dir="rtl">
@@ -684,6 +692,35 @@ export default function Payment() {
         </div>
       </header>
 
+      {isCheckingSubscription ? (
+        <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
+          <Loader2 size={28} className="animate-spin text-[var(--color-muted)]" aria-label="جاري التحميل" />
+        </main>
+      ) : isAlreadySubscribed ? (
+        <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto max-w-md text-center"
+          >
+            <span className="mx-auto mb-6 grid place-items-center w-20 h-20 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+              <CheckCircle2 size={40} strokeWidth={2} />
+            </span>
+            <h1 className="text-2xl md:text-3xl font-black text-[var(--color-fg)] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+              أنت مشترك في الكورس بالفعل
+            </h1>
+            <p className="text-[var(--color-muted)] mb-8">ادخل الأكاديمية علشان تبدأ المشاهدة</p>
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90"
+            >
+              افتح لوحة الطالب
+              <ArrowLeft size={18} strokeWidth={2.5} />
+            </Link>
+          </motion.div>
+        </main>
+      ) : (
       <main className="flex-1 px-5 py-12 md:py-16">
         <div className="mx-auto max-w-6xl">
 
@@ -719,6 +756,7 @@ export default function Payment() {
           </div>
         </div>
       </main>
+      )}
     </div>
   );
 }

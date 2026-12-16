@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Camera, GraduationCap, CircleUserRound, Shield } from "lucide-react";
 import { navItems } from "@/lib/content";
@@ -8,6 +8,7 @@ import { config } from "@/lib/config";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { useAdminSession } from "@/lib/admin-auth";
+import { useMainCourseSubscription } from "@/lib/subscription";
 
 export function Header() {
   const { user } = useAuth();
@@ -19,8 +20,15 @@ export function Header() {
   const [activeId, setActiveId] = useState<string>("hero");
   const [mobileOpen, setMobileOpen] = useState(false);
   const lastScrollY = useRef(0);
+  // Subscribed students don't get the pricing link (the section is hidden). While loading the
+  // full menu is shown: `isSubscribed` is false until ready, and menu flicker is low-cost.
+  const { ready: subscriptionReady, isSubscribed } = useMainCourseSubscription();
+  const visibleNavItems = useMemo(
+    () => (isSubscribed ? navItems.filter((item) => item.id !== "pricing") : navItems),
+    [isSubscribed]
+  );
   const desktopNavIds: readonly string[] = ["hero", "about", "course", "features", "pricing", "contact"];
-  const desktopNavItems = navItems.filter((item) => desktopNavIds.includes(item.id));
+  const desktopNavItems = visibleNavItems.filter((item) => desktopNavIds.includes(item.id));
   const ticking = useRef(false);
 
   // Hide on scroll down, show on scroll up
@@ -64,7 +72,8 @@ export function Header() {
       observers.push(obs);
     });
     return () => observers.forEach((o) => o.disconnect());
-  }, []);
+    // Re-run once loading settles: Pricing mounts only after the subscription check is ready.
+  }, [subscriptionReady, isSubscribed]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -238,7 +247,7 @@ export function Header() {
 
               <nav className="flex-1 overflow-y-auto p-5">
                 <ul className="space-y-1">
-                  {navItems.map((item, i) => (
+                  {visibleNavItems.map((item, i) => (
                     <motion.li
                       key={item.id}
                       initial={{ opacity: 0, x: 20 }}
@@ -259,7 +268,8 @@ export function Header() {
                           className="text-xs tabular text-[var(--color-muted)]"
                           style={{ fontFamily: "var(--font-display)" }}
                         >
-                          {item.number}
+                          {/* Renumber by position so hiding "pricing" doesn't leave a gap (07 → 09) */}
+                          {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="text-lg font-bold">{item.label}</span>
                       </a>

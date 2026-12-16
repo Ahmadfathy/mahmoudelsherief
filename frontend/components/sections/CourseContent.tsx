@@ -4,6 +4,7 @@ import { courseContent, getCourseStats, toArabicDigits } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { Accordion } from "@/components/ui/Accordion";
 import { useCourses } from "@/lib/courses-store";
+import { useMainCourseSubscription } from "@/lib/subscription";
 
 export function CourseContent() {
   // Heading number is derived from the sections array (content.ts highlight stays as a fallback)
@@ -15,6 +16,8 @@ export function CourseContent() {
   const { courses } = useCourses();
   const previewCourse = [...courses].sort((first, second) => first.sortOrder - second.sortOrder)[0];
   const previewHref = previewCourse ? `/academy/${previewCourse.slug}` : "/academy";
+  const { ready, isSubscribed } = useMainCourseSubscription();
+  const showPreviewCta = ready && !isSubscribed;
 
   return (
     <section
@@ -81,7 +84,8 @@ export function CourseContent() {
           />
         </Reveal>
 
-        {/* Free preview CTA */}
+        {/* Free preview CTA — hidden for subscribed students and while loading */}
+        {showPreviewCta && (
         <Reveal delay={0.2}>
           <div className="mt-12 md:mt-14 flex flex-col items-center gap-3 text-center">
             <p className="text-sm text-[var(--color-muted)]">
@@ -96,6 +100,7 @@ export function CourseContent() {
             </Link>
           </div>
         </Reveal>
+        )}
       </div>
     </section>
   );

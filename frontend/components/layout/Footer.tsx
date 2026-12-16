@@ -3,6 +3,7 @@ import { Camera, Facebook, Instagram } from "lucide-react";
 import { footerContent, navItems } from "@/lib/content";
 import { config } from "@/lib/config";
 import { Link } from "react-router-dom";
+import { useMainCourseSubscription } from "@/lib/subscription";
 
 // TikTok inline SVG (not in lucide)
 function TikTokIcon({ size = 18 }: { size?: number }) {
@@ -24,6 +25,10 @@ function TikTokIcon({ size = 18 }: { size?: number }) {
 }
 
 export function Footer() {
+  // Same rule as the Header: subscribed students don't get the (hidden) pricing link.
+  const { isSubscribed } = useMainCourseSubscription();
+  const visibleNavItems = isSubscribed ? navItems.filter((item) => item.id !== "pricing") : navItems;
+
   return (
     <footer className="relative border-t border-[var(--color-border)] bg-[var(--color-subtle)]">
       {/* Decorative dotted divider on top */}
@@ -58,7 +63,7 @@ export function Footer() {
               {footerContent.navHeading}
             </h4>
             <ul className="space-y-2">
-              {navItems.map((item) => (
+              {visibleNavItems.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
