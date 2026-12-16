@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Download, XCircle } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Download, FileText, Loader2, X } from "lucide-react";
 import { apiDownload, apiRequest, friendlyApiError, getAdminToken } from "@/lib/api";
 
 type PaymentStatus = "pending" | "verified" | "rejected";
@@ -14,6 +15,7 @@ type Payment = {
   transaction_reference?: string | null;
   receipt_path?: string | null;
   status: PaymentStatus;
+  created_at?: string;
   user: { name: string; email: string; phone?: string | null };
   course: { title: string; slug: string };
   discount_code?: { code: string; type: string; value: string } | null;
@@ -25,6 +27,143 @@ const labels: Record<PaymentStatus, string> = {
   rejected: "مرفوض",
 };
 
+const STATUS_STYLE: Record<PaymentStatus, string> = {
+  pending: "bg-[var(--color-secondary)]/20 text-[var(--color-secondary-warm)]",
+  verified: "bg-green-500/15 text-green-600",
+  rejected: "bg-red-500/15 text-red-500",
+};
+
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/** Full-size receipt viewer. Closes on backdrop click or Escape. */
+function ReceiptLightbox({ src, onClose }: { src: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="صورة الإيصال"
+      onClick={onClose}
+      className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="إغلاق"
+        className="absolute top-4 end-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+      >
+        <X size={20} />
+      </button>
+      <img
+        src={src}
+        alt="إيصال الدفع"
+        onClick={(event) => event.stopPropagation()}
+        className="max-h-[90vh] max-w-full rounded-lg bg-white object-contain shadow-2xl"
+      />
+    </div>,
+    document.body,
+  );
+}
+
+/**
+ * Receipt thumbnail + download. The file is fetched through the authenticated admin endpoint
+ * (same source as the download) and shown from a local object URL.
+ */
+function ReceiptCell({ payment }: { payment: Payment }) {
+  const [file, setFile] = useState<{ url: string; type: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    const token = getAdminToken();
+    if (!payment.receipt_path || !token) return;
+    let url = "";
+    let cancelled = false;
+    apiDownload(`/admin/payments/${payment.id}/receipt`, token)
+      .then((blob) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setFile({ url, type: blob.type });
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [payment.id, payment.receipt_path]);
+
+  if (!payment.receipt_path) {
+    return <span className="text-xs text-[var(--color-muted)]">لا يوجد إيصال</span>;
+  }
+  if (failed) {
+    return <span className="text-xs text-red-500">تعذر تحميل الإيصال</span>;
+  }
+  if (!file) {
+    return (
+      <span className="grid h-[60px] w-[60px] place-items-center rounded-lg bg-[var(--color-subtle)]">
+        <Loader2 size={16} className="animate-spin text-[var(--color-muted)]" />
+      </span>
+    );
+  }
+
+  const isImage = file.type.startsWith("image/");
+  const extension = EXTENSIONS[file.type] ?? file.type.split("/")[1] ?? "bin";
+
+  return (
+    <div className="flex items-center gap-2">
+      {isImage ? (
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          aria-label="عرض الإيصال"
+          className="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-lg border border-[var(--color-border)] bg-white transition-opacity hover:opacity-80"
+        >
+          <img src={file.url} alt="" className="h-full w-full object-cover" />
+        </button>
+      ) : (
+        <a
+          href={file.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="فتح الإيصال"
+          className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-subtle)] text-[var(--color-muted)] hover:text-[var(--color-fg)]"
+        >
+          <FileText size={22} />
+        </a>
+      )}
+      <a
+        href={file.url}
+        download={`receipt-${payment.id}.${extension}`}
+        title="تحميل الإيصال"
+        aria-label="تحميل الإيصال"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-subtle)] transition-colors hover:bg-[var(--color-border)]"
+      >
+        <Download size={15} />
+      </a>
+      {lightboxOpen && <ReceiptLightbox src={file.url} onClose={() => setLightboxOpen(false)} />}
+    </div>
+  );
+}
+
+/** View-only list of payments. Access is granted from the subscription requests tab. */
 export function PaymentsPanel() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [filter, setFilter] = useState<PaymentStatus | "all">("all");
@@ -49,37 +188,6 @@ export function PaymentsPanel() {
 
   useEffect(() => { void load(); }, [load]);
 
-  async function review(payment: Payment, action: "verify" | "reject") {
-    try {
-      await apiRequest(`/admin/payments/${payment.id}/${action}`, {
-        method: "PATCH",
-        token: getAdminToken(),
-        body: JSON.stringify(action === "reject"
-          ? { admin_notes: "تم رفض الإيصال من لوحة التحكم" }
-          : { admin_notes: "تم تأكيد الدفع من لوحة التحكم" }),
-      });
-      await load();
-    } catch (requestError) {
-      setError(friendlyApiError(requestError));
-    }
-  }
-
-  async function downloadReceipt(payment: Payment) {
-    const token = getAdminToken();
-    if (!token) return;
-    try {
-      const blob = await apiDownload(`/admin/payments/${payment.id}/receipt`, token);
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `payment-${payment.id}`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    } catch (requestError) {
-      setError(friendlyApiError(requestError));
-    }
-  }
-
   return (
     <div>
       <div className="flex flex-wrap gap-2 mb-5">
@@ -94,7 +202,7 @@ export function PaymentsPanel() {
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="border-b border-[var(--color-border)]">
-              <th className="text-start p-3">الطالب</th><th className="text-start p-3">الكورس</th><th className="text-start p-3">المبلغ</th><th className="text-start p-3">الطريقة</th><th className="text-start p-3">الحالة</th><th className="text-start p-3">الإجراءات</th>
+              <th className="text-start p-3">الطالب</th><th className="text-start p-3">الكورس</th><th className="text-start p-3">المبلغ</th><th className="text-start p-3">الطريقة</th><th className="text-start p-3">الرقم المحوّل منه</th><th className="text-start p-3">رقم العملية</th><th className="text-start p-3">التاريخ</th><th className="text-start p-3">الحالة</th><th className="text-start p-3">الإيصال</th>
             </tr></thead>
             <tbody>{payments.map((payment) => (
               <tr key={payment.id} className="border-b border-[var(--color-border)] last:border-0">
@@ -105,13 +213,12 @@ export function PaymentsPanel() {
                   {Number(payment.discount_amount ?? 0) > 0 && <p className="text-xs text-green-600">خصم {Number(payment.discount_amount).toLocaleString("ar-EG")} — {payment.discount_code?.code}</p>}
                   {Number(payment.discount_amount ?? 0) > 0 && <p className="text-xs text-[var(--color-muted)] line-through">{Number(payment.original_amount).toLocaleString("ar-EG")}</p>}
                 </td>
-                <td className="p-3">{payment.method === "instapay" ? "InstaPay" : "Vodafone Cash"}</td>
-                <td className="p-3">{labels[payment.status]}</td>
-                <td className="p-3"><div className="flex gap-1 whitespace-nowrap">
-                  {payment.receipt_path && <button onClick={() => void downloadReceipt(payment)} className="p-2 rounded-full bg-[var(--color-subtle)]" title="تحميل الإيصال"><Download size={14} /></button>}
-                  {payment.status !== "verified" && <button onClick={() => void review(payment, "verify")} className="inline-flex items-center gap-1 px-3 rounded-full bg-green-500/10 text-green-500 font-bold"><CheckCircle2 size={13}/> تأكيد</button>}
-                  {payment.status !== "rejected" && <button onClick={() => void review(payment, "reject")} className="inline-flex items-center gap-1 px-3 rounded-full bg-red-500/10 text-red-500 font-bold"><XCircle size={13}/> رفض</button>}
-                </div></td>
+                <td className="p-3 whitespace-nowrap">{payment.method === "instapay" ? "InstaPay" : "Vodafone Cash"}</td>
+                <td className="p-3" dir="ltr">{payment.sender_phone || "—"}</td>
+                <td className="p-3" dir="ltr">{payment.transaction_reference || "—"}</td>
+                <td className="p-3 whitespace-nowrap text-[var(--color-muted)]">{payment.created_at ? new Date(payment.created_at).toLocaleDateString("ar-EG") : "—"}</td>
+                <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[payment.status]}`}>{labels[payment.status]}</span></td>
+                <td className="p-3"><ReceiptCell payment={payment} /></td>
               </tr>
             ))}</tbody>
           </table>
@@ -120,4 +227,3 @@ export function PaymentsPanel() {
     </div>
   );
 }
-

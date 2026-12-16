@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
@@ -32,11 +33,35 @@ class PaymentService
         abort_unless($course->is_published, 404);
         abort_if($course->effectivePrice() <= 0, 422, 'هذا الكورس مجاني ولا يحتاج إلى عملية دفع.');
         return DB::transaction(function () use ($user, $course, $data, $receipt) {
+            // Already enrolled: a new payment would sit pending forever with no request to review.
+            $alreadyApproved = Subscription::where('user_id', $user->id)
+                ->where('course_id', $course->id)
+                ->where('status', 'approved')
+                ->exists();
+
+            if ($alreadyApproved) {
+                throw ValidationException::withMessages([
+                    'course_id' => ['أنت مشترك بالفعل في هذا الكورس.'],
+                ]);
+            }
+
             $pricing = $this->discountCodes->calculate($data['coupon_code'] ?? null, $course, $user);
             $subscription = Subscription::firstOrCreate(
                 ['user_id' => $user->id, 'course_id' => $course->id],
                 ['status' => 'pending']
             );
+
+            // A new payment after a rejection is a new attempt: reopen the request so admins can review it.
+            // Approved subscriptions are active and are never reopened.
+            if ($subscription->status === 'rejected') {
+                $subscription->update([
+                    'status' => 'pending',
+                    'approved_by' => null,
+                    'approved_at' => null,
+                    'rejected_at' => null,
+                    'notes' => null,
+                ]);
+            }
 
             return Payment::create([
                 'user_id' => $user->id,

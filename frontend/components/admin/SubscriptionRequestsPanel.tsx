@@ -26,9 +26,9 @@ const STATUS_STYLE: Record<SubscriptionStatus, string> = {
   rejected: "bg-red-500/15 text-red-500",
 };
 
+/** Pending subscription requests only. Approving/rejecting also settles the related payment on the backend. */
 export function SubscriptionRequestsPanel() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [filter, setFilter] = useState<SubscriptionStatus | "all">("all");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -37,8 +37,7 @@ export function SubscriptionRequestsPanel() {
     setLoading(true);
     setError("");
     try {
-      const query = filter === "all" ? "" : `?status=${filter}`;
-      const response = await apiRequest<{ data: Subscription[] }>(`/admin/subscriptions${query}`, {
+      const response = await apiRequest<{ data: Subscription[] }>("/admin/subscriptions?status=pending", {
         token: getAdminToken(),
       });
       setSubscriptions(response.data);
@@ -47,7 +46,7 @@ export function SubscriptionRequestsPanel() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, []);
 
   useEffect(() => {
     void loadSubscriptions();
@@ -65,7 +64,9 @@ export function SubscriptionRequestsPanel() {
         token: getAdminToken(),
         body: JSON.stringify(body),
       });
-      await loadSubscriptions();
+      // The tab lists pending requests only, so a decided request leaves the list.
+      // Removed after the request succeeds (not before) so a failure leaves the row in place.
+      setSubscriptions((current) => current.filter((item) => item.id !== subscription.id));
     } catch (requestError) {
       setError(friendlyApiError(requestError));
     } finally {
@@ -75,28 +76,11 @@ export function SubscriptionRequestsPanel() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-5">
-        {(["all", "pending", "approved", "rejected"] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setFilter(item)}
-            className={`h-9 px-4 rounded-full text-sm font-bold transition-colors ${
-              filter === item
-                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                : "bg-[var(--color-subtle)] hover:bg-[var(--color-border)]"
-            }`}
-          >
-            {item === "all" ? "الكل" : STATUS_LABEL[item]}
-          </button>
-        ))}
-      </div>
-
       {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
       {loading ? (
         <p className="text-[var(--color-muted)] text-sm">جاري تحميل طلبات الاشتراك...</p>
       ) : subscriptions.length === 0 ? (
-        <p className="text-[var(--color-muted)] text-sm">مفيش طلبات هنا.</p>
+        <p className="py-10 text-center text-sm text-[var(--color-muted)]">لا يوجد طلبات اشتراك قيد المراجعة حالياً</p>
       ) : (
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
           <table className="w-full text-sm border-collapse">
@@ -123,28 +107,29 @@ export function SubscriptionRequestsPanel() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex gap-1.5 whitespace-nowrap">
-                      {subscription.status !== "approved" && (
+                    {/* Only pending requests can be decided; approved/rejected are final here. */}
+                    {subscription.status === "pending" ? (
+                      <div className="flex gap-1.5 whitespace-nowrap">
                         <button
                           type="button"
                           disabled={busyId === subscription.id}
                           onClick={() => void updateStatus(subscription, "approve")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-green-500/10 text-green-500 text-xs font-bold"
+                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-green-600 text-white text-xs font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
                         >
-                          <CheckCircle2 size={13} /> تفعيل
+                          <CheckCircle2 size={13} /> تأكيد
                         </button>
-                      )}
-                      {subscription.status !== "rejected" && (
                         <button
                           type="button"
                           disabled={busyId === subscription.id}
                           onClick={() => void updateStatus(subscription, "reject")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-red-500/10 text-red-500 text-xs font-bold"
+                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-red-500/10 text-red-500 text-xs font-bold transition-opacity hover:opacity-80 disabled:opacity-50"
                         >
                           <XCircle size={13} /> رفض
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-[var(--color-muted)]">—</span>
+                    )}
                   </td>
                 </tr>
               ))}

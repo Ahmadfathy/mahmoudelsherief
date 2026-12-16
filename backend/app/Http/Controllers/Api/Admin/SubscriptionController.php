@@ -29,6 +29,6 @@ class SubscriptionController extends Controller
     {
         $data = $request->validate(['notes' => ['nullable', 'string', 'max:2000']]);
 
-        return response()->json(['message' => 'Subscription rejected.', 'subscription' => $service->reject($subscription, $data['notes'] ?? null)]);
+        return response()->json(['message' => 'Subscription rejected.', 'subscription' => $service->reject($subscription, $data['notes'] ?? null, $request->user())]);
     }
 }
