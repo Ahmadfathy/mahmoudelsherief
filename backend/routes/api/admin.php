@@ -17,6 +17,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::apiResource('discount-codes', DiscountCodeController::class)->except('show');
     Route::apiResource('testimonials', TestimonialController::class)->except(['show', 'create', 'edit']);
     Route::post('courses/{course}/units', [CourseUnitController::class, 'store']);
+    // Must stay above courses/{course}/units/{unit}, or "reorder" would be bound as a unit id.
+    Route::put('courses/{course}/units/reorder', [CourseUnitController::class, 'reorder']);
     Route::put('courses/{course}/units/{unit}', [CourseUnitController::class, 'update']);
     Route::delete('courses/{course}/units/{unit}', [CourseUnitController::class, 'destroy']);
     Route::post('units/{unit}/lessons', [LessonController::class, 'store']);

@@ -57,7 +57,8 @@ class Course extends Model
 
     public function units(): HasMany
     {
-        return $this->hasMany(CourseUnit::class)->orderBy('sort_order');
+        // `id` breaks ties: units created before reordering existed all share sort_order 0.
+        return $this->hasMany(CourseUnit::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function subscriptions(): HasMany

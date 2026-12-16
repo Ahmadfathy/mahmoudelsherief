@@ -6,9 +6,12 @@ use App\Models\Course;
 use App\Models\CourseUnit;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CourseManagementService
 {
@@ -67,6 +70,10 @@ class CourseManagementService
 
     public function createUnit(Course $course, array $data): CourseUnit
     {
+        // Appended at the end, like LessonService::create. With the default 0 a new unit would tie with
+        // the first unit once units have been reordered (0..n-1).
+        $data['sort_order'] ??= ((int) ($course->units()->max('sort_order') ?? -1)) + 1;
+
         return $course->units()->create($data);
     }
 
@@ -76,6 +83,38 @@ class CourseManagementService
         $unit->update($data);
 
         return $unit;
+    }
+
+    /**
+     * Mirrors LessonService::reorder: the request must list every unit of the course exactly once, so a
+     * stale list (a unit added/removed in another tab) is refused instead of half-applied.
+     *
+     * @param  array<int, int|string>  $unitIds
+     * @return Collection<int, CourseUnit>
+     */
+    public function reorderUnits(Course $course, array $unitIds): Collection
+    {
+        return DB::transaction(function () use ($course, $unitIds): Collection {
+            $requestedIds = collect($unitIds)->map(fn ($id) => (int) $id)->values();
+            // Locked, so two reorders of the same course apply one after the other.
+            $currentIds = $course->units()->lockForUpdate()->pluck('id')->map(fn ($id) => (int) $id)->values();
+
+            if ($requestedIds->diff($currentIds)->isNotEmpty()) {
+                throw ValidationException::withMessages(['unit_ids' => ['بعض الوحدات لا تنتمي إلى هذا الكورس.']]);
+            }
+            if ($requestedIds->count() !== $currentIds->count() || $currentIds->diff($requestedIds)->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'unit_ids' => ['قائمة الوحدات تغيّرت. حدّث الصفحة وحاول مرة أخرى.'],
+                ]);
+            }
+
+            $requestedIds->each(fn (int $unitId, int $index) => CourseUnit::query()
+                ->whereKey($unitId)
+                ->where('course_id', $course->id)
+                ->update(['sort_order' => $index]));
+
+            return $course->units()->get();
+        });
     }
 
     public function deleteUnit(Course $course, CourseUnit $unit): void

@@ -4,13 +4,15 @@ import type { Course } from "@/lib/academy-data";
 import { useCourses } from "@/lib/courses-store";
 import { LessonEditorForm } from "./LessonEditorForm";
 import { CourseMetaModal } from "./CourseMetaModal";
-import { friendlyApiError } from "@/lib/api";
+import { ApiError, friendlyApiError } from "@/lib/api";
 
 export function CourseEditor({ course }: { course: Course }) {
   const {
     addUnit,
     updateUnit,
     deleteUnit,
+    reorderUnits,
+    loadAdminCourse,
     addLesson,
     updateLesson,
     reorderLessons,
@@ -21,6 +23,11 @@ export function CourseEditor({ course }: { course: Course }) {
   const [lessonError, setLessonError] = useState("");
   const [draggedLesson, setDraggedLesson] = useState<{ unitId: string; lessonId: string } | null>(null);
   const [dragOverLessonId, setDragOverLessonId] = useState<string | null>(null);
+  // Units: same native drag-and-drop as lessons. Dragging starts only from a unit's header row.
+  const [draggedUnitId, setDraggedUnitId] = useState<string | null>(null);
+  const [dragOverUnitId, setDragOverUnitId] = useState<string | null>(null);
+  // While a unit order is being saved, units can't be dragged again (no overlapping reorders).
+  const [savingUnitOrder, setSavingUnitOrder] = useState(false);
   const [metaModalOpen, setMetaModalOpen] = useState(false);
   const id = useId();
 
@@ -68,6 +75,39 @@ export function CourseEditor({ course }: { course: Course }) {
     }
   }
 
+  async function handleUnitDrop(targetUnitId: string) {
+    const draggedId = draggedUnitId;
+    setDraggedUnitId(null);
+    setDragOverUnitId(null);
+    if (!draggedId || draggedId === targetUnitId || savingUnitOrder) return;
+
+    const unitIds = course.units.map((unit) => unit.id);
+    const fromIndex = unitIds.indexOf(draggedId);
+    const targetIndex = unitIds.indexOf(targetUnitId);
+    if (fromIndex < 0 || targetIndex < 0) return;
+
+    unitIds.splice(fromIndex, 1);
+    unitIds.splice(targetIndex, 0, draggedId);
+    setLessonError("");
+    setSavingUnitOrder(true);
+    try {
+      await reorderUnits(course.id, unitIds);
+      setLessonNotice("تم حفظ ترتيب الوحدات بنجاح.");
+    } catch (error) {
+      setLessonError(friendlyApiError(error, "تعذر حفظ ترتيب الوحدات."));
+      // 422 = this page's unit list is stale (a unit added/removed elsewhere): reload the real list.
+      if (error instanceof ApiError && error.status === 422) {
+        try {
+          await loadAdminCourse(course.id);
+        } catch {
+          // Keep the reverted list; the error toast already explains what happened.
+        }
+      }
+    } finally {
+      setSavingUnitOrder(false);
+    }
+  }
+
   const price = course.price ?? 0;
   const effectivePrice = course.effectivePrice ?? course.discountedPrice ?? price;
   const lessonsCount = course.units.reduce((n, u) => n + u.lessons.length, 0);
@@ -99,17 +139,53 @@ export function CourseEditor({ course }: { course: Course }) {
           <p className="text-sm text-[var(--color-muted)] mt-1">
             {course.units.length} وحدة · {lessonsCount} درس
           </p>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">اسحب أي درس من علامة التحريك لتغيير ترتيبه داخل الوحدة.</p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">اسحب أي وحدة أو درس من علامة التحريك لتغيير الترتيب.</p>
         </div>
         <div className="space-y-2">
-          {course.units.map((unit) => {
+          {course.units.map((unit, unitIndex) => {
             const isOpen = openUnitId === unit.id;
+            const isUnitDropTarget = dragOverUnitId === unit.id && draggedUnitId !== null && draggedUnitId !== unit.id;
             return (
               <div
                 key={unit.id}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] overflow-hidden"
+                // Drop target for units only: lesson drags (draggedUnitId === null) pass through untouched.
+                onDragOver={(event) => {
+                  if (!draggedUnitId) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  setDragOverUnitId(unit.id);
+                }}
+                onDrop={(event) => {
+                  if (!draggedUnitId) return;
+                  event.preventDefault();
+                  void handleUnitDrop(unit.id);
+                }}
+                className={`rounded-lg border overflow-hidden transition-all ${
+                  isUnitDropTarget
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10"
+                    : "border-[var(--color-border)] bg-[var(--color-bg)]"
+                } ${draggedUnitId === unit.id ? "opacity-50" : ""}`}
               >
-                <div className="flex items-center gap-2 p-2.5">
+                <div
+                  className="flex items-center gap-2 p-2.5"
+                  draggable={!savingUnitOrder}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", unit.id);
+                    setDraggedUnitId(unit.id);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedUnitId(null);
+                    setDragOverUnitId(null);
+                  }}
+                >
+                  <span
+                    className={`flex shrink-0 items-center gap-1 text-[var(--color-muted)] ${savingUnitOrder ? "cursor-wait opacity-50" : "cursor-grab active:cursor-grabbing"}`}
+                    title={savingUnitOrder ? "جاري حفظ الترتيب..." : "اسحب لتغيير ترتيب الوحدة"}
+                  >
+                    <GripVertical size={18} />
+                    <span className="min-w-5 text-center text-xs font-bold tabular-nums">{unitIndex + 1}</span>
+                  </span>
                   <button
                     type="button"
                     onClick={() => setOpenUnitId(isOpen ? null : unit.id)}

@@ -56,6 +56,26 @@ class CourseUnitController extends Controller
         return response()->json(['message' => 'Unit updated.', 'unit' => $unit]);
     }
 
+    /** Same contract as lessons reorder: the full list of the course's unit ids, in the new order. */
+    public function reorder(Request $request, Course $course, CourseManagementService $service)
+    {
+        $data = $request->validate([
+            'unit_ids' => ['required', 'array', 'min:1'],
+            'unit_ids.*' => ['required', 'integer', 'distinct'],
+        ], [
+            'unit_ids.required' => 'ترتيب الوحدات مطلوب.',
+            'unit_ids.array' => 'ترتيب الوحدات غير صالح.',
+            'unit_ids.min' => 'ترتيب الوحدات مطلوب.',
+            'unit_ids.*.integer' => 'ترتيب الوحدات غير صالح.',
+            'unit_ids.*.distinct' => 'لا يمكن تكرار الوحدة في الترتيب.',
+        ]);
+
+        return response()->json([
+            'message' => 'تم حفظ ترتيب الوحدات.',
+            'units' => $service->reorderUnits($course, $data['unit_ids']),
+        ]);
+    }
+
     /**
      * Remove the specified resource from storage.
      */
