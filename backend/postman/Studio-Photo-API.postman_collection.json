@@ -1,0 +1,488 @@
+{
+  "info": {
+    "_postman_id": "db6bfb70-0c86-4d04-bdc4-3ad0c71750c9",
+    "name": "Studio Photo API",
+    "description": "Laravel 12 REST API collection. Run Login as Student or Login as Admin first; their test scripts save the Sanctum bearer token automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Response is not a server error', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "admin_token", "value": "", "type": "string" },
+    { "key": "student_email", "value": "student@example.com", "type": "string" },
+    { "key": "student_phone", "value": "01000000000", "type": "string" },
+    { "key": "student_password", "value": "password123", "type": "string" },
+    { "key": "admin_email", "value": "admin@example.com", "type": "string" },
+    { "key": "admin_phone", "value": "01012205238", "type": "string" },
+    { "key": "admin_password", "value": "ChangeMe123!", "type": "string" },
+    { "key": "course_id", "value": "1", "type": "string" },
+    { "key": "course_slug", "value": "studio-photography", "type": "string" },
+    { "key": "unit_id", "value": "1", "type": "string" },
+    { "key": "lesson_id", "value": "1", "type": "string" },
+    { "key": "resource_id", "value": "1", "type": "string" },
+    { "key": "subscription_id", "value": "1", "type": "string" },
+    { "key": "payment_id", "value": "1", "type": "string" },
+    { "key": "user_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "auth": { "type": "noauth" },
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/health" }
+        },
+        {
+          "name": "List Published Courses",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/courses" }
+        },
+        {
+          "name": "Show Course by Slug",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/courses/{{course_slug}}" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "auth": { "type": "noauth" },
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Student\",\n  \"email\": \"{{student_email}}\",\n  \"phone\": \"{{student_phone}}\",\n  \"password\": \"{{student_password}}\",\n  \"password_confirmation\": \"{{student_password}}\",\n  \"device_name\": \"Postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/v1/auth/register"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  const json = pm.response.json();",
+                "  if (json.token) pm.collectionVariables.set('token', json.token);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as Student",
+          "auth": { "type": "noauth" },
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{student_phone}}\",\n  \"password\": \"{{student_password}}\",\n  \"device_name\": \"Postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  const json = pm.response.json();",
+                "  if (json.token) pm.collectionVariables.set('token', json.token);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as Admin",
+          "auth": { "type": "noauth" },
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{admin_phone}}\",\n  \"password\": \"{{admin_password}}\",\n  \"device_name\": \"Postman Admin\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  const json = pm.response.json();",
+                "  if (json.token) pm.collectionVariables.set('admin_token', json.token);",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Current User",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "header": [], "url": "{{base_url}}/api/v1/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "My Courses",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/my-courses" }
+        },
+        {
+          "name": "My Course Details",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/my-courses/{{course_slug}}" }
+        },
+        {
+          "name": "List My Subscriptions",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/subscriptions" }
+        },
+        {
+          "name": "Request Subscription",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": {{course_id}},\n  \"notes\": \"Please activate my course subscription.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/v1/subscriptions"
+          }
+        },
+        {
+          "name": "List My Payments",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/payments" }
+        },
+        {
+          "name": "Submit Payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "course_id", "value": "{{course_id}}", "type": "text" },
+                { "key": "method", "value": "vodafone_cash", "type": "text", "description": "vodafone_cash or instapay" },
+                { "key": "amount", "value": "1000", "type": "text" },
+                { "key": "currency", "value": "EGP", "type": "text" },
+                { "key": "sender_phone", "value": "01000000000", "type": "text" },
+                { "key": "transaction_reference", "value": "TXN-001", "type": "text" },
+                { "key": "receipt", "type": "file", "src": [], "disabled": true, "description": "Optional JPG, PNG, WebP, or PDF up to 5 MB" }
+              ]
+            },
+            "url": "{{base_url}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "Course Progress",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/courses/{{course_id}}/progress" }
+        },
+        {
+          "name": "Update Lesson Progress",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"last_position_seconds\": 120,\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/v1/lessons/{{lesson_id}}/progress"
+          }
+        },
+        {
+          "name": "Stream Lesson Video",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/lessons/{{lesson_id}}/video" }
+        },
+        {
+          "name": "Download Lesson Resource",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/lesson-resources/{{resource_id}}/download" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/dashboard" }
+        },
+        {
+          "name": "Courses",
+          "item": [
+            {
+              "name": "List Courses",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/courses?search=" }
+            },
+            {
+              "name": "Create Course",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Studio Photography", "type": "text" },
+                    { "key": "slug", "value": "{{course_slug}}", "type": "text" },
+                    { "key": "subtitle", "value": "Master studio photography", "type": "text" },
+                    { "key": "description", "value": "Complete studio photography course.", "type": "text" },
+                    { "key": "price", "value": "1000", "type": "text" },
+                    { "key": "currency", "value": "EGP", "type": "text" },
+                    { "key": "requires_subscription", "value": "1", "type": "text" },
+                    { "key": "is_published", "value": "1", "type": "text" },
+                    { "key": "instructor_name", "value": "Ahmed Fathy", "type": "text" },
+                    { "key": "instructor_title", "value": "Photographer", "type": "text" },
+                    { "key": "instructor_bio", "value": "Professional studio photographer.", "type": "text" },
+                    { "key": "sort_order", "value": "1", "type": "text" },
+                    { "key": "cover_image", "type": "file", "src": [], "disabled": true, "description": "Optional image up to 5 MB" }
+                  ]
+                },
+                "url": "{{base_url}}/api/v1/admin/courses"
+              }
+            },
+            {
+              "name": "Show Course",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}" }
+            },
+            {
+              "name": "Update Course",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Studio Photography Updated\",\n  \"price\": 1200,\n  \"is_published\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}"
+              }
+            },
+            {
+              "name": "Delete Course",
+              "request": { "method": "DELETE", "header": [], "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}" }
+            }
+          ]
+        },
+        {
+          "name": "Units",
+          "item": [
+            {
+              "name": "Create Unit",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Lighting Basics\",\n  \"sort_order\": 1,\n  \"is_published\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}/units"
+              }
+            },
+            {
+              "name": "Update Unit",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Lighting Fundamentals\",\n  \"sort_order\": 1,\n  \"is_published\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}/units/{{unit_id}}"
+              }
+            },
+            {
+              "name": "Delete Unit",
+              "request": { "method": "DELETE", "header": [], "url": "{{base_url}}/api/v1/admin/courses/{{course_id}}/units/{{unit_id}}" }
+            }
+          ]
+        },
+        {
+          "name": "Lessons",
+          "item": [
+            {
+              "name": "Create Lesson",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Introduction to Lighting", "type": "text" },
+                    { "key": "slug", "value": "introduction-to-lighting", "type": "text" },
+                    { "key": "description", "value": "Lesson description", "type": "text" },
+                    { "key": "video_type", "value": "youtube", "type": "text", "description": "youtube, vimeo, url, or upload" },
+                    { "key": "video_url", "value": "https://www.youtube.com/watch?v=VIDEO_ID", "type": "text" },
+                    { "key": "duration_seconds", "value": "600", "type": "text" },
+                    { "key": "is_preview", "value": "0", "type": "text" },
+                    { "key": "is_published", "value": "1", "type": "text" },
+                    { "key": "sort_order", "value": "1", "type": "text" },
+                    { "key": "video", "type": "file", "src": [], "disabled": true, "description": "Optional MP4, WebM, or MOV up to 500 MB; set video_type=upload" }
+                  ]
+                },
+                "url": "{{base_url}}/api/v1/admin/units/{{unit_id}}/lessons"
+              }
+            },
+            {
+              "name": "Update Lesson",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Introduction to Studio Lighting\",\n  \"duration_seconds\": 720,\n  \"is_published\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/lessons/{{lesson_id}}"
+              }
+            },
+            {
+              "name": "Delete Lesson",
+              "request": { "method": "DELETE", "header": [], "url": "{{base_url}}/api/v1/admin/lessons/{{lesson_id}}" }
+            }
+          ]
+        },
+        {
+          "name": "Subscriptions",
+          "item": [
+            {
+              "name": "List Subscriptions",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/subscriptions?status=pending" }
+            },
+            {
+              "name": "Approve Subscription",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"starts_at\": \"2026-10-02\",\n  \"expires_at\": \"2027-10-02\",\n  \"notes\": \"Approved by admin.\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/subscriptions/{{subscription_id}}/approve"
+              }
+            },
+            {
+              "name": "Reject Subscription",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Subscription request rejected.\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/subscriptions/{{subscription_id}}/reject"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "List Payments",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/payments?status=pending" }
+            },
+            {
+              "name": "Download Payment Receipt",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/payments/{{payment_id}}/receipt" }
+            },
+            {
+              "name": "Verify Payment",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"admin_notes\": \"Payment verified.\",\n  \"expires_at\": \"2027-10-02\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/payments/{{payment_id}}/verify"
+              }
+            },
+            {
+              "name": "Reject Payment",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"admin_notes\": \"The receipt is not clear.\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/payments/{{payment_id}}/reject"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "List Users",
+              "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/admin/users?role=student&status=active&search=" }
+            },
+            {
+              "name": "Update User",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"student\",\n  \"status\": \"active\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/v1/admin/users/{{user_id}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
