@@ -466,3 +466,15 @@
 .plyr__video-wrapper {
   border-radius: inherit;
 }
+
+/* Testimonials screenshots masonry (react-masonry-css) — row-first flow.
+   Logical properties keep the gutter correct in RTL. */
+.testimonials-masonry {
+  display: flex;
+  margin-inline-start: -1.25rem; /* -gap */
+  width: auto;
+}
+.testimonials-masonry-column {
+  padding-inline-start: 1.25rem; /* gap */
+  background-clip: padding-box;
+}

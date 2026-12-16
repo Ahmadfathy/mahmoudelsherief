@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import Masonry from "react-masonry-css";
 import { Image as ImageIcon, Instagram, Mic2, Video } from "lucide-react";
 import { testimonialsContent } from "@/lib/content";
 import { apiRequest } from "@/lib/api";
@@ -45,10 +46,14 @@ export function Testimonials() {
         {images.length > 0 && (
           <div className="mb-20">
             <SectionHeading icon={<ImageIcon size={18} />} title={testimonialsContent.imagesHeading} />
-            <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+            <Masonry
+              breakpointCols={{ default: 3, 1023: 2, 639: 1 }}
+              className="testimonials-masonry"
+              columnClassName="testimonials-masonry-column"
+            >
               {images.map((item, index) => (
                 <Reveal key={item.id} delay={index * 0.06}>
-                  <figure className="relative break-inside-avoid overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-md">
+                  <figure className="mb-5 overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-md">
                     <img src={item.file_url} alt={item.title || item.customer_name || "رأي عميل"} className="h-auto w-full object-cover" loading="lazy" />
                     {(item.title || item.customer_name) && (
                       <figcaption className="p-3">
@@ -59,7 +64,7 @@ export function Testimonials() {
                   </figure>
                 </Reveal>
               ))}
-            </div>
+            </Masonry>
           </div>
         )}
 
