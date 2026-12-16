@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use App\Support\PhoneNumber;
+use App\Support\AccountIdentity;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -34,15 +34,18 @@ class CreateAdminUser extends Command
     {
         $data = [
             'name' => $this->option('name') ?: $this->ask('Administrator name'),
-            'email' => strtolower($this->option('email') ?: $this->ask('Administrator email')),
-            'phone' => PhoneNumber::normalize($this->option('phone') ?: $this->ask('Administrator mobile number')),
+            'email' => AccountIdentity::normalizeEmail($this->option('email') ?: $this->ask('Administrator email')),
+            'phone' => AccountIdentity::normalizePhone($this->option('phone') ?: $this->ask('Administrator mobile number')),
             'password' => $this->option('password') ?: $this->secret('Administrator password'),
         ];
 
+        // Creates the admin, or promotes the existing account with this email. The phone must not belong to a
+        // different account (before, that crashed on the DB unique index instead of a clear error).
+        $existingId = User::query()->where('email', $data['email'])->value('id');
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'regex:/^01[0125][0-9]{8}$/'],
+            'email' => ['required', 'string', 'email:strict', 'max:255'],
+            'phone' => AccountIdentity::phoneRules($existingId),
             'password' => ['required', 'string', 'min:8'],
         ]);
 

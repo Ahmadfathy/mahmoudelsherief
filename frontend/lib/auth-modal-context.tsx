@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { AuthModal, type AuthMode } from "@/components/academy/AuthModal";
+import type { LoginPrefill } from "@/components/academy/RegisterForm";
 import { getPendingVerificationEmail, setPendingVerificationEmail, useAuth } from "@/lib/auth-context";
 
 // Pages that run their own OTP step, or where a student modal doesn't belong.
@@ -13,7 +14,8 @@ const AUTO_OPENED_KEY = "pendingVerificationPrompted";
 // المستخدم يسيب الصفحة اللي هو فيها.
 
 type AuthModalContextValue = {
-  open: (mode?: AuthMode) => void;
+  /** `loginPrefill`: start the login tab with a phone / notice (duplicate-account shortcut). */
+  open: (mode?: AuthMode, loginPrefill?: LoginPrefill) => void;
   /** Alias for `open("login")`, kept for existing callers. */
   openLogin: () => void;
   openRegister: () => void;
@@ -25,9 +27,11 @@ const AuthModalContext = createContext<AuthModalContextValue | null>(null);
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
+  const [loginPrefill, setLoginPrefill] = useState<LoginPrefill | null>(null);
 
-  function open(nextMode: AuthMode = "login") {
+  function open(nextMode: AuthMode = "login", nextLoginPrefill?: LoginPrefill) {
     setMode(nextMode);
+    setLoginPrefill(nextLoginPrefill ?? null);
     setIsOpen(true);
   }
 
@@ -66,7 +70,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   return (
     <AuthModalContext.Provider value={value}>
       {children}
-      <AuthModal open={isOpen} onClose={() => setIsOpen(false)} initialMode={mode} />
+      <AuthModal open={isOpen} onClose={() => setIsOpen(false)} initialMode={mode} initialLoginPrefill={loginPrefill} />
     </AuthModalContext.Provider>
   );
 }

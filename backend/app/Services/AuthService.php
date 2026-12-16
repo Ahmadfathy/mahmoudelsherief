@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\AccountIdentity;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -21,11 +22,11 @@ class AuthService
     public function register(array $data): array
     {
         return DB::transaction(function () use ($data): array {
-            $email = strtolower($data['email']);
+            $email = AccountIdentity::normalizeEmail($data['email']);
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $email,
-                'phone' => $data['phone'] ?? null,
+                'phone' => AccountIdentity::normalizePhone($data['phone'] ?? null),
                 'password' => $data['password'],
                 'role' => 'student',
                 'status' => 'active',

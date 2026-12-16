@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Subscription;
 use App\Models\User;
+use App\Support\AccountIdentity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -15,8 +16,8 @@ class UserService
         return DB::transaction(function () use ($admin, $data): array {
             $user = User::create([
                 'name' => $data['name'],
-                'email' => strtolower($data['email']),
-                'phone' => $data['phone'],
+                'email' => AccountIdentity::normalizeEmail($data['email']),
+                'phone' => AccountIdentity::normalizePhone($data['phone']),
                 'password' => $data['password'],
                 'role' => 'student',
                 'status' => $data['status'] ?? 'active',

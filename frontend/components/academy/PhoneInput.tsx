@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { digitsOnly } from "@/lib/digits";
 
 export type Country = {
   code: string;      // ISO 2-letter, e.g. "EG"
@@ -32,7 +33,7 @@ export const COUNTRIES: Country[] = [
 export const DEFAULT_COUNTRY = COUNTRIES[0]; // Egypt
 
 export function normalizePhoneInput(value: string, country: Country = DEFAULT_COUNTRY) {
-  let digits = value.replace(/\D/g, "");
+  let digits = digitsOnly(value);
   // Strip common prefixes if user pasted international format
   if (digits.startsWith("00" + country.dialCode)) digits = digits.slice(2 + country.dialCode.length);
   else if (digits.startsWith(country.dialCode)) digits = digits.slice(country.dialCode.length);
@@ -79,7 +80,7 @@ export function phoneForSubmit(value: string, country: Country = DEFAULT_COUNTRY
 export function detectCountry(value: string | null | undefined): Country {
   const raw = (value ?? "").trim();
   if (!raw.startsWith("+") && !raw.startsWith("00")) return DEFAULT_COUNTRY;
-  const digits = raw.replace(/\D/g, "").replace(/^00/, "");
+  const digits = digitsOnly(raw).replace(/^00/, "");
   const match = [...COUNTRIES]
     .sort((a, b) => b.dialCode.length - a.dialCode.length)
     .find((c) => digits.startsWith(c.dialCode));

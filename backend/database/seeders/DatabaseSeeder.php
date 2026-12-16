@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Support\PhoneNumber;
+use App\Support\AccountIdentity;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -21,10 +21,10 @@ class DatabaseSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL')],
+            ['email' => AccountIdentity::normalizeEmail(env('ADMIN_EMAIL'))],
             [
                 'name' => env('ADMIN_NAME', 'Administrator'),
-                'phone' => PhoneNumber::normalize(env('ADMIN_PHONE')),
+                'phone' => AccountIdentity::normalizePhone(env('ADMIN_PHONE')),
                 'password' => env('ADMIN_PASSWORD'),
                 'role' => 'admin',
                 'status' => 'active',

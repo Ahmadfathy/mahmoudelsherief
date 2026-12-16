@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, MailCheck, RotateCw } from "lucide-react";
 import { ApiError, friendlyApiError } from "@/lib/api";
+import { digitsOnly } from "@/lib/digits";
 import { setPendingVerificationEmail, useAuth } from "@/lib/auth-context";
 
 /**
@@ -69,7 +70,7 @@ export function RegistrationOtpForm({ email, initialMessage, courseId, onVerifie
   function handlePaste(event: React.ClipboardEvent<HTMLInputElement>) {
     // Handled here because maxLength would otherwise cut the raw text silently (spaces/dashes included).
     event.preventDefault();
-    const digits = event.clipboardData.getData("text").replace(/\D/g, "");
+    const digits = digitsOnly(event.clipboardData.getData("text"));
     setOtp(digits.slice(0, OTP_LENGTH));
     setError("");
     setPasteNotice(digits.length > OTP_LENGTH ? "تم الاحتفاظ بأول 5 أرقام فقط." : "");
@@ -128,7 +129,7 @@ export function RegistrationOtpForm({ email, initialMessage, courseId, onVerifie
       {message && <p className="rounded-xl bg-green-500/10 px-4 py-3 text-sm text-green-700">{message}</p>}
       <input
         value={otp}
-        onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH)); setError(""); }}
+        onChange={(event) => { setOtp(digitsOnly(event.target.value).slice(0, OTP_LENGTH)); setError(""); }}
         onPaste={handlePaste}
         onKeyDown={() => setPasteNotice("")}
         inputMode="numeric"

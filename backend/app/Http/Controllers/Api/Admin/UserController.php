@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\UserService;
-use App\Support\PhoneNumber;
+use App\Support\AccountIdentity;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -13,11 +13,12 @@ class UserController extends Controller
 {
     public function store(Request $request, UserService $service)
     {
-        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+        // Same normalization + uniqueness rules as public registration.
+        AccountIdentity::prepare($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone'],
+            'email' => AccountIdentity::emailRules(),
+            'phone' => AccountIdentity::phoneRules(),
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'status' => ['sometimes', Rule::in(['active', 'suspended'])],
             'course_id' => ['nullable', 'integer', 'exists:courses,id'],
@@ -25,12 +26,7 @@ class UserController extends Controller
             'expires_at' => ['nullable', 'date', Rule::when($request->filled('starts_at'), ['after:starts_at'], ['after:now'])],
         ], [
             'name.required' => 'من فضلك اكتب اسم المشترك.',
-            'email.required' => 'من فضلك اكتب البريد الإلكتروني.',
-            'email.email' => 'من فضلك اكتب بريدًا إلكترونيًا صحيحًا.',
-            'email.unique' => 'البريد الإلكتروني مسجل بالفعل.',
-            'phone.required' => 'من فضلك اكتب رقم الموبايل.',
-            'phone.regex' => 'رقم الموبايل غير صحيح.',
-            'phone.unique' => 'رقم الموبايل مسجل بالفعل.',
+            ...AccountIdentity::messages(),
             'password.required' => 'من فضلك اكتب كلمة السر.',
             'password.min' => 'كلمة السر يجب ألا تقل عن 8 حروف أو أرقام.',
             'password.confirmed' => 'تأكيد كلمة السر غير مطابق.',

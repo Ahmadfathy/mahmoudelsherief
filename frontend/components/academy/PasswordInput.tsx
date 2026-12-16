@@ -9,6 +9,7 @@ type PasswordInputProps = {
   minLength?: number;
   invalid?: boolean;
   className?: string;
+  autoFocus?: boolean;
 };
 
 export function PasswordInput({
@@ -19,6 +20,7 @@ export function PasswordInput({
   minLength,
   invalid = false,
   className = "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4",
+  autoFocus,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 
@@ -31,6 +33,7 @@ export function PasswordInput({
         placeholder={placeholder}
         autoComplete={autoComplete}
         minLength={minLength}
+        autoFocus={autoFocus}
         required
         aria-invalid={invalid}
         className={`${className} pe-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]`}

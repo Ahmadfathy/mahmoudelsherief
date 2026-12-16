@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuthService;
 use App\Services\EmailOtpService;
+use App\Support\AccountIdentity;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
 
@@ -13,22 +14,18 @@ class AuthController extends Controller
 {
     public function register(Request $request, AuthService $service)
     {
-        $request->merge(['phone' => PhoneNumber::normalize($request->input('phone'))]);
+        // Normalize first, so `unique` compares the exact value that gets stored.
+        AccountIdentity::prepare($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone'],
+            'email' => AccountIdentity::emailRules(),
+            'phone' => AccountIdentity::phoneRules(),
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ], [
             'name.required' => 'من فضلك اكتب الاسم.',
             'name.max' => 'الاسم يجب ألا يزيد عن 255 حرفًا.',
-            'email.required' => 'من فضلك اكتب البريد الإلكتروني.',
-            'email.email' => 'من فضلك اكتب بريدًا إلكترونيًا صحيحًا.',
-            'email.unique' => 'البريد الإلكتروني مسجل بالفعل.',
-            'phone.required' => 'من فضلك اكتب رقم الموبايل.',
-            'phone.regex' => 'رقم الموبايل غير صحيح. اكتب 10 أرقام بعد كود مصر +20.',
-            'phone.unique' => 'رقم الموبايل مسجل بالفعل.',
+            ...AccountIdentity::messages(),
             'password.required' => 'من فضلك اكتب كلمة السر.',
             'password.min' => 'كلمة السر يجب ألا تقل عن 8 حروف أو أرقام.',
             'password.confirmed' => 'تأكيد كلمة السر غير مطابق.',

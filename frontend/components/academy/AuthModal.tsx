@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, X } from "lucide-react";
 import { PhoneInput, isValidPhoneInput, phoneForSubmit, DEFAULT_COUNTRY } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
-import { RegisterForm } from "@/components/academy/RegisterForm";
+import { RegisterForm, type LoginPrefill } from "@/components/academy/RegisterForm";
 import { RegistrationOtpForm, resendForUnverifiedLogin } from "@/components/academy/RegistrationOtpForm";
 import { getPendingVerificationEmail, useAuth, type LoginResult } from "@/lib/auth-context";
 
@@ -26,22 +26,27 @@ function LoginForm({
   onSuccess,
   onNavigateAway,
   onUnverified,
+  prefill,
 }: {
+  /** From a duplicate-account error on the register tab. */
+  prefill?: LoginPrefill | null;
   onSuccess: () => void;
   onNavigateAway: () => void;
   /** Correct credentials but the email was never verified: a fresh code was requested; show the OTP step. */
   onUnverified: (email: string, message: string) => void;
 }) {
   const { login, resendRegistrationOtp } = useAuth();
-  const [phone, setPhone] = useState("");
-  const [loginCountry, setLoginCountry] = useState(DEFAULT_COUNTRY);
+  const [phone, setPhone] = useState(prefill?.phone ?? "");
+  const [loginCountry, setLoginCountry] = useState(prefill?.country ?? DEFAULT_COUNTRY);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(prefill?.notice ?? "");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNotice("");
     if (!isValidPhoneInput(phone, loginCountry)) {
       setError("رقم الموبايل غير صحيح. تأكد من كود الدولة وعدد الأرقام.");
       return;
@@ -65,12 +70,13 @@ function LoginForm({
   return (
     <>
       <p className="text-sm text-[var(--color-muted)] mb-4">سجّل دخولك برقم الموبايل وكلمة السر</p>
+      {notice && <p role="status" className="mb-3 rounded-xl bg-[var(--color-primary)]/10 px-3 py-2.5 text-sm text-[var(--color-fg)]">{notice}</p>}
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <div>
-          <PhoneInput value={phone} onChange={(value) => { setPhone(value); setError(""); }} country={loginCountry} onCountryChange={setLoginCountry} invalid={Boolean(error) && !isValidPhoneInput(phone, loginCountry)} autoFocus className="h-11 rounded-lg" inputBackgroundClassName="bg-[var(--color-bg)]" />
+          <PhoneInput value={phone} onChange={(value) => { setPhone(value); setError(""); }} country={loginCountry} onCountryChange={setLoginCountry} invalid={Boolean(error) && !isValidPhoneInput(phone, loginCountry)} autoFocus={!prefill?.phone} className="h-11 rounded-lg" inputBackgroundClassName="bg-[var(--color-bg)]" />
           <p className="mt-1 text-xs text-[var(--color-muted)]">رقم الموبايل بدون الصفر الأول</p>
         </div>
-        <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" className="h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[var(--color-fg)]" />
+        <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" autoFocus={Boolean(prefill?.phone)} className="h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[var(--color-fg)]" />
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
@@ -97,8 +103,20 @@ function LoginForm({
  * Login + register (+ OTP) in one modal. On success it just closes, so the user stays on the
  * page they were on (e.g. /payment, with its form state intact).
  */
-export function AuthModal({ open, onClose, initialMode = "login" }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
+export function AuthModal({
+  open,
+  onClose,
+  initialMode = "login",
+  initialLoginPrefill = null,
+}: {
+  open: boolean;
+  onClose: () => void;
+  initialMode?: AuthMode;
+  /** e.g. from /academy/subscribe's register form after a duplicate-account error. */
+  initialLoginPrefill?: LoginPrefill | null;
+}) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [loginPrefill, setLoginPrefill] = useState<LoginPrefill | null>(initialLoginPrefill);
   // Kept across close/reopen (and, via localStorage, across reloads) until verified or "رجوع": the
   // account already exists at this point, so losing it would make a second register attempt fail with
   // "email already registered".
@@ -121,8 +139,17 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
       setOtpMessage("");
     }
     if (!stored) setMode(initialMode);
+    setLoginPrefill(initialLoginPrefill);
+    setFormKey((key) => key + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialMode]);
+  }, [open, initialMode, initialLoginPrefill]);
+
+  // Register tab → "تسجيل الدخول" on a duplicate email/phone.
+  function switchToLogin(prefill: LoginPrefill) {
+    setLoginPrefill(prefill);
+    setMode("login");
+    setFormKey((key) => key + 1);
+  }
 
   function close() {
     onClose();
@@ -203,7 +230,7 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                       type="button"
                       role="tab"
                       aria-selected={mode === tab.value}
-                      onClick={() => setMode(tab.value)}
+                      onClick={() => { setMode(tab.value); setLoginPrefill(null); }}
                       className={`h-9 rounded-full text-sm font-bold transition-colors ${
                         mode === tab.value
                           ? "bg-[var(--color-fg)] text-[var(--color-bg)]"
@@ -218,6 +245,7 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                 {mode === "login" ? (
                   <LoginForm
                     key={`login-${formKey}`}
+                    prefill={loginPrefill}
                     onSuccess={close}
                     onNavigateAway={close}
                     onUnverified={(email, message) => {
@@ -231,6 +259,7 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                     key={`register-${formKey}`}
                     autoFocus
                     fieldBackgroundClassName="bg-[var(--color-bg)]"
+                    onSwitchToLogin={switchToLogin}
                     onRegistered={(email, message) => {
                       // The backend always requires email verification before it issues a session
                       // (with EMAIL_OTP_ENABLED=false, local only, the code is fixed), so the OTP step

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { digitsOnly } from "@/lib/digits";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, Camera, CheckCircle2, KeyRound, Mail } from "lucide-react";
@@ -98,7 +99,7 @@ export default function ForgotPassword() {
               <p className="mt-2 text-center text-sm text-[var(--color-muted)]" dir="ltr">{email}</p>
               {message && <p className="my-5 rounded-xl bg-green-500/10 px-4 py-3 text-center text-sm text-green-700">{message}</p>}
               <form onSubmit={resetPassword} className="mt-6 space-y-4">
-                <label className="block"><span className="mb-1.5 block text-sm font-bold">كود التحقق</span><input value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "").slice(0, 5)); setError(""); }} inputMode="numeric" autoComplete="one-time-code" maxLength={5} autoFocus dir="ltr" className="h-16 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] text-center text-3xl font-black tracking-[0.6em] outline-none focus:ring-2 focus:ring-[var(--color-primary)]" placeholder="-----" /></label>
+                <label className="block"><span className="mb-1.5 block text-sm font-bold">كود التحقق</span><input value={otp} onChange={(event) => { setOtp(digitsOnly(event.target.value).slice(0, 5)); setError(""); }} inputMode="numeric" autoComplete="one-time-code" maxLength={5} autoFocus dir="ltr" className="h-16 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] text-center text-3xl font-black tracking-[0.6em] outline-none focus:ring-2 focus:ring-[var(--color-primary)]" placeholder="-----" /></label>
                 <label className="block"><span className="mb-1.5 block text-sm font-bold">كلمة السر الجديدة</span><PasswordInput value={password} onChange={(value) => { setPassword(value); setError(""); }} autoComplete="new-password" minLength={8} /></label>
                 <label className="block"><span className="mb-1.5 block text-sm font-bold">تأكيد كلمة السر</span><PasswordInput value={passwordConfirmation} onChange={(value) => { setPasswordConfirmation(value); setError(""); }} autoComplete="new-password" minLength={8} /></label>
                 {error && <ErrorMessage text={error} />}
