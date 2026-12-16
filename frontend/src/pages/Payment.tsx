@@ -14,6 +14,7 @@ import { useCourses } from "@/lib/courses-store";
 import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
+import { PaymentSuccessModal, METHOD_LABELS, type PaymentSuccessPaymentData } from "@/components/payment/PaymentSuccessModal";
 
 type Variant = "online" | "offline";
 
@@ -419,7 +420,9 @@ function ReceiptUploadForm() {
   const [receiptPreview, setReceiptPreview] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  // Snapshot taken at submit time: the form clears `reference` right after a successful submit.
+  const [submittedPayment, setSubmittedPayment] = useState<PaymentSuccessPaymentData | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [pricing, setPricing] = useState<DiscountPricing | null>(null);
   const [couponError, setCouponError] = useState("");
@@ -494,7 +497,6 @@ function ReceiptUploadForm() {
     }
     setSubmitting(true);
     setError("");
-    setSuccess(false);
     const form = new FormData();
     form.append("course_id", selectedCourse.id);
     form.append("method", method);
@@ -504,7 +506,14 @@ function ReceiptUploadForm() {
     if (receipt) form.append("receipt", receipt);
     try {
       await apiRequest("/payments", { method: "POST", token, body: form });
-      setSuccess(true);
+      setSubmittedPayment({
+        methodLabel: METHOD_LABELS[method] ?? method,
+        finalAmount: pricing?.final_amount ?? selectedCourse.discountedPrice ?? selectedCourse.price ?? 0,
+        senderPhone: senderPhone.trim(),
+        reference: reference.trim() || undefined,
+        couponCode: pricing?.code || undefined,
+      });
+      setShowSuccessModal(true);
       setReference("");
       clearReceipt();
     } catch (requestError) {
@@ -625,12 +634,6 @@ function ReceiptUploadForm() {
       </div>
 
       {error && <p role="alert" className="text-sm font-bold text-red-500">{error}</p>}
-      {success && (
-        <div className="rounded-xl bg-green-500/10 p-3 text-center text-sm text-green-600">
-          <p className="font-bold">تم إرسال الدفع للمراجعة بنجاح.</p>
-          <Link to="/dashboard" className="mt-1 inline-block underline">متابعة حالة الطلب من لوحة حسابي</Link>
-        </div>
-      )}
       <button type="submit" disabled={!isFormValid || submitting} className="w-full h-12 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50">
         {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
       </button>
@@ -638,6 +641,18 @@ function ReceiptUploadForm() {
         <p className="-mt-2 text-xs text-center text-[var(--color-muted)]">
           كمّل الحقول المطلوبة (<span className="text-red-500">*</span>) عشان تقدر ترسل.
         </p>
+      )}
+      {submittedPayment && (
+        <PaymentSuccessModal
+          open={showSuccessModal}
+          onClose={() => setShowSuccessModal(false)}
+          userData={{
+            name: user?.name ?? "",
+            phone: user?.phone ?? "",
+            email: user?.email ?? "",
+          }}
+          paymentData={submittedPayment}
+        />
       )}
     </form>
   );
