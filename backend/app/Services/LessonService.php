@@ -82,26 +82,39 @@ class LessonService
         $lesson->delete();
     }
 
+    /**
+     * Same contract as CourseManagementService::reorderUnits: the request must list every lesson of the
+     * unit exactly once, so a stale list (a lesson added/removed in another tab) is refused instead of
+     * half-applied. The check and the update run in one transaction, on locked rows.
+     *
+     * @param  array<int, int|string>  $lessonIds
+     */
     public function reorder(CourseUnit $unit, array $lessonIds)
     {
-        $requestedIds = collect($lessonIds)->map(fn ($id) => (int) $id)->values();
-        $currentIds = $unit->lessons()->pluck('id')->map(fn ($id) => (int) $id)->values();
+        return DB::transaction(function () use ($unit, $lessonIds) {
+            // Serialize reorders on the PARENT row (primary-key lock, no gap locks). Locking the child rows
+            // with SELECT ... FOR UPDATE instead took gap locks on the (parent, sort_order) index, and the
+            // winner's UPDATEs then deadlocked against the waiting transactions (MySQL 1213, a 500 for them).
+            CourseUnit::query()->whereKey($unit->id)->lockForUpdate()->firstOrFail();
+            $requestedIds = collect($lessonIds)->map(fn ($id) => (int) $id)->values();
+            $currentIds = $unit->lessons()->pluck('id')->map(fn ($id) => (int) $id)->values();
 
-        if ($requestedIds->count() !== $currentIds->count()
-            || $requestedIds->diff($currentIds)->isNotEmpty()
-            || $currentIds->diff($requestedIds)->isNotEmpty()) {
-            throw ValidationException::withMessages([
-                'lesson_ids' => ['يجب إرسال كل دروس الوحدة فقط عند تغيير الترتيب.'],
-            ]);
-        }
+            if ($requestedIds->diff($currentIds)->isNotEmpty()) {
+                throw ValidationException::withMessages(['lesson_ids' => ['بعض الدروس لا تنتمي إلى هذه الوحدة.']]);
+            }
+            if ($requestedIds->count() !== $currentIds->count() || $currentIds->diff($requestedIds)->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'lesson_ids' => ['قائمة الدروس تغيّرت. حدّث الصفحة وحاول مرة أخرى.'],
+                ]);
+            }
 
-        DB::transaction(function () use ($requestedIds): void {
             $requestedIds->each(fn (int $lessonId, int $index) => Lesson::query()
                 ->whereKey($lessonId)
+                ->where('course_unit_id', $unit->id)
                 ->update(['sort_order' => $index]));
-        });
 
-        return $unit->lessons()->with('resources')->get();
+            return $unit->lessons()->with('resources')->get();
+        }, attempts: 3); // a deadlock that still happens (e.g. against another write) is retried
     }
 
     private function syncResources(Lesson $lesson, array $resources, array $resourceFiles = []): void

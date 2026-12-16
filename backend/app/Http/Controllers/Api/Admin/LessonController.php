@@ -52,11 +52,15 @@ class LessonController extends Controller
 
     public function reorder(Request $request, CourseUnit $unit, LessonService $service)
     {
+        // Same rules and messages as CourseUnitController::reorder.
         $data = $request->validate([
-            'lesson_ids' => ['required', 'array'],
+            'lesson_ids' => ['required', 'array', 'min:1'],
             'lesson_ids.*' => ['required', 'integer', 'distinct'],
         ], [
             'lesson_ids.required' => 'ترتيب الدروس مطلوب.',
+            'lesson_ids.array' => 'ترتيب الدروس غير صالح.',
+            'lesson_ids.min' => 'ترتيب الدروس مطلوب.',
+            'lesson_ids.*.integer' => 'ترتيب الدروس غير صالح.',
             'lesson_ids.*.distinct' => 'لا يمكن تكرار الدرس في الترتيب.',
         ]);
 

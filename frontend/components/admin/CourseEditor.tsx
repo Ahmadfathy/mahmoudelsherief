@@ -26,8 +26,9 @@ export function CourseEditor({ course }: { course: Course }) {
   // Units: same native drag-and-drop as lessons. Dragging starts only from a unit's header row.
   const [draggedUnitId, setDraggedUnitId] = useState<string | null>(null);
   const [dragOverUnitId, setDragOverUnitId] = useState<string | null>(null);
-  // While a unit order is being saved, units can't be dragged again (no overlapping reorders).
+  // While an order is being saved, that list can't be dragged again (no overlapping reorders).
   const [savingUnitOrder, setSavingUnitOrder] = useState(false);
+  const [savingLessonOrder, setSavingLessonOrder] = useState(false);
   const [metaModalOpen, setMetaModalOpen] = useState(false);
   const id = useId();
 
@@ -51,11 +52,26 @@ export function CourseEditor({ course }: { course: Course }) {
     setNewUnitTitle("");
   }
 
+  // Shared by units and lessons. 422 = this page's list is stale (an item added/removed in another tab):
+  // reload the course so the list matches the server, then ask for the drag again.
+  async function handleReorderError(error: unknown, fallback: string) {
+    if (error instanceof ApiError && error.status === 422) {
+      try {
+        await loadAdminCourse(course.id);
+        setLessonError("القائمة تحدّثت. حاول الترتيب تاني.");
+        return;
+      } catch {
+        // Reload failed: keep the reverted list and show the server's own message below.
+      }
+    }
+    setLessonError(friendlyApiError(error, fallback));
+  }
+
   async function handleLessonDrop(unitId: string, targetLessonId: string) {
     const dragged = draggedLesson;
     setDraggedLesson(null);
     setDragOverLessonId(null);
-    if (!dragged || dragged.unitId !== unitId || dragged.lessonId === targetLessonId) return;
+    if (!dragged || dragged.unitId !== unitId || dragged.lessonId === targetLessonId || savingLessonOrder) return;
 
     const unit = course.units.find((item) => item.id === unitId);
     if (!unit) return;
@@ -67,11 +83,14 @@ export function CourseEditor({ course }: { course: Course }) {
     lessonIds.splice(fromIndex, 1);
     lessonIds.splice(targetIndex, 0, dragged.lessonId);
     setLessonError("");
+    setSavingLessonOrder(true);
     try {
       await reorderLessons(course.id, unitId, lessonIds);
       setLessonNotice("تم حفظ ترتيب الدروس بنجاح.");
     } catch (error) {
-      setLessonError(friendlyApiError(error, "تعذر حفظ ترتيب الدروس."));
+      await handleReorderError(error, "تعذر حفظ ترتيب الدروس.");
+    } finally {
+      setSavingLessonOrder(false);
     }
   }
 
@@ -94,15 +113,7 @@ export function CourseEditor({ course }: { course: Course }) {
       await reorderUnits(course.id, unitIds);
       setLessonNotice("تم حفظ ترتيب الوحدات بنجاح.");
     } catch (error) {
-      setLessonError(friendlyApiError(error, "تعذر حفظ ترتيب الوحدات."));
-      // 422 = this page's unit list is stale (a unit added/removed elsewhere): reload the real list.
-      if (error instanceof ApiError && error.status === 422) {
-        try {
-          await loadAdminCourse(course.id);
-        } catch {
-          // Keep the reverted list; the error toast already explains what happened.
-        }
-      }
+      await handleReorderError(error, "تعذر حفظ ترتيب الوحدات.");
     } finally {
       setSavingUnitOrder(false);
     }
@@ -239,7 +250,7 @@ export function CourseEditor({ course }: { course: Course }) {
                       ) : (
                         <div
                           key={lesson.id}
-                          draggable
+                          draggable={!savingLessonOrder}
                           onDragStart={(event) => {
                             event.dataTransfer.effectAllowed = "move";
                             event.dataTransfer.setData("text/plain", lesson.id);
@@ -266,7 +277,10 @@ export function CourseEditor({ course }: { course: Course }) {
                           } ${draggedLesson?.lessonId === lesson.id ? "opacity-50" : ""}`}
                         >
                           <span className="flex min-w-0 items-center gap-3">
-                            <span className="flex shrink-0 cursor-grab items-center gap-1 text-[var(--color-muted)] active:cursor-grabbing" title="اسحب لتغيير الترتيب">
+                            <span
+                              className={`flex shrink-0 items-center gap-1 text-[var(--color-muted)] ${savingLessonOrder ? "cursor-wait opacity-50" : "cursor-grab active:cursor-grabbing"}`}
+                              title={savingLessonOrder ? "جاري حفظ الترتيب..." : "اسحب لتغيير الترتيب"}
+                            >
                               <GripVertical size={18} />
                               <span className="min-w-5 text-center text-xs font-bold tabular-nums">{lessonIndex + 1}</span>
                             </span>

@@ -95,9 +95,12 @@ class CourseManagementService
     public function reorderUnits(Course $course, array $unitIds): Collection
     {
         return DB::transaction(function () use ($course, $unitIds): Collection {
+            // Serialize reorders on the PARENT row (primary-key lock, no gap locks). Locking the child rows
+            // with SELECT ... FOR UPDATE instead took gap locks on the (parent, sort_order) index, and the
+            // winner's UPDATEs then deadlocked against the waiting transactions (MySQL 1213, a 500 for them).
+            Course::query()->whereKey($course->id)->lockForUpdate()->firstOrFail();
             $requestedIds = collect($unitIds)->map(fn ($id) => (int) $id)->values();
-            // Locked, so two reorders of the same course apply one after the other.
-            $currentIds = $course->units()->lockForUpdate()->pluck('id')->map(fn ($id) => (int) $id)->values();
+            $currentIds = $course->units()->pluck('id')->map(fn ($id) => (int) $id)->values();
 
             if ($requestedIds->diff($currentIds)->isNotEmpty()) {
                 throw ValidationException::withMessages(['unit_ids' => ['بعض الوحدات لا تنتمي إلى هذا الكورس.']]);
@@ -114,7 +117,7 @@ class CourseManagementService
                 ->update(['sort_order' => $index]));
 
             return $course->units()->get();
-        });
+        }, attempts: 3); // a deadlock that still happens (e.g. against another write) is retried
     }
 
     public function deleteUnit(Course $course, CourseUnit $unit): void
