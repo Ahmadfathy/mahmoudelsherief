@@ -9,9 +9,11 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { useAdminSession } from "@/lib/admin-auth";
 import { useMainCourseSubscription } from "@/lib/subscription";
+import { useAuthModal } from "@/lib/auth-modal-context";
 
 export function Header() {
   const { user } = useAuth();
+  const { openRegister } = useAuthModal();
   const { isAdmin, checking } = useAdminSession();
   // Admin takes precedence over the student state; wait for the /me check to avoid a flash
   const showAdmin = isAdmin && !checking;
@@ -189,12 +191,13 @@ export function Header() {
                 <CircleUserRound size={22} strokeWidth={1.8} />
               </Link>
             ) : (
-              <Link
-                to="/subscribe"
+              <button
+                type="button"
+                onClick={openRegister}
                 className="hidden md:inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
               >
                 اشترك الآن
-              </Link>
+              </button>
             )}
             <ThemeToggle />
             <button
@@ -296,14 +299,22 @@ export function Header() {
                     <Shield size={20} strokeWidth={1.8} />
                     لوحة الأدمن
                   </Link>
+                ) : !user ? (
+                <button
+                  type="button"
+                  onClick={() => { setMobileOpen(false); openRegister(); }}
+                  className="flex items-center justify-center gap-2 w-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
+                >
+                  اشترك الآن
+                </button>
                 ) : (
                 <Link
-                  to={user ? "/dashboard" : "/subscribe"}
+                  to="/dashboard"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center gap-2 w-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
                 >
-                  {user && <CircleUserRound size={20} strokeWidth={1.8} />}
-                  {user ? "حسابي" : "اشترك الآن"}
+                  <CircleUserRound size={20} strokeWidth={1.8} />
+                  حسابي
                 </Link>
                 )}
                 <div className="flex items-center justify-between">

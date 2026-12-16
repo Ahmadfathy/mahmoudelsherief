@@ -259,6 +259,7 @@ function PaymentMethodsBlock() {
 }
 
 function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant: Variant }) {
+  const { openRegister } = useAuthModal();
   const paymentConfirmationWhatsApp =
     `https://wa.me/${config.whatsappNumber}?text=` +
     encodeURIComponent(
@@ -276,6 +277,8 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
     ctaLabel?: string;
     ctaHref?: string;
     ctaExternal?: boolean;
+    /** In-page action instead of a link (rendered as a button). */
+    ctaOnClick?: () => void;
     /** Custom body (e.g. a form) rendered full-width under the step header instead of a CTA */
     render?: () => ReactNode;
   };
@@ -308,8 +311,8 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
       title: "لسه مش عندك حساب؟ اعمل حساب جديد",
       description: "لو أول مرة معانا، سجّل حساب جديد على المنصة عشان نقدر نفعّل وصولك للكورس بعد تأكيد التحويل.",
       ctaLabel: "إنشاء حساب جديد",
-      ctaHref: "/subscribe",
-      ctaExternal: false,
+      // Opens the auth modal on the register tab, so the user never leaves /payment.
+      ctaOnClick: openRegister,
     },
     {
       key: "help",
@@ -342,7 +345,12 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
       <div className="space-y-4">
         {visibleSteps.map((step, i) => {
           const Icon = step.icon;
-          const CTA = step.render || !step.ctaHref ? null : step.ctaExternal ? (
+          const CTA = step.render ? null : step.ctaOnClick ? (
+            <button type="button" onClick={step.ctaOnClick} className={ctaClass}>
+              {step.ctaLabel}
+              <ArrowLeft size={16} strokeWidth={2.5} />
+            </button>
+          ) : !step.ctaHref ? null : step.ctaExternal ? (
             <a href={step.ctaHref} target="_blank" rel="noopener noreferrer" className={ctaClass}>
               {step.ctaLabel}
               <ArrowLeft size={16} strokeWidth={2.5} />

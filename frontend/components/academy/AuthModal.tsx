@@ -1,0 +1,212 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { AlertCircle, X } from "lucide-react";
+import { PhoneInput, isValidPhoneInput, phoneForSubmit, DEFAULT_COUNTRY } from "@/components/academy/PhoneInput";
+import { PasswordInput } from "@/components/academy/PasswordInput";
+import { RegisterForm } from "@/components/academy/RegisterForm";
+import { RegistrationOtpForm } from "@/components/academy/RegistrationOtpForm";
+import { useAuth, type LoginResult } from "@/lib/auth-context";
+
+export type AuthMode = "login" | "register";
+
+const LOGIN_ERROR_MESSAGES: Partial<Record<LoginResult, string>> = {
+  invalid: "رقم الموبايل أو كلمة السر غير صحيحة.",
+  admin_account: "هذا حساب أدمن. استخدم صفحة دخول الأدمن.",
+  suspended: "الحساب موقوف. تواصل مع الإدارة.",
+  error: "تعذر الاتصال بالسيرفر. حاول مرة تانية.",
+};
+
+const TABS: { value: AuthMode; label: string }[] = [
+  { value: "login", label: "تسجيل الدخول" },
+  { value: "register", label: "إنشاء حساب جديد" },
+];
+
+function LoginForm({ onSuccess, onNavigateAway }: { onSuccess: () => void; onNavigateAway: () => void }) {
+  const { login } = useAuth();
+  const [phone, setPhone] = useState("");
+  const [loginCountry, setLoginCountry] = useState(DEFAULT_COUNTRY);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!isValidPhoneInput(phone, loginCountry)) {
+      setError("رقم الموبايل غير صحيح. تأكد من كود الدولة وعدد الأرقام.");
+      return;
+    }
+    setSubmitting(true);
+    const result = await login(phoneForSubmit(phone, loginCountry), password);
+    setSubmitting(false);
+    if (result === "ok") {
+      onSuccess();
+    } else {
+      setError(LOGIN_ERROR_MESSAGES[result] ?? "حصل خطأ، حاول تاني.");
+    }
+  }
+
+  return (
+    <>
+      <p className="text-sm text-[var(--color-muted)] mb-4">سجّل دخولك برقم الموبايل وكلمة السر</p>
+      <form onSubmit={handleSubmit} noValidate className="space-y-3">
+        <div>
+          <PhoneInput value={phone} onChange={(value) => { setPhone(value); setError(""); }} country={loginCountry} onCountryChange={setLoginCountry} invalid={Boolean(error) && !isValidPhoneInput(phone, loginCountry)} autoFocus className="h-11 rounded-lg" inputBackgroundClassName="bg-[var(--color-bg)]" />
+          <p className="mt-1 text-xs text-[var(--color-muted)]">رقم الموبايل بدون الصفر الأول</p>
+        </div>
+        <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" className="h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[var(--color-fg)]" />
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            onClick={onNavigateAway}
+            className="text-xs font-bold text-[var(--color-primary)] hover:underline"
+          >
+            نسيت كلمة السر؟
+          </Link>
+        </div>
+        {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><span>{error}</span></div>}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full h-11 rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold hover:opacity-90 transition-opacity"
+        >
+          {submitting ? "جاري الدخول..." : "دخول"}
+        </button>
+      </form>
+    </>
+  );
+}
+
+/**
+ * Login + register (+ OTP) in one modal. On success it just closes, so the user stays on the
+ * page they were on (e.g. /payment, with its form state intact).
+ */
+export function AuthModal({ open, onClose, initialMode = "login" }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  // Kept across close/reopen until verified or "back": the account already exists at this point,
+  // so losing it would make a second register attempt fail with "email already registered".
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
+  // Bumped on close so the login/register forms start empty next time.
+  const [formKey, setFormKey] = useState(0);
+  const inOtpStep = Boolean(pendingEmail);
+
+  // Each time the modal opens, start on the requested tab (unless an OTP step is in progress).
+  useEffect(() => {
+    if (open && !pendingEmail) setMode(initialMode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialMode]);
+
+  function close() {
+    onClose();
+    setFormKey((key) => key + 1);
+  }
+
+  function handleVerified() {
+    setPendingEmail("");
+    setOtpMessage("");
+    close();
+  }
+
+  function returnToRegisterForm() {
+    setPendingEmail("");
+    setOtpMessage("");
+    setMode("register");
+  }
+
+  // Escape to close
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={close}
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
+          dir="rtl"
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative my-6 w-full max-w-md bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl p-6 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={close}
+              aria-label="إغلاق"
+              className="absolute top-3 end-3 grid place-items-center w-8 h-8 rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
+            >
+              <X size={18} />
+            </button>
+
+            {inOtpStep ? (
+              <div className="pt-4">
+                <RegistrationOtpForm
+                  email={pendingEmail}
+                  initialMessage={otpMessage}
+                  onVerified={handleVerified}
+                  onBack={returnToRegisterForm}
+                />
+              </div>
+            ) : (
+              <>
+                <div role="tablist" className="me-10 mb-5 grid grid-cols-2 gap-1 rounded-full bg-[var(--color-subtle)] p-1">
+                  {TABS.map((tab) => (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === tab.value}
+                      onClick={() => setMode(tab.value)}
+                      className={`h-9 rounded-full text-sm font-bold transition-colors ${
+                        mode === tab.value
+                          ? "bg-[var(--color-fg)] text-[var(--color-bg)]"
+                          : "text-[var(--color-muted)] hover:text-[var(--color-fg)]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {mode === "login" ? (
+                  <LoginForm key={`login-${formKey}`} onSuccess={close} onNavigateAway={close} />
+                ) : (
+                  <RegisterForm
+                    key={`register-${formKey}`}
+                    autoFocus
+                    fieldBackgroundClassName="bg-[var(--color-bg)]"
+                    onRegistered={(email, message) => {
+                      // The backend always requires email verification before it issues a session
+                      // (with EMAIL_OTP_ENABLED=false the code is just fixed to 00000), so the OTP step
+                      // always follows registration.
+                      setPendingEmail(email);
+                      setOtpMessage(message);
+                    }}
+                  />
+                )}
+              </>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
