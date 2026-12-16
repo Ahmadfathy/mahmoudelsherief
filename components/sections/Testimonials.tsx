@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Image as ImageIcon, Instagram, MessageCircle, Mic2, Video } from "lucide-react";
+import { Image as ImageIcon, Instagram, Mic2, Video } from "lucide-react";
 import { testimonialsContent } from "@/lib/content";
 import { apiRequest } from "@/lib/api";
 import { Reveal } from "@/components/ui/Reveal";
@@ -41,12 +41,27 @@ export function Testimonials() {
           <Reveal delay={0.1}><p className="text-lg leading-relaxed text-[var(--color-muted)]">{testimonialsContent.brief}</p></Reveal>
         </div>
 
-        <div className="mb-20">
-          <SectionHeading icon={images.length ? <ImageIcon size={18} /> : <MessageCircle size={18} />} title={testimonialsContent.imagesHeading} />
-          <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-            {images.length > 0 ? images.map((item, index) => <Reveal key={item.id} delay={index * 0.06}><figure className="relative break-inside-avoid overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-md"><img src={item.file_url} alt={item.title || item.customer_name || "رأي عميل"} className="h-auto w-full object-cover" loading="lazy" />{(item.title || item.customer_name) && <figcaption className="p-3"><p className="font-bold">{item.title}</p>{item.customer_name && <p className="text-sm text-[var(--color-muted)]">{item.customer_name}</p>}</figcaption>}</figure></Reveal>) : testimonialsContent.images.map((item, index) => <Reveal key={index} delay={index * 0.06}><div className="relative break-inside-avoid overflow-hidden rounded-3xl border border-[var(--color-border)] shadow-md"><img src={item.src} alt={item.alt || "رأي عميل"} className="h-auto w-full object-cover" loading="lazy" /></div></Reveal>)}
+        {/* Admin-uploaded student messages: only when the API returns at least one image */}
+        {images.length > 0 && (
+          <div className="mb-20">
+            <SectionHeading icon={<ImageIcon size={18} />} title={testimonialsContent.imagesHeading} />
+            <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+              {images.map((item, index) => (
+                <Reveal key={item.id} delay={index * 0.06}>
+                  <figure className="relative break-inside-avoid overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-md">
+                    <img src={item.file_url} alt={item.title || item.customer_name || "رأي عميل"} className="h-auto w-full object-cover" loading="lazy" />
+                    {(item.title || item.customer_name) && (
+                      <figcaption className="p-3">
+                        <p className="font-bold">{item.title}</p>
+                        {item.customer_name && <p className="text-sm text-[var(--color-muted)]">{item.customer_name}</p>}
+                      </figcaption>
+                    )}
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="mb-20 space-y-16">
           {/* A — admin-uploaded videos: only when the API returns at least one */}

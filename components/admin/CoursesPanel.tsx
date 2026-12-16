@@ -305,7 +305,7 @@ export function CoursesPanel() {
                       type="text"
                       value={instructorName}
                       onChange={(e) => setInstructorName(e.target.value)}
-                      placeholder="مثال: محمود شريف"
+                      placeholder="مثال: محمود الشريف"
                       className={inputClass}
                     />
                   </div>

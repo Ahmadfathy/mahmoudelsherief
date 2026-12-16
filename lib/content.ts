@@ -19,7 +19,7 @@ export const navItems = [
 export const heroContent = {
   eyebrow: "كورس أوفلاين وأونلاين · القاهرة",
   title: "اتقن فن التصوير بالموبايل",
-  subtitle: "كورس عملي مع محمود شريف — من الصفر لمستوى احترافي",
+  subtitle: "كورس عملي مع محمود الشريف — من الصفر لمستوى احترافي",
 };
 
 export const aboutContent = {
@@ -192,14 +192,6 @@ export const testimonialsContent = {
   imagesHeading: "رسايل من طلابي",
   videosHeading: "أراء بعض الطلاب على إنستجرام", // static Instagram reels section
   uploadedVideosHeading: "مقاطع من الطلاب", // admin-uploaded videos section (shown only when any exist)
-  // Placeholder testimonial images (WhatsApp screenshots placeholders)
-  images: [
-    { src: "/testimonials/1.jpeg", alt: "رسالة من طالب", aspect: "tall" },
-    { src: "/testimonials/2.jpeg", alt: "رسالة من طالب", aspect: "wide" },
-    { src: "/testimonials/3.jpeg", alt: "رسالة من طالب", aspect: "square" },
-    { src: "/testimonials/4.jpeg", alt: "رسالة من طالب", aspect: "tall" },
-    { src: "/testimonials/5.jpeg", alt: "رسالة من طالب", aspect: "wide" },
-  ],
   // Placeholder Instagram embed URLs - replace with real ones
   videos: [
     { permalink: "https://www.instagram.com/reel/DW9pqLgEo6c" },
@@ -317,7 +309,7 @@ export const offlineCourseContent = {
     governorate: "القاهرة",
     date: "من 15 لـ 19 ديسمبر 2026",
     time: "من 10 صباحاً لـ 4 عصراً",
-    location: "استوديو محمود شريف، مدينة نصر",
+    location: "استوديو محمود الشريف، مدينة نصر",
     mapUrl: "",         // Google Maps link (optional)
     price: "1,999 ج.م",
     earlyBirdPrice: "1,500 ج.م",

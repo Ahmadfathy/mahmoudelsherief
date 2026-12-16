@@ -224,7 +224,7 @@ export function OfflineCourse() {
 
             <Reveal delay={0.12}>
               <p className="text-lg text-[var(--color-muted)] leading-relaxed mb-8 max-w-md">
-                ورشة حضورية بتطبّق فيها كل ما تعلّمته على الطبيعة، بإشراف مباشر من محمود شريف.
+                ورشة حضورية بتطبّق فيها كل ما تعلّمته على الطبيعة، بإشراف مباشر من محمود الشريف.
               </p>
             </Reveal>
 

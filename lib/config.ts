@@ -20,11 +20,11 @@ export const config = {
   paymentAccounts: {
     vodafone: {
       number: "01113010090",
-      holderName: "محمود شريف محمد ابراهيم علي", // TODO: replace with the actual account holder's full name
+      holderName: "محمود الشريف محمد ابراهيم علي", // TODO: replace with the actual account holder's full name
     },
     instapay: {
       number: "01113010090",
-      holderName: "محمود شريف محمد ابراهيم علي", // TODO: replace with actual (can be same or different from vodafone)
+      holderName: "محمود الشريف محمد ابراهيم علي", // TODO: replace with actual (can be same or different from vodafone)
     },
   },
 

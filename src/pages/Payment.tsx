@@ -28,7 +28,7 @@ const featureIconMap = {
 /**
  * Mask an Arabic (or any) full name for privacy display.
  * Shows the FIRST word fully; each subsequent word becomes its first letter + "***".
- * Example: "محمود شريف محمد علي" → "محمود ش*** م*** ع***"
+ * Example: "محمود الشريف محمد علي" → "محمود ش*** م*** ع***"
  */
 function maskHolderName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
