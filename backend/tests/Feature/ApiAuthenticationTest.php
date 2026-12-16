@@ -60,7 +60,8 @@ class ApiAuthenticationTest extends TestCase
             'password_confirmation' => 'password123',
         ])->assertCreated();
 
-        Mail::assertSent(OtpCodeMail::class, function (OtpCodeMail $mail): bool {
+        // Queued, not sent inline (OtpCodeMail is ShouldQueue).
+        Mail::assertQueued(OtpCodeMail::class, function (OtpCodeMail $mail): bool {
             $this->assertMatchesRegularExpression('/^\d{5}$/', $mail->code);
 
             return $mail->hasTo('otp@example.com') && $mail->purpose === 'registration';

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\OtpSendLimitException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\EmailOtpService;
@@ -30,7 +31,13 @@ class PasswordRecoveryController extends Controller
                 'ip' => $request->ip(),
             ]);
         } elseif ($user) {
-            $otp->issue($email, 'password_reset');
+            try {
+                $otp->issue($email, 'password_reset');
+            } catch (OtpSendLimitException $e) {
+                // Cooldown / daily cap: no new code, but the same generic answer. A 429 here would tell
+                // anyone which emails are registered.
+                Log::info('Password reset code not re-sent: '.$e->reason, ['user_id' => $user->id]);
+            }
         }
 
         // Generic on purpose: never reveals whether the email exists, and never contains the code.
