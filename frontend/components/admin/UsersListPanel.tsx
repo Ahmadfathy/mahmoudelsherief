@@ -1,162 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Plus, Search, Trash2, UserRound, X, XCircle } from "lucide-react";
+import { Plus, Search, Trash2, UserRound, X } from "lucide-react";
 import { apiRequest, friendlyApiError, getAdminToken } from "@/lib/api";
 import { DEFAULT_COUNTRY, PhoneInput, phoneForSubmit } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
 
-type SubscriptionStatus = "pending" | "approved" | "rejected";
-
-type Subscription = {
-  id: number;
-  status: SubscriptionStatus;
-  notes?: string | null;
-  starts_at?: string | null;
-  expires_at?: string | null;
-  user: { id: number; name: string; email: string; phone?: string | null };
-  course: { id: number; title: string; slug: string };
-};
-
-const STATUS_LABEL: Record<SubscriptionStatus, string> = {
-  pending: "قيد المراجعة",
-  approved: "مفعّل",
-  rejected: "مرفوض",
-};
-
-const STATUS_STYLE: Record<SubscriptionStatus, string> = {
-  pending: "bg-[var(--color-secondary)]/20 text-[var(--color-secondary-warm)]",
-  approved: "bg-green-500/15 text-green-500",
-  rejected: "bg-red-500/15 text-red-500",
-};
-
-function SubscriptionRequestsPanel() {
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [filter, setFilter] = useState<SubscriptionStatus | "all">("all");
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [error, setError] = useState("");
-
-  const loadSubscriptions = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const query = filter === "all" ? "" : `?status=${filter}`;
-      const response = await apiRequest<{ data: Subscription[] }>(`/admin/subscriptions${query}`, {
-        token: getAdminToken(),
-      });
-      setSubscriptions(response.data);
-    } catch (requestError) {
-      setError(friendlyApiError(requestError));
-    } finally {
-      setLoading(false);
-    }
-  }, [filter]);
-
-  useEffect(() => {
-    void loadSubscriptions();
-  }, [loadSubscriptions]);
-
-  async function updateStatus(subscription: Subscription, action: "approve" | "reject") {
-    setBusyId(subscription.id);
-    setError("");
-    try {
-      const body = action === "approve"
-        ? { notes: "تم التفعيل من لوحة التحكم" }
-        : { notes: "تم رفض طلب الاشتراك من لوحة التحكم" };
-      await apiRequest(`/admin/subscriptions/${subscription.id}/${action}`, {
-        method: "PATCH",
-        token: getAdminToken(),
-        body: JSON.stringify(body),
-      });
-      await loadSubscriptions();
-    } catch (requestError) {
-      setError(friendlyApiError(requestError));
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  return (
-    <div>
-      <div className="flex flex-wrap gap-2 mb-5">
-        {(["all", "pending", "approved", "rejected"] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setFilter(item)}
-            className={`h-9 px-4 rounded-full text-sm font-bold transition-colors ${
-              filter === item
-                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                : "bg-[var(--color-subtle)] hover:bg-[var(--color-border)]"
-            }`}
-          >
-            {item === "all" ? "الكل" : STATUS_LABEL[item]}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
-      {loading ? (
-        <p className="text-[var(--color-muted)] text-sm">جاري تحميل طلبات الاشتراك...</p>
-      ) : subscriptions.length === 0 ? (
-        <p className="text-[var(--color-muted)] text-sm">مفيش طلبات هنا.</p>
-      ) : (
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--color-border)]">
-                <th className="text-start font-bold px-4 py-3">الاسم</th>
-                <th className="text-start font-bold px-4 py-3">الإيميل</th>
-                <th className="text-start font-bold px-4 py-3">الموبايل</th>
-                <th className="text-start font-bold px-4 py-3">الكورس</th>
-                <th className="text-start font-bold px-4 py-3">الحالة</th>
-                <th className="text-start font-bold px-4 py-3">الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subscriptions.map((subscription) => (
-                <tr key={subscription.id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="px-4 py-3 font-bold whitespace-nowrap">{subscription.user.name}</td>
-                  <td className="px-4 py-3 text-[var(--color-muted)]">{subscription.user.email}</td>
-                  <td className="px-4 py-3 text-[var(--color-muted)]">{subscription.user.phone || "—"}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{subscription.course.title}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${STATUS_STYLE[subscription.status]}`}>
-                      {STATUS_LABEL[subscription.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-1.5 whitespace-nowrap">
-                      {subscription.status !== "approved" && (
-                        <button
-                          type="button"
-                          disabled={busyId === subscription.id}
-                          onClick={() => void updateStatus(subscription, "approve")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-green-500/10 text-green-500 text-xs font-bold"
-                        >
-                          <CheckCircle2 size={13} /> تفعيل
-                        </button>
-                      )}
-                      {subscription.status !== "rejected" && (
-                        <button
-                          type="button"
-                          disabled={busyId === subscription.id}
-                          onClick={() => void updateStatus(subscription, "reject")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-red-500/10 text-red-500 text-xs font-bold"
-                        >
-                          <XCircle size={13} /> رفض
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
+export type UsersSubscriptionFilter = "subscribed" | "unsubscribed";
 
 type StudentUser = {
   id: number;
@@ -167,7 +15,17 @@ type StudentUser = {
   subscriptions_count: number;
   payments_count: number;
   created_at: string;
+  /** Approved subscriptions only (eager-loaded by the API). */
+  subscriptions?: { id: number; course: { id: number; title: string; slug: string } | null }[];
 };
+
+type AccountStatusFilter = "all" | "active" | "suspended";
+
+const ACCOUNT_STATUS_FILTERS: { value: AccountStatusFilter; label: string }[] = [
+  { value: "all", label: "الكل" },
+  { value: "active", label: "نشط" },
+  { value: "suspended", label: "موقوف" },
+];
 
 type CourseOption = { id: number; title: string };
 
@@ -254,19 +112,23 @@ function AddSubscriberModal({ onClose, onCreated }: { onClose: () => void; onCre
   );
 }
 
-function RegisteredUsersPanel() {
+export function UsersListPanel({ subscriptionStatus }: { subscriptionStatus: UsersSubscriptionFilter }) {
   const [users, setUsers] = useState<StudentUser[]>([]);
   const [search, setSearch] = useState("");
+  const [accountStatus, setAccountStatus] = useState<AccountStatusFilter>("all");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [addingSubscriber, setAddingSubscriber] = useState(false);
+  const showCourses = subscriptionStatus === "subscribed";
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ role: "student" });
+      // role=student always: admins never appear in these lists.
+      const params = new URLSearchParams({ role: "student", subscription_status: subscriptionStatus });
+      if (accountStatus !== "all") params.set("status", accountStatus);
       if (search.trim()) params.set("search", search.trim());
       const response = await apiRequest<{ data: StudentUser[] }>(`/admin/users?${params}`, {
         token: getAdminToken(),
@@ -277,7 +139,7 @@ function RegisteredUsersPanel() {
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, accountStatus, subscriptionStatus]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadUsers(), 250);
@@ -324,12 +186,28 @@ function RegisteredUsersPanel() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-md flex-1">
           <Search size={17} className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)]" />
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو الإيميل" className="h-11 w-full rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-4 pe-11 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]" />
         </div>
         <button type="button" onClick={() => setAddingSubscriber(true)} className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 font-bold text-[var(--color-on-primary)]"><Plus size={18} />إضافة مشترك</button>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {ACCOUNT_STATUS_FILTERS.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => setAccountStatus(item.value)}
+            className={`h-9 rounded-full px-4 text-sm font-bold transition-colors ${
+              accountStatus === item.value
+                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+                : "bg-[var(--color-subtle)] hover:bg-[var(--color-border)]"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
       {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
       {loading ? (
@@ -339,12 +217,23 @@ function RegisteredUsersPanel() {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]">
           <table className="w-full border-collapse text-sm">
-            <thead><tr className="border-b border-[var(--color-border)]"><th className="px-4 py-3 text-start">الطالب</th><th className="px-4 py-3 text-start">الموبايل</th><th className="px-4 py-3 text-start">الاشتراكات</th><th className="px-4 py-3 text-start">تاريخ التسجيل</th><th className="px-4 py-3 text-start">الحالة</th><th className="px-4 py-3 text-start">الإجراء</th></tr></thead>
+            <thead><tr className="border-b border-[var(--color-border)]"><th className="px-4 py-3 text-start">الطالب</th><th className="px-4 py-3 text-start">الموبايل</th>{showCourses && <th className="px-4 py-3 text-start">الكورسات</th>}<th className="px-4 py-3 text-start">الاشتراكات</th><th className="px-4 py-3 text-start">تاريخ التسجيل</th><th className="px-4 py-3 text-start">الحالة</th><th className="px-4 py-3 text-start">الإجراء</th></tr></thead>
             <tbody>
               {users.map((user) => (
                 <tr key={user.id} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-4 py-3"><div className="flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]"><UserRound size={17} /></span><span><strong className="block">{user.name}</strong><small className="text-[var(--color-muted)]">{user.email}</small></span></div></td>
                   <td className="px-4 py-3" dir="ltr">{user.phone || "—"}</td>
+                  {showCourses && (
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {(user.subscriptions ?? []).filter((subscription) => subscription.course).map((subscription) => (
+                          <span key={subscription.id} className="whitespace-nowrap rounded-full bg-[var(--color-primary)]/10 px-2.5 py-1 text-xs font-bold text-[var(--color-primary)]">
+                            {subscription.course?.title}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  )}
                   <td className="px-4 py-3">{user.subscriptions_count}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-[var(--color-muted)]">{new Date(user.created_at).toLocaleDateString("ar-EG")}</td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.status === "active" ? "bg-green-500/15 text-green-600" : "bg-red-500/15 text-red-500"}`}>{user.status === "active" ? "نشط" : "موقوف"}</span></td>
@@ -358,8 +247,4 @@ function RegisteredUsersPanel() {
       {addingSubscriber && <AddSubscriberModal onClose={() => setAddingSubscriber(false)} onCreated={loadUsers} />}
     </div>
   );
-}
-
-export function SubscribersPanel() {
-  return <RegisteredUsersPanel />;
 }

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AuthProvider } from "@/lib/auth-context";
 import { AuthModalProvider } from "@/lib/auth-modal-context";
@@ -16,7 +16,7 @@ import Terms from "./pages/Terms";
 import StudentDashboard from "./pages/StudentDashboard";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
-import AdminSubscribers from "./pages/AdminSubscribers";
+import AdminUsers from "./pages/AdminUsers";
 import AdminCourses from "./pages/AdminCourses";
 import AdminCourseEdit from "./pages/AdminCourseEdit";
 import AdminPayments from "./pages/AdminPayments";
@@ -47,7 +47,9 @@ export default function App() {
                 <Route path="/academy/:slug" element={<CourseDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/subscribers" element={<AdminSubscribers />} />
+                <Route path="/admin/users" element={<AdminUsers />} />
+                {/* Old URL kept working after the page was renamed */}
+                <Route path="/admin/subscribers" element={<Navigate to="/admin/users" replace />} />
                 <Route path="/admin/courses" element={<AdminCourses />} />
                 <Route path="/admin/courses/:courseId" element={<AdminCourseEdit />} />
                 <Route path="/admin/payments" element={<AdminPayments />} />

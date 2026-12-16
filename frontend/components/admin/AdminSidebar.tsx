@@ -14,7 +14,7 @@ import {
 
 const navItems = [
   { to: "/admin", label: "لوحة التحكم", icon: LayoutDashboard, end: true },
-  { to: "/admin/subscribers", label: "الطلاب", icon: Users },
+  { to: "/admin/users", label: "المستخدمين", icon: Users },
   { to: "/admin/courses", label: "الكورسات", icon: BookOpen },
   { to: "/admin/payments", label: "المدفوعات", icon: CreditCard },
   { to: "/admin/discount-codes", label: "أكواد الخصم", icon: Tag },

@@ -109,7 +109,7 @@ type SectionCard = {
 
 const createSectionCards = (stats: DashboardStats): SectionCard[] => [
   {
-    href: "/admin/subscribers",
+    href: "/admin/users",
     title: "الطلاب",
     icon: Users,
     mainMetric: { label: "إجمالي الطلاب", value: n(stats.students.total) },

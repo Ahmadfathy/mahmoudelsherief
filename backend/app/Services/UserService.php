@@ -41,12 +41,22 @@ class UserService
         });
     }
 
-    public function list(?string $role = null, ?string $status = null, ?string $search = null): LengthAwarePaginator
+    /**
+     * @param  string|null  $subscriptionStatus  'subscribed' (has at least one approved subscription),
+     *                                            'unsubscribed' (has none), or null (no filter).
+     */
+    public function list(?string $role = null, ?string $status = null, ?string $search = null, ?string $subscriptionStatus = null): LengthAwarePaginator
     {
+        $approved = fn ($query) => $query->where('status', 'approved');
+
         return User::query()
             ->withCount(['subscriptions', 'payments'])
+            // Approved subscriptions with their course, so the admin can see what each user is enrolled in.
+            ->with(['subscriptions' => fn ($query) => $approved($query)->with('course:id,title,slug')])
             ->when($role, fn ($query) => $query->where('role', $role))
             ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($subscriptionStatus === 'subscribed', fn ($query) => $query->whereHas('subscriptions', $approved))
+            ->when($subscriptionStatus === 'unsubscribed', fn ($query) => $query->whereDoesntHave('subscriptions', $approved))
             ->when($search, function ($query) use ($search) {
                 $term = '%'.$search.'%';
                 $query->where(fn ($inner) => $inner->where('name', 'like', $term)->orWhere('email', 'like', $term));

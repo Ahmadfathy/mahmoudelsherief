@@ -50,6 +50,7 @@ class UserController extends Controller
             $request->string('role')->toString() ?: null,
             $request->string('status')->toString() ?: null,
             $request->string('search')->toString() ?: null,
+            $request->string('subscription_status')->toString() ?: null,
         ));
     }
 
