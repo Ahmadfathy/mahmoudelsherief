@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -31,8 +32,12 @@ class AuthService
 
     public function verifyRegistration(array $data): array
     {
-        $email = strtolower($data['email']);
-        $user = User::query()->where('email', $email)->where('role', 'student')->firstOrFail();
+        $email = strtolower(trim($data['email']));
+        $user = User::query()->where('email', $email)->where('role', 'student')->first();
+        if (! $user) {
+            // Was firstOrFail(): a 404 with Laravel's English "No query results for model" text.
+            throw ValidationException::withMessages(['email' => ['البريد الإلكتروني غير موجود. سجّل من جديد.']]);
+        }
         $this->otp->verify($email, 'registration', $data['otp']);
         $user->forceFill(['email_verified_at' => now()])->save();
         $user->tokens()->delete();
@@ -57,7 +62,15 @@ class AuthService
         $loginRole = $data['login_as'] ?? $accountRole;
 
         if (! $user->isAdmin() && ! $user->email_verified_at) {
-            throw ValidationException::withMessages(['email' => ['البريد الإلكتروني غير مفعّل. أكمل إدخال كود التحقق.']]);
+            // Credentials are already proven correct at this point, so it's safe to return the email:
+            // the frontend uses `code` + `email` to take the student straight to the OTP step.
+            $message = 'البريد الإلكتروني غير مفعّل. أكمل إدخال كود التحقق.';
+            throw new HttpResponseException(response()->json([
+                'message' => $message,
+                'code' => 'email_not_verified',
+                'email' => $user->email,
+                'errors' => ['email' => [$message]],
+            ], 422));
         }
 
         if (($data['login_as'] ?? null) === 'student' && $user->isAdmin()) {

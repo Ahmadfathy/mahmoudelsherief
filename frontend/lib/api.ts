@@ -8,14 +8,33 @@ export const ADMIN_SESSION_EXPIRED_EVENT = "academy-admin-session-expired";
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
+  /** Machine-readable reason some endpoints add next to the message, e.g. "email_not_verified". */
+  code?: string;
+  /** The raw JSON error body, for endpoint-specific fields (e.g. `email` on email_not_verified). */
+  payload?: Record<string, unknown>;
 
-  constructor(message: string, status: number, errors?: Record<string, string[]>) {
+  constructor(
+    message: string,
+    status: number,
+    errors?: Record<string, string[]>,
+    payload?: Record<string, unknown> | null
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.errors = errors;
+    this.payload = payload ?? undefined;
+    this.code = typeof payload?.code === "string" ? payload.code : undefined;
   }
 }
+
+// Used only when the server sent no message of its own (e.g. a proxy's HTML error page).
+const STATUS_FALLBACK_MESSAGES: Record<number, string> = {
+  404: "العنصر المطلوب غير موجود.",
+  413: "حجم الملف أكبر من الحد المسموح به على السيرفر.",
+  429: "تم تجاوز عدد المحاولات المسموح بها، حاول مرة أخرى بعد قليل.",
+  503: "الخدمة غير متاحة حالياً، حاول بعد قليل.",
+};
 
 export function getStudentToken() {
   return window.localStorage.getItem(STUDENT_TOKEN_KEY);
@@ -125,13 +144,12 @@ export async function apiRequest<T>(
     ) {
       window.dispatchEvent(new CustomEvent(ADMIN_SESSION_EXPIRED_EVENT));
     }
-    const fallbackMessage = response.status === 413
-      ? "حجم الملف أكبر من الحد المسموح به على السيرفر."
-      : `Request failed (${response.status})`;
+    const fallbackMessage = STATUS_FALLBACK_MESSAGES[response.status] ?? `Request failed (${response.status})`;
     throw new ApiError(
       errorMessage(body, fallbackMessage),
       response.status,
-      body?.errors
+      body?.errors,
+      body as Record<string, unknown> | null
     );
   }
 

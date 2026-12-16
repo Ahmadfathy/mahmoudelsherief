@@ -64,6 +64,11 @@ class PasswordRecoveryController extends Controller
 
         $otp->verify($email, 'password_reset', $data['otp']);
         $user->update(['password' => $data['password']]);
+        // A correct reset code proves the student owns this inbox, so it also verifies the email:
+        // otherwise a student who never finished registration would reset, then still be blocked at login.
+        if (! $user->email_verified_at) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
         $user->tokens()->delete();
 
         return response()->json(['message' => 'تم تغيير كلمة السر بنجاح.']);

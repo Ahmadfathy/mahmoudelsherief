@@ -5,8 +5,8 @@ import { AlertCircle, X } from "lucide-react";
 import { PhoneInput, isValidPhoneInput, phoneForSubmit, DEFAULT_COUNTRY } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
 import { RegisterForm } from "@/components/academy/RegisterForm";
-import { RegistrationOtpForm } from "@/components/academy/RegistrationOtpForm";
-import { useAuth, type LoginResult } from "@/lib/auth-context";
+import { RegistrationOtpForm, resendForUnverifiedLogin } from "@/components/academy/RegistrationOtpForm";
+import { getPendingVerificationEmail, useAuth, type LoginResult } from "@/lib/auth-context";
 
 export type AuthMode = "login" | "register";
 
@@ -22,8 +22,17 @@ const TABS: { value: AuthMode; label: string }[] = [
   { value: "register", label: "إنشاء حساب جديد" },
 ];
 
-function LoginForm({ onSuccess, onNavigateAway }: { onSuccess: () => void; onNavigateAway: () => void }) {
-  const { login } = useAuth();
+function LoginForm({
+  onSuccess,
+  onNavigateAway,
+  onUnverified,
+}: {
+  onSuccess: () => void;
+  onNavigateAway: () => void;
+  /** Correct credentials but the email was never verified: a fresh code was requested; show the OTP step. */
+  onUnverified: (email: string, message: string) => void;
+}) {
+  const { login, resendRegistrationOtp } = useAuth();
   const [phone, setPhone] = useState("");
   const [loginCountry, setLoginCountry] = useState(DEFAULT_COUNTRY);
   const [password, setPassword] = useState("");
@@ -39,11 +48,17 @@ function LoginForm({ onSuccess, onNavigateAway }: { onSuccess: () => void; onNav
     }
     setSubmitting(true);
     const result = await login(phoneForSubmit(phone, loginCountry), password);
+    if (result.status === "email_not_verified" && result.email) {
+      const message = await resendForUnverifiedLogin(resendRegistrationOtp, result.email);
+      setSubmitting(false);
+      onUnverified(result.email, message);
+      return;
+    }
     setSubmitting(false);
-    if (result === "ok") {
+    if (result.status === "ok") {
       onSuccess();
     } else {
-      setError(LOGIN_ERROR_MESSAGES[result] ?? "حصل خطأ، حاول تاني.");
+      setError(LOGIN_ERROR_MESSAGES[result.status] ?? "حصل خطأ، حاول تاني.");
     }
   }
 
@@ -84,17 +99,28 @@ function LoginForm({ onSuccess, onNavigateAway }: { onSuccess: () => void; onNav
  */
 export function AuthModal({ open, onClose, initialMode = "login" }: { open: boolean; onClose: () => void; initialMode?: AuthMode }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
-  // Kept across close/reopen until verified or "back": the account already exists at this point,
-  // so losing it would make a second register attempt fail with "email already registered".
-  const [pendingEmail, setPendingEmail] = useState("");
+  // Kept across close/reopen (and, via localStorage, across reloads) until verified or "رجوع": the
+  // account already exists at this point, so losing it would make a second register attempt fail with
+  // "email already registered".
+  const [pendingEmail, setPendingEmail] = useState(() => getPendingVerificationEmail() ?? "");
   const [otpMessage, setOtpMessage] = useState("");
+  // Which tab led to the OTP step, so "رجوع" goes back there.
+  const [otpOrigin, setOtpOrigin] = useState<AuthMode>("register");
   // Bumped on close so the login/register forms start empty next time.
   const [formKey, setFormKey] = useState(0);
   const inOtpStep = Boolean(pendingEmail);
 
   // Each time the modal opens, start on the requested tab (unless an OTP step is in progress).
   useEffect(() => {
-    if (open && !pendingEmail) setMode(initialMode);
+    if (!open) return;
+    // localStorage is the source of truth: the verification may have been finished (or cancelled)
+    // on another page, e.g. /subscribe, while this modal was closed.
+    const stored = getPendingVerificationEmail() ?? "";
+    if (stored !== pendingEmail) {
+      setPendingEmail(stored);
+      setOtpMessage("");
+    }
+    if (!stored) setMode(initialMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialMode]);
 
@@ -109,10 +135,13 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
     close();
   }
 
-  function returnToRegisterForm() {
+  // "رجوع" (Option A): no request is sent; the OTP form already cleared the stored pending email.
+  // A fresh form on the tab the student came from.
+  function leaveOtpStep() {
     setPendingEmail("");
     setOtpMessage("");
-    setMode("register");
+    setMode(otpOrigin);
+    setFormKey((key) => key + 1);
   }
 
   // Escape to close
@@ -162,7 +191,7 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                   email={pendingEmail}
                   initialMessage={otpMessage}
                   onVerified={handleVerified}
-                  onBack={returnToRegisterForm}
+                  onBack={leaveOtpStep}
                 />
               </div>
             ) : (
@@ -187,7 +216,16 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                 </div>
 
                 {mode === "login" ? (
-                  <LoginForm key={`login-${formKey}`} onSuccess={close} onNavigateAway={close} />
+                  <LoginForm
+                    key={`login-${formKey}`}
+                    onSuccess={close}
+                    onNavigateAway={close}
+                    onUnverified={(email, message) => {
+                      setOtpOrigin("login");
+                      setPendingEmail(email);
+                      setOtpMessage(message);
+                    }}
+                  />
                 ) : (
                   <RegisterForm
                     key={`register-${formKey}`}
@@ -195,8 +233,9 @@ export function AuthModal({ open, onClose, initialMode = "login" }: { open: bool
                     fieldBackgroundClassName="bg-[var(--color-bg)]"
                     onRegistered={(email, message) => {
                       // The backend always requires email verification before it issues a session
-                      // (with EMAIL_OTP_ENABLED=false the code is just fixed to 00000), so the OTP step
+                      // (with EMAIL_OTP_ENABLED=false, local only, the code is fixed), so the OTP step
                       // always follows registration.
+                      setOtpOrigin("register");
                       setPendingEmail(email);
                       setOtpMessage(message);
                     }}

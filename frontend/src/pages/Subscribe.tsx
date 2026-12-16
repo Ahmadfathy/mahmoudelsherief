@@ -3,12 +3,13 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { AcademyHeader } from "@/components/academy/AcademyHeader";
 import { RegisterForm } from "@/components/academy/RegisterForm";
 import { RegistrationOtpForm } from "@/components/academy/RegistrationOtpForm";
-import { useAuth } from "@/lib/auth-context";
+import { getPendingVerificationEmail, useAuth } from "@/lib/auth-context";
 
 export default function Subscribe() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [pendingEmail, setPendingEmail] = useState("");
+  // Restores an unfinished verification (reload, or came back later). No code is re-sent automatically.
+  const [pendingEmail, setPendingEmail] = useState(() => getPendingVerificationEmail() ?? "");
   const [otpMessage, setOtpMessage] = useState("");
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;

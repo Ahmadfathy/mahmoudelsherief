@@ -4,9 +4,9 @@ import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, Camera, LogIn, UserPlus } from "lucide-react";
 import { PhoneInput, isValidPhoneInput, phoneForSubmit, DEFAULT_COUNTRY } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
-import { RegistrationOtpForm } from "@/components/academy/RegistrationOtpForm";
+import { RegistrationOtpForm, resendForUnverifiedLogin } from "@/components/academy/RegistrationOtpForm";
 import { config } from "@/lib/config";
-import { useAuth, type LoginResult } from "@/lib/auth-context";
+import { getPendingVerificationEmail, useAuth, type LoginResult } from "@/lib/auth-context";
 import { ApiError, friendlyApiError } from "@/lib/api";
 
 type Tab = "register" | "login";
@@ -21,7 +21,7 @@ const LOGIN_ERROR_MESSAGES: Partial<Record<LoginResult, string>> = {
 
 export default function SubscriptionEntry() {
   const navigate = useNavigate();
-  const { user, login, register } = useAuth();
+  const { user, login, register, resendRegistrationOtp } = useAuth();
   const [tab, setTab] = useState<Tab>("register");
   const [loginPhone, setLoginPhone] = useState("");
   const [loginCountry, setLoginCountry] = useState(DEFAULT_COUNTRY);
@@ -34,8 +34,24 @@ export default function SubscriptionEntry() {
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<RegisterField | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [pendingEmail, setPendingEmail] = useState("");
+  // Restores an unfinished verification (reload, or came back later). No code is re-sent automatically.
+  const [pendingEmail, setPendingEmail] = useState(() => getPendingVerificationEmail() ?? "");
   const [otpMessage, setOtpMessage] = useState("");
+
+  // "رجوع" from the OTP step: a fresh form (Option A), back on the tab the student came from.
+  // The unverified account stays; registering the same email again would say it's already taken,
+  // and logging in with it brings the OTP step back.
+  function leaveOtpStep() {
+    setPendingEmail("");
+    setOtpMessage("");
+    setError("");
+    setErrorField(null);
+    setRegisterName("");
+    setRegisterEmail("");
+    setRegisterPhone("");
+    setRegisterPassword("");
+    setLoginPassword("");
+  }
 
   async function handleRegister(event: React.FormEvent) {
     event.preventDefault();
@@ -77,14 +93,23 @@ export default function SubscriptionEntry() {
     }
     setSubmitting(true);
     const result = await login(phoneForSubmit(loginPhone, loginCountry), loginPassword);
+
+    if (result.status === "email_not_verified" && result.email) {
+      // Correct credentials, but registration was never finished: go straight to the OTP step.
+      const message = await resendForUnverifiedLogin(resendRegistrationOtp, result.email);
+      setSubmitting(false);
+      setOtpMessage(message);
+      setPendingEmail(result.email);
+      return;
+    }
     setSubmitting(false);
 
-    if (result === "ok") {
+    if (result.status === "ok") {
       navigate("/dashboard");
       return;
     }
 
-    setError(LOGIN_ERROR_MESSAGES[result] ?? "حصل خطأ، حاول مرة ثانية.");
+    setError(LOGIN_ERROR_MESSAGES[result.status] ?? "حصل خطأ، حاول مرة ثانية.");
   }
 
   return (
@@ -142,7 +167,7 @@ export default function SubscriptionEntry() {
               </Link>
             </div>
           ) : pendingEmail ? (
-            <RegistrationOtpForm email={pendingEmail} initialMessage={otpMessage} onVerified={() => navigate("/dashboard", { replace: true })} onBack={() => { setPendingEmail(""); setOtpMessage(""); }} />
+            <RegistrationOtpForm email={pendingEmail} initialMessage={otpMessage} onVerified={() => navigate("/dashboard", { replace: true })} onBack={leaveOtpStep} />
           ) : tab === "register" ? (
             <form onSubmit={handleRegister} noValidate className="space-y-4">
               <div><label className="mb-1.5 block text-sm font-bold">الاسم</label><input type="text" value={registerName} onChange={(event) => { setRegisterName(event.target.value); if (errorField === "name") { setError(""); setErrorField(null); } }} autoComplete="name" aria-invalid={errorField === "name"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 ${errorField === "name" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)] focus-visible:ring-[var(--color-primary)]"}`} /></div>

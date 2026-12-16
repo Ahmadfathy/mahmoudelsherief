@@ -26,7 +26,32 @@ export type AuthUser = {
   approvedCourseSlugs: string[];
 };
 
-export type LoginResult = "ok" | "invalid" | "admin_account" | "suspended" | "error";
+export type LoginResult = "ok" | "invalid" | "admin_account" | "suspended" | "email_not_verified" | "error";
+
+/** `email` is set only for "email_not_verified": the account's address, to continue with the OTP step. */
+export type LoginOutcome = { status: LoginResult; email?: string };
+
+// Remembers a registration whose email code hasn't been entered yet, so a reload or a closed modal
+// can bring the student back to the OTP step. Set after register / an unverified login, cleared on
+// successful verification or when the student explicitly goes back.
+const PENDING_VERIFICATION_KEY = "pendingVerificationEmail";
+
+export function getPendingVerificationEmail(): string | null {
+  try {
+    return window.localStorage.getItem(PENDING_VERIFICATION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setPendingVerificationEmail(email: string | null) {
+  try {
+    if (email) window.localStorage.setItem(PENDING_VERIFICATION_KEY, email);
+    else window.localStorage.removeItem(PENDING_VERIFICATION_KEY);
+  } catch {
+    // Storage unavailable (private mode etc.): the flow still works within the open page.
+  }
+}
 
 type RegisterInput = {
   name: string;
@@ -39,7 +64,7 @@ type RegisterInput = {
 type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
-  login: (phone: string, password: string) => Promise<LoginResult>;
+  login: (phone: string, password: string) => Promise<LoginOutcome>;
   register: (input: RegisterInput) => Promise<{ email: string; message: string }>;
   verifyRegistration: (email: string, otp: string, courseId?: string) => Promise<void>;
   resendRegistrationOtp: (email: string) => Promise<string>;
@@ -155,7 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.id, user?.role]);
 
-  async function login(phone: string, password: string): Promise<LoginResult> {
+  async function login(phone: string, password: string): Promise<LoginOutcome> {
     try {
       const response = await apiRequest<{ user: ApiUser; token: string }>("/auth/login", {
         method: "POST",
@@ -167,20 +192,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch {
           // The unexpected token is discarded below even if revocation is unavailable.
         }
-        return "admin_account";
+        return { status: "admin_account" };
       }
       setSessionExpired(false);
       setStudentToken(response.token);
       const slugs = response.user.role === "student" ? await fetchApprovedSlugs(response.token) : [];
       setUser(mapUser(response.user, slugs));
-      return "ok";
+      return { status: "ok" };
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
-        if (error.message.includes("حساب أدمن")) return "admin_account";
-        return "invalid";
+        if (error.code === "email_not_verified") {
+          const email = typeof error.payload?.email === "string" ? error.payload.email : undefined;
+          if (email) {
+            setPendingVerificationEmail(email);
+            return { status: "email_not_verified", email };
+          }
+        }
+        if (error.message.includes("حساب أدمن")) return { status: "admin_account" };
+        return { status: "invalid" };
       }
-      if (error instanceof ApiError && error.status === 403) return "suspended";
-      return "error";
+      if (error instanceof ApiError && error.status === 403) return { status: "suspended" };
+      return { status: "error" };
     }
   }
 
@@ -196,6 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         device_name: "academy-web",
       }),
     });
+    setPendingVerificationEmail(response.email);
     return response;
   }
 
@@ -204,6 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: "POST",
       body: JSON.stringify({ email, otp, device_name: "academy-web" }),
     });
+    setPendingVerificationEmail(null);
     setSessionExpired(false);
     setStudentToken(response.token);
     setUser(mapUser(response.user));

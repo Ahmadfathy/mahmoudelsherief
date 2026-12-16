@@ -1,5 +1,12 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { AuthModal, type AuthMode } from "@/components/academy/AuthModal";
+import { getPendingVerificationEmail, setPendingVerificationEmail, useAuth } from "@/lib/auth-context";
+
+// Pages that run their own OTP step, or where a student modal doesn't belong.
+const NO_AUTO_OPEN_PREFIXES = ["/admin", "/subscribe", "/academy/subscribe", "/forgot-password", "/reset-password"];
+// Once per browser tab session, so closing the modal isn't undone on every navigation.
+const AUTO_OPENED_KEY = "pendingVerificationPrompted";
 
 // Context مشترك عشان أي صفحة (هيدر الأكاديمية، صفحة كورس مقفولة، صفحة
 // الدفع) تقدر تفتح نفس modal الدخول/التسجيل من غير ما تكرره، ومن غير ما
@@ -23,6 +30,31 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setMode(nextMode);
     setIsOpen(true);
   }
+
+  // An unfinished registration (reload, or came back later): reopen the modal at its OTP step.
+  // No code is re-sent here; the student can press "إعادة إرسال الكود".
+  const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (loading || autoOpened.current) return;
+    const pending = getPendingVerificationEmail();
+    if (!pending) return;
+    if (user) {
+      // Already signed in (verified elsewhere): the leftover marker is stale.
+      setPendingVerificationEmail(null);
+      return;
+    }
+    if (NO_AUTO_OPEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return;
+    try {
+      if (window.sessionStorage.getItem(AUTO_OPENED_KEY)) return;
+      window.sessionStorage.setItem(AUTO_OPENED_KEY, "1");
+    } catch {
+      // sessionStorage unavailable: fall back to once per page load (the ref below).
+    }
+    autoOpened.current = true;
+    open("register");
+  }, [loading, user, pathname]);
 
   const value: AuthModalContextValue = {
     open,
