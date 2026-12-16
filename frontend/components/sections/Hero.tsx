@@ -8,6 +8,7 @@ import { heroContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { config } from "@/lib/config";
 import { useMainCourseSubscription } from "@/lib/subscription";
+import { trackEvent } from "@/lib/analytics";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -109,6 +110,7 @@ export function Hero() {
             {showOnlineCta && (
               <Link
                 to="/payment"
+                onClick={() => trackEvent("click_subscribe", { location: "hero" })}
                 className="inline-flex items-center gap-3 h-14 px-8 md:px-10 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-base md:text-lg whitespace-nowrap transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] shadow-[0_15px_40px_-15px_rgba(44,54,57,0.4)]"
               >
                 اشتراك في الكورس الأون لاين

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight, ArrowLeft, Camera,
@@ -16,6 +16,7 @@ import { useAuthModal } from "@/lib/auth-modal-context";
 import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
 import { PaymentSuccessModal, METHOD_LABELS, type PaymentSuccessPaymentData } from "@/components/payment/PaymentSuccessModal";
 import { useSubscriptionStatus } from "@/lib/subscription";
+import { trackEvent } from "@/lib/analytics";
 
 type Variant = "online" | "offline";
 
@@ -515,9 +516,11 @@ function ReceiptUploadForm() {
     if (receipt) form.append("receipt", receipt);
     try {
       await apiRequest("/payments", { method: "POST", token, body: form });
+      const finalAmount = pricing?.final_amount ?? selectedCourse.discountedPrice ?? selectedCourse.price ?? 0;
+      trackEvent("submit_payment", { method, amount: finalAmount, currency: "EGP", has_coupon: Boolean(pricing?.code) });
       setSubmittedPayment({
         methodLabel: METHOD_LABELS[method] ?? method,
-        finalAmount: pricing?.final_amount ?? selectedCourse.discountedPrice ?? selectedCourse.price ?? 0,
+        finalAmount,
         senderPhone: senderPhone.trim(),
         reference: reference.trim() || undefined,
         couponCode: pricing?.code || undefined,
@@ -553,6 +556,7 @@ function ReceiptUploadForm() {
               role="radio"
               aria-checked={method === option.value}
               onClick={() => {
+                if (method !== option.value) trackEvent("select_payment_method", { method: option.value });
                 setMethod(option.value);
                 setError("");
               }}
@@ -678,6 +682,13 @@ export default function Payment() {
   // Offline workshop bookings are a separate product: never blocked, never wait on the check.
   const isCheckingSubscription = !isOffline && !subscription.ready;
   const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
+  // Once per variant: the ref survives StrictMode's dev double-run, and ?type=offline ↔ online counts again.
+  const trackedVariant = useRef<Variant | null>(null);
+  useEffect(() => {
+    if (trackedVariant.current === variant) return;
+    trackedVariant.current = variant;
+    trackEvent("view_payment_page", { variant });
+  }, [variant]);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col" dir="rtl">

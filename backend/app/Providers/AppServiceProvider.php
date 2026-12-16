@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\SiteSettingsService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request, so its in-memory settings cache is shared by everything that reads it.
+        $this->app->scoped(SiteSettingsService::class);
     }
 
     /**

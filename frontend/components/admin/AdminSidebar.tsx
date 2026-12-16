@@ -8,6 +8,7 @@ import {
   CreditCard,
   Tag,
   MessageSquareQuote,
+  Settings,
   X,
   Shield,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const navItems = [
   { to: "/admin/payments", label: "المدفوعات", icon: CreditCard },
   { to: "/admin/discount-codes", label: "أكواد الخصم", icon: Tag },
   { to: "/admin/testimonials", label: "آراء العملاء", icon: MessageSquareQuote },
+  { to: "/admin/settings", label: "الإعدادات", icon: Settings },
 ];
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>

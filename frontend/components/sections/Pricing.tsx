@@ -5,14 +5,17 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useCourses } from "@/lib/courses-store";
 import { useHasSubscription } from "@/lib/subscription";
+import { trackEvent, useTrackOnView } from "@/lib/analytics";
 
 export function Pricing() {
   const { courses } = useCourses();
   const mainCourse = courses[0];
   const isSubscribed = useHasSubscription(mainCourse?.slug);
+  const sectionRef = useTrackOnView<HTMLElement>("view_pricing");
 
   return (
     <section
+      ref={sectionRef}
       id="pricing"
       aria-label={p.eyebrow}
       className="relative py-24 md:py-32 overflow-hidden bg-[var(--color-subtle)] bg-gradient-to-b from-[var(--color-subtle)] via-[var(--color-secondary)]/[0.03] to-[var(--color-subtle)]"
@@ -89,6 +92,7 @@ export function Pricing() {
                 ) : (
                   <Link
                     to={p.ctaHref}
+                    onClick={() => trackEvent("click_subscribe", { location: "pricing" })}
                     className="w-full grid place-items-center h-14 rounded-2xl bg-[var(--color-fg)] text-[var(--color-bg)] font-bold text-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
                   >
                     {p.ctaLabel}

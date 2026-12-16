@@ -17,6 +17,7 @@ Business logic is isolated in `app/Services`:
 - `MediaService`: authorized video, resource, and receipt delivery.
 - `UserService`: admin user management.
 - `DashboardService`: admin statistics.
+- `SiteSettingsService`: key-value site settings (GTM id, tracking switch), cached for 60 seconds and cleared on save.
 
 Controllers contain request validation and HTTP responses only. Services are resolved automatically through Laravel's container.
 
@@ -46,6 +47,7 @@ Authorization: Bearer YOUR_TOKEN
 - `GET /api/v1/me`
 - `GET /api/v1/courses`
 - `GET /api/v1/courses/{slug}`
+- `GET /api/v1/settings/public`: only settings with `is_public = true`, e.g. `{"gtm_container_id": "GTM-XXXX" | null, "tracking_enabled": false}`
 
 Registration requires `name`, `email`, `phone`, `password`, and `password_confirmation`. Login requires `phone` and `password` and returns a Sanctum bearer token. Egyptian formats such as `010...`, `+2010...`, and `002010...` are normalized before authentication.
 
@@ -75,6 +77,7 @@ Admin endpoints require both `auth:sanctum` and the `admin` role.
 - Subscriptions: `/api/v1/admin/subscriptions`
 - Payments: `/api/v1/admin/payments`
 - Users: `/api/v1/admin/users`
+- Settings: `GET|PATCH /api/v1/admin/settings`. PATCH takes `{"settings": {"gtm_container_id": "GTM-XXXX" | null, "tracking_enabled": true}}`; other keys are ignored, and an invalid GTM id returns 422 and saves nothing.
 
 Verifying a payment automatically approves or creates the related course subscription. Uploaded course videos and payment receipts are stored privately and served only after authorization checks.
 

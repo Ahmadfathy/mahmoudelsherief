@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(SiteSettingsSeeder::class);
+
         if (! env('ADMIN_EMAIL') || ! env('ADMIN_PHONE') || ! env('ADMIN_PASSWORD')) {
             return;
         }

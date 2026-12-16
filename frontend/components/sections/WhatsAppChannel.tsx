@@ -2,6 +2,7 @@ import { Bell, Camera, GraduationCap, MessageCircle, type LucideIcon } from "luc
 import { whatsappChannelContent as c } from "@/lib/content";
 import { config } from "@/lib/config";
 import { Reveal } from "@/components/ui/Reveal";
+import { trackEvent } from "@/lib/analytics";
 
 const ICONS: Record<string, LucideIcon> = { Camera, Bell, GraduationCap };
 
@@ -44,6 +45,7 @@ export function WhatsAppChannel() {
 
             <a
               href={config.whatsappChannel}
+              onClick={() => trackEvent("join_whatsapp_channel")}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 inline-flex w-full sm:w-auto h-12 px-8 items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#22c55e] text-white font-bold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"

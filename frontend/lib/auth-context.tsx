@@ -15,6 +15,7 @@ import {
   getStudentToken,
   setStudentToken,
 } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 export type AuthUser = {
   id: string;
@@ -198,6 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStudentToken(response.token);
       const slugs = response.user.role === "student" ? await fetchApprovedSlugs(response.token) : [];
       setUser(mapUser(response.user, slugs));
+      trackEvent("login", { role: "student" });
       return { status: "ok" };
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
@@ -241,6 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionExpired(false);
     setStudentToken(response.token);
     setUser(mapUser(response.user));
+    trackEvent("register_account");
     if (courseId) {
       await apiRequest("/subscriptions", {
         method: "POST",

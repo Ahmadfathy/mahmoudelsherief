@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useAdminSession } from "@/lib/admin-auth";
 import { useMainCourseSubscription } from "@/lib/subscription";
 import { useAuthModal } from "@/lib/auth-modal-context";
+import { trackEvent } from "@/lib/analytics";
 
 export function Header() {
   const { user } = useAuth();
@@ -193,7 +194,7 @@ export function Header() {
             ) : (
               <button
                 type="button"
-                onClick={openRegister}
+                onClick={() => { trackEvent("click_subscribe", { location: "header" }); openRegister(); }}
                 className="hidden md:inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
               >
                 اشترك الآن
@@ -302,7 +303,7 @@ export function Header() {
                 ) : !user ? (
                 <button
                   type="button"
-                  onClick={() => { setMobileOpen(false); openRegister(); }}
+                  onClick={() => { trackEvent("click_subscribe", { location: "header" }); setMobileOpen(false); openRegister(); }}
                   className="flex items-center justify-center gap-2 w-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-base font-bold py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all"
                 >
                   اشترك الآن

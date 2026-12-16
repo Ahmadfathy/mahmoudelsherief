@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,
@@ -465,7 +466,11 @@ export default function CourseDetail() {
                             key={lesson.id}
                             type="button"
                             disabled={!lesson.isPreview}
-                            onClick={() => lesson.isPreview && selectLesson(lesson.id)}
+                            onClick={() => {
+                              if (!lesson.isPreview) return;
+                              trackEvent("preview_free_lesson", { lesson_id: lesson.id });
+                              selectLesson(lesson.id);
+                            }}
                             className={`flex w-full items-center gap-3 p-3 text-start text-sm transition-colors ${
                               active
                                 ? "bg-[var(--color-primary)]/10 font-bold text-[var(--color-primary)]"

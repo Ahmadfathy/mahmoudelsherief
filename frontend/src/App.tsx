@@ -22,6 +22,7 @@ import AdminCourseEdit from "./pages/AdminCourseEdit";
 import AdminPayments from "./pages/AdminPayments";
 import AdminDiscountCodes from "./pages/AdminDiscountCodes";
 import AdminTestimonials from "./pages/AdminTestimonials";
+import AdminSettings from "./pages/AdminSettings";
 import StudentProfile from "./pages/StudentProfile";
 import AdminProfile from "./pages/AdminProfile";
 
@@ -55,6 +56,7 @@ export default function App() {
                 <Route path="/admin/payments" element={<AdminPayments />} />
                 <Route path="/admin/discount-codes" element={<AdminDiscountCodes />} />
                 <Route path="/admin/testimonials" element={<AdminTestimonials />} />
+                <Route path="/admin/settings" element={<AdminSettings />} />
                 <Route path="/admin/profile" element={<AdminProfile />} />
               </Routes>
             </AuthModalProvider>

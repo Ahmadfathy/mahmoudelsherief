@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { offlineCourseContent } from "@/lib/content";
 import { config } from "@/lib/config";
 import { Reveal } from "@/components/ui/Reveal";
+import { useTrackOnView } from "@/lib/analytics";
 
 const { isScheduled, scheduled, notScheduled } = offlineCourseContent;
 
@@ -181,8 +182,11 @@ function DetailItem({
 }
 
 export function OfflineCourse() {
+  const sectionRef = useTrackOnView<HTMLElement>("view_offline_section");
+
   return (
     <section
+      ref={sectionRef}
       id="offline"
       aria-labelledby="offline-heading"
       className="relative py-24 md:py-32 overflow-hidden bg-[var(--color-bg)]"

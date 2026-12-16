@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { ADMIN_SESSION_EXPIRED_EVENT, ADMIN_TOKEN_KEY, ApiError, apiRequest, getAdminToken, setAdminToken } from "@/lib/api";
 
 // Set when the server ends the admin session (401, e.g. the 12-hour token expired); read once by
@@ -32,6 +33,7 @@ export async function adminLogin(phone: string, password: string) {
     throw new ApiError("الحساب ده مش حساب أدمن.", 403);
   }
   setAdminToken(response.token);
+  trackEvent("login", { role: "admin" });
   return response.user;
 }
 
