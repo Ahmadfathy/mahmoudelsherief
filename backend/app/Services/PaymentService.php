@@ -75,7 +75,7 @@ class PaymentService
                 'currency' => $course->currency ?? 'EGP',
                 'sender_phone' => $data['sender_phone'] ?? null,
                 'transaction_reference' => $data['transaction_reference'] ?? null,
-                'receipt_path' => $receipt?->store('payment-receipts', 'public_uploads'),
+                'receipt_path' => $receipt?->store('payment-receipts', 'private_uploads'), // never publicly reachable
                 'status' => 'pending',
             ])->load(['course', 'discountCode']);
         });

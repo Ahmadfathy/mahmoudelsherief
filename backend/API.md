@@ -79,7 +79,7 @@ Admin endpoints require both `auth:sanctum` and the `admin` role.
 - Users: `/api/v1/admin/users`
 - Settings: `GET|PATCH /api/v1/admin/settings`. PATCH takes `{"settings": {"gtm_container_id": "GTM-XXXX" | null, "tracking_enabled": true}}`; other keys are ignored, and an invalid GTM id returns 422 and saves nothing.
 
-Verifying a payment automatically approves or creates the related course subscription. Uploaded course videos and payment receipts are stored privately and served only after authorization checks.
+Verifying a payment automatically approves or creates the related course subscription. Uploaded course videos, lesson resource files and payment receipts are stored privately (`private_uploads` disk, `storage/app/private`) and served only after authorization checks. Videos support HTTP Range requests for seeking.
 
 ## Tests
 

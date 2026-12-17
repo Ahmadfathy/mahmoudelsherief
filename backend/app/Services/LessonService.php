@@ -20,7 +20,7 @@ class LessonService
             $data['slug'] = $data['slug'] ?? (Str::slug($data['title']) ?: Str::lower(Str::random(8)));
             $data['sort_order'] ??= ((int) ($unit->lessons()->max('sort_order') ?? -1)) + 1;
             if ($video) {
-                $data['video_path'] = $video->store('course-videos', 'public_uploads');
+                $data['video_path'] = $video->store('course-videos', 'private_uploads');
                 $data['video_original_name'] = $video->getClientOriginalName();
                 $data['video_type'] = 'upload';
                 $data['video_url'] = null;
@@ -45,7 +45,7 @@ class LessonService
                 if ($lesson->video_path) {
                     $this->deleteUploadedFile($lesson->video_path);
                 }
-                $data['video_path'] = $video->store('course-videos', 'public_uploads');
+                $data['video_path'] = $video->store('course-videos', 'private_uploads');
                 $data['video_original_name'] = $video->getClientOriginalName();
                 $data['video_type'] = 'upload';
                 $data['video_url'] = null;
@@ -136,7 +136,7 @@ class LessonService
             $lesson->resources()->create([
                 'type' => 'file',
                 'label' => $file->getClientOriginalName(),
-                'file_path' => $file->store('lesson-resources', 'public_uploads'),
+                'file_path' => $file->store('lesson-resources', 'private_uploads'),
                 'sort_order' => $sortOrder++,
             ]);
         }
@@ -148,8 +148,9 @@ class LessonService
             return;
         }
 
+        // Paths are relative and the same on every disk, so delete wherever the file lives: private (current
+        // home of videos/resources), public (thumbnails, and files not yet moved by app:migrate-uploads-to-private).
+        Storage::disk('private_uploads')->delete($path);
         Storage::disk('public_uploads')->delete($path);
-        // Keep deletion compatible with files uploaded before public/uploads.
-        Storage::disk('local')->delete($path);
     }
 }

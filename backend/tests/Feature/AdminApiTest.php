@@ -52,6 +52,7 @@ class AdminApiTest extends TestCase
     public function test_admin_can_upload_image_pdf_and_audio_lesson_resources(): void
     {
         Storage::fake('public_uploads');
+        Storage::fake('private_uploads');
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $course = Course::create([
             'title' => 'Resources Course',
@@ -75,7 +76,8 @@ class AdminApiTest extends TestCase
         $this->assertDatabaseCount('lesson_resources', 3);
         Storage::disk('public_uploads')->assertExists($response->json('lesson.thumbnail_image'));
         foreach ($response->json('lesson.resources') as $resource) {
-            Storage::disk('public_uploads')->assertExists($resource['file_path']);
+            Storage::disk('private_uploads')->assertExists($resource['file_path']);
+            Storage::disk('public_uploads')->assertMissing($resource['file_path']);
         }
     }
 

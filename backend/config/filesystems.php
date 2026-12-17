@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // Private files: payment receipts, uploaded course videos and lesson resource files. Outside the
+        // web root, never given a URL; served only by the authorized endpoints in MediaService.
+        'private_uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Public files only: course covers, lesson thumbnails, testimonials (shown to every visitor).
         'public_uploads' => [
             'driver' => 'local',
             'root' => public_path('uploads'),

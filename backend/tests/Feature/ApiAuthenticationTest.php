@@ -223,9 +223,12 @@ class ApiAuthenticationTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
-    public function test_api_preflight_allows_local_and_production_frontends(): void
+    public function test_api_preflight_allows_the_configured_frontends(): void
     {
-        foreach (['http://localhost:5174', 'https://academy.cleverbusiness.net', 'https://happytrip.cleverbusiness.net'] as $origin) {
+        // Origins come only from CORS_ALLOWED_ORIGINS (see CorsTest); here, a local and a production frontend.
+        config(['cors.allowed_origins' => ['http://localhost:5173', 'https://mahmoudelsherief.com']]);
+
+        foreach (['http://localhost:5173', 'https://mahmoudelsherief.com'] as $origin) {
             foreach ([['/api/v1/auth/login', 'POST'], ['/api/v1/courses', 'GET']] as [$path, $method]) {
                 $this->call('OPTIONS', $path, server: [
                     'HTTP_ORIGIN' => $origin,
