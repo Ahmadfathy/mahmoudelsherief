@@ -21,7 +21,6 @@ import { useSubscriptionStatus } from "@/lib/subscription";
 import { trackEvent } from "@/lib/analytics";
 
 type Variant = "online" | "offline";
-type PaymentMethod = "vodafone_cash" | "instapay" | "";
 
 const featureIconMap = {
   Infinity: InfinityIcon,
@@ -181,7 +180,7 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
   );
 }
 
-function PaymentMethodsBlock({ method }: { method: PaymentMethod }) {
+function PaymentMethodsBlock() {
   const { paymentAccounts } = config;
   // Both methods share the same account (see the note above paymentAccounts in lib/config.ts).
   const sharedNumber = paymentAccounts.vodafone.number;
@@ -244,19 +243,6 @@ function PaymentMethodsBlock({ method }: { method: PaymentMethod }) {
             </p>
             <CopyButton text={sharedNumber} label="نسخ الرقم" />
           </div>
-          {/* Shown only once the student has picked InstaPay in the upload form below. */}
-          {method === "instapay" && (
-            <a
-              href={config.instapayShortcut}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("click_instapay_shortcut", { method: "instapay" })}
-              className="mt-4 flex w-full sm:inline-flex sm:w-auto items-center justify-center gap-2 h-12 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
-            >
-              <ExternalLink size={18} strokeWidth={2} />
-              افتح إنستاباي مباشرة
-            </a>
-          )}
         </div>
 
         {/* Shared holder — masked */}
@@ -273,7 +259,20 @@ function PaymentMethodsBlock({ method }: { method: PaymentMethod }) {
           </p>
           <ul className="mt-3 space-y-1.5 text-xs text-[var(--color-muted)] leading-relaxed">
             <li>• <span className="font-bold text-[var(--color-fg)]">محفظة:</span> افتح التطبيق ← تحويل ← رقم محفظة</li>
-            <li>• <span className="font-bold text-[var(--color-fg)]">إنستاباي:</span> افتح التطبيق ← تحويل ← ابعت على الرقم</li>
+            <li>
+              • <span className="font-bold text-[var(--color-fg)]">إنستاباي:</span> افتح التطبيق ← تحويل ← ابعت على الرقم
+              {/* InstaPay payment link: opens the app with this account already selected. */}
+              <a
+                href={config.instapayShortcut}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("click_instapay_shortcut", { method: "instapay" })}
+                className="mt-2 ms-3 flex w-[calc(100%-0.75rem)] sm:w-fit items-center justify-center gap-2 min-h-11 px-5 rounded-full bg-[#5A3FB0] text-white text-sm font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-[#4E35A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3FB0] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
+              >
+                <ExternalLink size={16} strokeWidth={2.25} />
+                افتح إنستاباي بضغطة واحدة
+              </a>
+            </li>
           </ul>
         </div>
       </motion.div>
@@ -281,7 +280,7 @@ function PaymentMethodsBlock({ method }: { method: PaymentMethod }) {
   );
 }
 
-function ActionStepsBlock({ isOffline, variant, method, onMethodChange }: { isOffline: boolean; variant: Variant; method: PaymentMethod; onMethodChange: (method: PaymentMethod) => void }) {
+function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant: Variant }) {
   const { openRegister } = useAuthModal();
   const paymentConfirmationWhatsApp =
     `https://wa.me/${config.whatsappNumber}?text=` +
@@ -313,7 +312,7 @@ function ActionStepsBlock({ isOffline, variant, method, onMethodChange }: { isOf
       icon: ImageUp,
       title: "ارفع إيصال التحويل",
       description: "بعد ما تحوّل المبلغ، اختار طريقة الدفع وارفع صورة الإيصال هنا وهنراجعه ونفعّل اشتراكك.",
-      render: () => <ReceiptUploadForm method={method} onMethodChange={onMethodChange} />,
+      render: () => <ReceiptUploadForm />,
     },
     {
       key: "whatsapp",
@@ -438,13 +437,14 @@ type DiscountPricing = {
  * Direct receipt upload — step 01 of the online variant (restored from before commit 6ceb6ab).
  * Posts to /payments for admin review. Rendered inside its ActionStepsBlock card, so no card chrome here.
  */
-function ReceiptUploadForm({ method, onMethodChange: setMethod }: { method: PaymentMethod; onMethodChange: (method: PaymentMethod) => void }) {
+function ReceiptUploadForm() {
   const [searchParams] = useSearchParams();
   const { courses } = useCourses();
   const { user } = useAuth();
   const { openLogin } = useAuthModal();
   const fieldId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [method, setMethod] = useState<"vodafone_cash" | "instapay" | "">("");
   const [senderPhone, setSenderPhone] = useState("");
   const [reference, setReference] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -736,8 +736,6 @@ export default function Payment() {
   const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
   // No workshop scheduled: show the empty state instead of placeholder workshop details.
   const isOfflineUnavailable = isOffline && !config.offlineWorkshopActive;
-  // Lives here (not in the upload form) so the InstaPay shortcut in the account card can follow it.
-  const [method, setMethod] = useState<PaymentMethod>("");
   // Once per variant: the ref survives StrictMode's dev double-run, and ?type=offline ↔ online counts again.
   const trackedVariant = useRef<Variant | null>(null);
   useEffect(() => {
@@ -826,8 +824,8 @@ export default function Payment() {
 
             {/* Payment methods + action steps */}
             <div className="min-w-0 space-y-10">
-              <PaymentMethodsBlock method={method} />
-              <ActionStepsBlock isOffline={isOffline} variant={variant} method={method} onMethodChange={setMethod} />
+              <PaymentMethodsBlock />
+              <ActionStepsBlock isOffline={isOffline} variant={variant} />
             </div>
 
           </div>

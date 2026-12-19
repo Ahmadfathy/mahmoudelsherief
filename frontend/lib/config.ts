@@ -30,7 +30,7 @@ export const config = {
     },
   },
   // InstaPay payment link: opens the InstaPay app with this account already selected.
-  // Shown on /payment only after the student picks InstaPay as the payment method.
+  // Shown on /payment under the InstaPay instructions.
   instapayShortcut: "https://ipn.eg/S/mahmoudsherief6/instapay/9njrIY",
 
   // CTA destinations
