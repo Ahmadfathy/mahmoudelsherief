@@ -25,6 +25,7 @@ import AdminTestimonials from "./pages/AdminTestimonials";
 import AdminSettings from "./pages/AdminSettings";
 import StudentProfile from "./pages/StudentProfile";
 import AdminProfile from "./pages/AdminProfile";
+import ErrorPage from "./pages/ErrorPage";
 
 export default function App() {
   return (
@@ -58,6 +59,7 @@ export default function App() {
                 <Route path="/admin/testimonials" element={<AdminTestimonials />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
                 <Route path="/admin/profile" element={<AdminProfile />} />
+                <Route path="*" element={<ErrorPage code={404} />} />
               </Routes>
             </AuthModalProvider>
           </BrowserRouter>

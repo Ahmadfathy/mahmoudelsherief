@@ -1,11 +1,12 @@
-import { MessageCircle, Calendar, Clock, MapPin, Tag, Sparkles, Landmark, ArrowLeft, type LucideIcon } from "lucide-react";
+import { MessageCircle, CalendarX, Calendar, Clock, MapPin, Tag, Sparkles, Landmark, ArrowLeft, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { offlineCourseContent } from "@/lib/content";
 import { config } from "@/lib/config";
 import { Reveal } from "@/components/ui/Reveal";
-import { useTrackOnView } from "@/lib/analytics";
+import { trackEvent, useTrackOnView } from "@/lib/analytics";
 
-const { isScheduled, scheduled, notScheduled } = offlineCourseContent;
+const { scheduled, notScheduled } = offlineCourseContent;
+const isScheduled = config.offlineWorkshopActive;
 
 // Bento gallery on a 6-col grid: big left (3×4), wide top-right (3×2),
 // two small cells under it (2×2 + 1×2), full-width stripe at the bottom (6×2).
@@ -33,12 +34,18 @@ const glows = `
 function WaitlistBlock() {
   return (
     <div>
-      <div className="inline-flex items-center gap-2 bg-[var(--color-card)] border border-[var(--color-border)] px-4 py-2 rounded-full text-sm text-[var(--color-muted)] mb-5">
-        <span className="w-2 h-2 rounded-full bg-[var(--color-secondary)] animate-pulse" />
+      <div className="inline-flex items-center gap-2 bg-[var(--color-card)] border border-[var(--color-border)] px-4 py-2 rounded-full text-sm font-bold text-[var(--color-fg)] mb-3">
+        <CalendarX size={16} strokeWidth={1.75} className="text-[var(--color-muted)]" />
         {notScheduled.headline}
       </div>
-      <p className="text-[var(--color-fg)] leading-relaxed mb-6 max-w-md">{notScheduled.description}</p>
-      <a href={config.whatsappDetails} target="_blank" rel="noopener noreferrer" className={`${ctaClass} px-8`}>
+      <p className="text-[var(--color-muted)] leading-relaxed mb-6 max-w-md">{notScheduled.description}</p>
+      <a
+        href={config.whatsappChannel}
+        onClick={() => trackEvent("join_whatsapp_channel", { location: "offline_section" })}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${ctaClass} px-8`}
+      >
         <MessageCircle size={20} strokeWidth={2} />
         {notScheduled.ctaLabel}
       </a>

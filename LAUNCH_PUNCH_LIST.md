@@ -13,6 +13,8 @@ Nothing was fixed or committed in the audit round.
 
 **Update, Phase 1 (security blockers), 2026-12-17:** 4 blockers plus the "uploaded videos are public" Important item are resolved below (marked ✅). They are not committed yet. The one-time deploy steps are in `DEPLOY_NOTES.md` → "Phase 1 — security fixes". Still open: email delivery, the unfinished course content, and the account-holder name.
 
+**Update, Phase 2+3 (content + surprises), 2026-12-17:** the account-holder blocker, the 404 page, the offline placeholder, link previews, the meta description, hard-coded prices and the favicon are resolved below (marked ✅). They are not committed yet. Blockers still open: **email delivery** and **unfinished course content**.
+
 Effort: **S** = under 1 hour · **M** = half a day · **L** = 1 day or more
 
 ---
@@ -65,20 +67,24 @@ Effort: **S** = under 1 hour · **M** = half a day · **L** = 1 day or more
     - The unit title has a typo: **المونتاح** → المونتاج.
     - The course description is empty.
   - **Fix:** finish the lessons, or unpublish them before launch.
-- [ ] **The account-holder name shown to payers still has a `TODO`.** _(S, Mahmoud to confirm)_
+- [x] ✅ **Resolved (Phase 2+3):** the name is intentionally masked for privacy (محمود ش*** م*** ا*** ع***). The `TODO` comments in `frontend/lib/config.ts` are replaced by a comment saying so. Nothing visible changed.
+- ~~**The account-holder name shown to payers still has a `TODO`.**~~ _(S, Mahmoud to confirm)_
   - **Where:** `frontend/lib/config.ts:23,27`.
   - **Why it blocks:** students check this name before sending money. If it doesn't match the Vodafone Cash or InstaPay account, they'll hesitate or contact support.
 
 ## 🟠 Important (should fix, but not strictly blocking)
 
-- [ ] **There is no 404 page.** _(S)_
+- [x] ✅ **Resolved (Phase 2+3):** `frontend/src/pages/ErrorPage.tsx` (403/404/419/429/500/503, Arabic, RTL, `noindex`) is used for every unmatched route. The backend has matching Arabic views in `resources/views/errors/` for HTML requests; API requests keep their JSON errors.
+- ~~**There is no 404 page.**~~ _(S)_
   - **Where:** `frontend/src/App.tsx`, which has no `path="*"` route.
   - **Impact:** `/foo/bar` renders a completely blank page, and the only trace is the console warning "No routes matched".
-- [ ] **The offline booking page shows placeholder workshop details.** _(S)_
+- [x] ✅ **Resolved (Phase 2+3):** the new `config.offlineWorkshopActive` flag (`false`) makes `/payment?type=offline` and the home `#offline` section show "لا يوجد ورشة حضورية مجدولة حالياً" with a WhatsApp-channel CTA. The workshop code and content are kept; set the flag to `true` to bring them back.
+- ~~**The offline booking page shows placeholder workshop details.**~~ _(S)_
   - **Where:** `frontend/src/pages/Payment.tsx` (`CombinedSummaryCard`) and `lib/content.ts` (`offlineCourseContent.scheduled`).
   - **What's wrong:** `isScheduled` is `false`, so the home page correctly hides the booking. But `/payment?type=offline` still opens and shows the placeholder workshop: **"من 15 لـ 19 ديسمبر 2026"** (already past), "7 مقاعد متاحة" and 1,999 ج.م.
   - **Impact:** someone with an old link could pay for a workshop that doesn't exist.
-- [ ] **Link previews and page titles are missing.** _(S–M)_
+- [x] ✅ **Resolved (Phase 2+3):** `frontend/index.html` now has an Arabic title, description, Open Graph, Twitter card and icons, plus an interim 1200×630 `og-image.jpg`. The per-route `<title>` and `rel=canonical` are still open: a single static canonical would mark every page as a copy of the home page.
+- ~~**Link previews and page titles are missing.**~~ _(S–M)_
   - **Where:** `frontend/index.html`.
   - **What's missing:**
     - no `og:title`, `og:description`, `og:image` or `og:url`;
@@ -86,7 +92,8 @@ Effort: **S** = under 1 hour · **M** = half a day · **L** = 1 day or more
     - no `rel=canonical`;
     - one static `<title>` for every route, including the admin pages.
   - **Impact:** WhatsApp, Facebook and Instagram are the main marketing channels, and links shared there show no image or proper preview.
-- [ ] **The meta description doesn't match the product.** _(S)_
+- [x] ✅ **Resolved (Phase 2+3):** replaced with the online-course description.
+- ~~**The meta description doesn't match the product.**~~ _(S)_
   - **Where:** `frontend/index.html`.
   - **What's wrong:** it says "كورس **أوفلاين** متكامل… ١٥ ساعة، ٦ أقسام". The main product is the **online** course, which currently has 4 units.
   - **Impact:** this is the snippet Google shows.
@@ -113,7 +120,8 @@ Effort: **S** = under 1 hour · **M** = half a day · **L** = 1 day or more
 - [ ] **Uploads over 40 MB fail with the current PHP limits.** _(S, server config)_
   - **Where:** PHP has `upload_max_filesize`/`post_max_size` = 40M; nginx needs `client_max_body_size`.
   - **Impact:** the backend accepts lesson and testimonial videos up to 500 MB, so larger uploads fail with a confusing error.
-- [ ] **Marketing prices are hard-coded and already differ from the database.** _(S)_
+- [x] ✅ **Resolved (Phase 2+3):** Pricing and `/payment` now show `price` / `discounted_price` from the API (`lib/course-price.ts`), and the hard-coded prices in `content.ts` are gone. The local course price is now 1998 (was 2000); production needs a one-time command (see `DEPLOY_NOTES.md`).
+- ~~**Marketing prices are hard-coded and already differ from the database.**~~ _(S)_
   - **Where:** `frontend/lib/content.ts` shows original price **1998**; the database has **2000**. Discounted 999 matches.
   - **Impact:** the payment flow uses the database price, so any price change in the admin panel won't reach Hero, Pricing or Payment.
 - [ ] **The privacy policy doesn't mention analytics or advertising tracking.** _(S, needed before tracking is switched on)_
@@ -136,7 +144,8 @@ Effort: **S** = under 1 hour · **M** = half a day · **L** = 1 day or more
 
 ## 🟡 Polish (nice to have for a professional launch)
 
-- [ ] **There's no favicon.** _(S)_
+- [x] ✅ **Resolved (Phase 2+3):** `favicon.png` (192 px) and `apple-touch-icon.png` (180 px) use the header's camera mark.
+- ~~**There's no favicon.**~~ _(S)_
   - **Where:** `index.html` doesn't link one, and `/favicon.ico` returns 404.
   - **Fix:** `public/logo.jpg` exists and could be used.
 - [ ] **One console error appears on every page.** _(S)_
@@ -283,8 +292,8 @@ php artisan queue:restart           # every deploy, so workers load the new code
 ### Decisions needed from you or Mahmoud before fixing
 
 1. **Is the local database a copy of production?** The content blocker (the "لسه هنسمى" lessons) and the missing cover image need checking against the live data.
-2. **Account-holder name** on the payment page (`config.ts`): which exact name should payers see?
-3. **Offline workshop:** remove `/payment?type=offline` while nothing is scheduled, or show a "no workshop scheduled" message?
+2. ~~**Account-holder name** on the payment page (`config.ts`): which exact name should payers see?~~ Decided: keep the masked name.
+3. ~~**Offline workshop:** remove `/payment?type=offline` while nothing is scheduled, or show a "no workshop scheduled" message?~~ Decided: show the message (done).
 4. **Hosting setup:** Apache or nginx, and is it behind Cloudflare or another proxy? This decides `trustProxies`, the upload rules and the SPA fallback.
 5. **Refund guarantee (48 hours):** handle refunds manually for now, or build a refund status before launch?
 6. **Earlier open questions:**

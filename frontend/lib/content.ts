@@ -277,10 +277,8 @@ export const pricingContent = {
     after: "",
   },
   brief: "اشتراك في نسخة الكورس الأون لاين — فرصة محدودة بمناسبة إطلاق الكورس.",
-  originalPrice: "1998",
-  discountedPrice: "999",
-  currency: "ج.م",
-  discountBadge: "خصم 50% لفترة محدودة",
+  // Prices are NOT set here: Pricing and /payment read price / discounted_price
+  // from the API (edit them in the admin panel). See lib/course-price.ts.
   ctaLabel: "اشترك الآن",
   ctaHref: "/subscribe",
   guarantee: {
@@ -301,10 +299,8 @@ export const offlineCourseContent = {
   // Set to false (or delete) once review is done, so only the waitlist shows until a real course is scheduled.
   showScheduledPreview: false,
 
-  // Toggle between two states by flipping isScheduled.
-  // When true, fill in `scheduled` with real details. When false, show the waitlist CTA.
-  isScheduled: false,
-  // Placeholder values below — replace with the real course details before flipping isScheduled.
+  // Shown only when config.offlineWorkshopActive is true (lib/config.ts).
+  // Placeholder values below — replace with the real workshop details before turning it on.
   scheduled: {
     governorate: "القاهرة",
     date: "من 15 لـ 19 ديسمبر 2026",
@@ -319,10 +315,10 @@ export const offlineCourseContent = {
     ctaHref: "/payment?type=offline",
   },
   notScheduled: {
-    headline: "مفيش كورس أوفلاين محدد حالياً",
-    description: "بنحضّر الدفعة الجاية بكل اهتمام. ابعتلنا رسالة على الواتساب وأول ما نحدّد موعد، هتكون أول واحد يعرف.",
-    ctaLabel: "اشترك في القائمة",
-    // Uses config.whatsappDetails — the component should import from config
+    headline: "لا يوجد ورشة حضورية مجدولة حالياً",
+    description: "تابعنا للإعلان عن المواعيد الجديدة",
+    ctaLabel: "اشترك في قناة الواتساب للتنبيهات",
+    // Links to config.whatsappChannel (home section and /payment?type=offline).
   },
 };
 

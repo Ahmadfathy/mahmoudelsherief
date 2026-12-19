@@ -5,12 +5,14 @@ import {
   Sparkles, Landmark, Calendar, Clock, MapPin,
   Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
-  Copy, Check, Info, ImageUp, X, CheckCircle2, Loader2,
+  Copy, Check, Info, ImageUp, X, CheckCircle2, Loader2, CalendarX,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
-import { pricingContent, featuresContent, offlineCourseContent } from "@/lib/content";
+import { featuresContent, offlineCourseContent } from "@/lib/content";
 import { useCourses } from "@/lib/courses-store";
+import type { Course } from "@/lib/academy-data";
+import { coursePriceDisplay, discountBadgeLabel } from "@/lib/course-price";
 import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
@@ -67,8 +69,10 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function CombinedSummaryCard({ isOffline }: { isOffline: boolean }) {
+function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course: Course | undefined }) {
   const { scheduled } = offlineCourseContent;
+  // Online prices come from the API (admin panel); the offline workshop has no course row.
+  const price = coursePriceDisplay(course);
 
   return (
     <motion.div
@@ -101,22 +105,26 @@ function CombinedSummaryCard({ isOffline }: { isOffline: boolean }) {
         ) : (
           <>
             <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1 rounded-full text-xs font-bold mb-3">
-              {pricingContent.discountBadge}
+              {discountBadgeLabel(price)}
             </div>
-            <div className="flex items-baseline justify-center gap-2 mb-1">
-              <span className="text-lg text-[var(--color-muted)] line-through tabular">{pricingContent.originalPrice}</span>
-              <span className="text-xs text-[var(--color-muted)] uppercase tracking-widest">{pricingContent.currency}</span>
-            </div>
+            {price?.original && (
+              <div className="flex items-baseline justify-center gap-2 mb-1">
+                <span className="text-lg text-[var(--color-muted)] line-through tabular">{price.original}</span>
+                <span className="text-xs text-[var(--color-muted)] uppercase tracking-widest">{price.currency}</span>
+              </div>
+            )}
             <div className="flex items-baseline justify-center gap-2">
               <span
                 className="text-4xl md:text-5xl font-black text-[var(--color-fg)] tabular leading-none"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                {pricingContent.discountedPrice}
+                {price ? price.final : <span className="inline-block w-24 h-10 rounded-lg bg-[var(--color-border)] animate-pulse align-middle" aria-label="جاري تحميل السعر" />}
               </span>
-              <span className="text-base font-bold text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
-                {pricingContent.currency}
-              </span>
+              {price && (
+                <span className="text-base font-bold text-[var(--color-fg)]" style={{ fontFamily: "var(--font-display)" }}>
+                  {price.currency}
+                </span>
+              )}
             </div>
             <p className="mt-3 text-xs text-[var(--color-muted)]">هو ده المبلغ المطلوب تحويله</p>
           </>
@@ -671,6 +679,37 @@ function ReceiptUploadForm() {
   );
 }
 
+function OfflineWorkshopEmptyState() {
+  return (
+    <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto max-w-md text-center"
+      >
+        <span className="mx-auto mb-6 grid place-items-center w-20 h-20 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-muted)]">
+          <CalendarX size={36} strokeWidth={1.75} />
+        </span>
+        <h1 className="text-2xl md:text-3xl font-black text-[var(--color-fg)] mb-3" style={{ fontFamily: "var(--font-display)" }}>
+          {offlineCourseContent.notScheduled.headline}
+        </h1>
+        <p className="text-[var(--color-muted)] mb-8">{offlineCourseContent.notScheduled.description}</p>
+        <a
+          href={config.whatsappChannel}
+          onClick={() => trackEvent("join_whatsapp_channel", { location: "offline_payment" })}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90"
+        >
+          <MessageCircle size={18} strokeWidth={2} />
+          {offlineCourseContent.notScheduled.ctaLabel}
+        </a>
+      </motion.div>
+    </main>
+  );
+}
+
 export default function Payment() {
   const [searchParams] = useSearchParams();
   const variant: Variant = searchParams.get("type") === "offline" ? "offline" : "online";
@@ -682,6 +721,8 @@ export default function Payment() {
   // Offline workshop bookings are a separate product: never blocked, never wait on the check.
   const isCheckingSubscription = !isOffline && !subscription.ready;
   const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
+  // No workshop scheduled: show the empty state instead of placeholder workshop details.
+  const isOfflineUnavailable = isOffline && !config.offlineWorkshopActive;
   // Once per variant: the ref survives StrictMode's dev double-run, and ?type=offline ↔ online counts again.
   const trackedVariant = useRef<Variant | null>(null);
   useEffect(() => {
@@ -711,7 +752,9 @@ export default function Payment() {
         </div>
       </header>
 
-      {isCheckingSubscription ? (
+      {isOfflineUnavailable ? (
+        <OfflineWorkshopEmptyState />
+      ) : isCheckingSubscription ? (
         <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
           <Loader2 size={28} className="animate-spin text-[var(--color-muted)]" aria-label="جاري التحميل" />
         </main>
@@ -763,7 +806,7 @@ export default function Payment() {
 
             {/* Combined price + features/details, sticky on desktop (top-24 clears the 64px header) */}
             <aside className="lg:sticky lg:top-24 lg:self-start">
-              <CombinedSummaryCard isOffline={isOffline} />
+              <CombinedSummaryCard isOffline={isOffline} course={selectedCourse} />
             </aside>
 
             {/* Payment methods + action steps */}

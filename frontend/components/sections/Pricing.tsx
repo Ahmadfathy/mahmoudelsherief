@@ -4,12 +4,15 @@ import { pricingContent as p, featuresContent } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useCourses } from "@/lib/courses-store";
+import { coursePriceDisplay, discountBadgeLabel } from "@/lib/course-price";
 import { useHasSubscription } from "@/lib/subscription";
 import { trackEvent, useTrackOnView } from "@/lib/analytics";
 
 export function Pricing() {
   const { courses } = useCourses();
   const mainCourse = courses[0];
+  // Prices come from the API (admin panel), never from hard-coded content.
+  const price = coursePriceDisplay(mainCourse);
   const isSubscribed = useHasSubscription(mainCourse?.slug);
   const sectionRef = useTrackOnView<HTMLElement>("view_pricing");
 
@@ -35,7 +38,7 @@ export function Pricing() {
           <div className="relative mx-auto max-w-[560px]">
             <div className="relative bg-[var(--color-card)] border-2 border-[var(--color-secondary)]/30 rounded-3xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(161,98,7,0.25)]">
               <div className="bg-[var(--color-secondary)] text-[var(--color-card)] text-center py-3 px-5 text-sm font-bold tracking-wide">
-                {p.discountBadge}
+                {discountBadgeLabel(price)}
               </div>
 
               <div className="px-8 md:px-10 pt-6 pb-0 text-center">
@@ -47,27 +50,31 @@ export function Pricing() {
 
               <div className="px-8 md:px-10 pb-8 md:pb-10 pt-4">
                 <div className="text-center mb-8">
-                  <div className="flex items-baseline justify-center gap-3 mb-2">
-                    <span className="text-2xl text-[var(--color-muted)] line-through tabular">
-                      {p.originalPrice}
-                    </span>
-                    <span className="text-xs text-[var(--color-muted)] uppercase tracking-widest">
-                      {p.currency}
-                    </span>
-                  </div>
+                  {price?.original && (
+                    <div className="flex items-baseline justify-center gap-3 mb-2">
+                      <span className="text-2xl text-[var(--color-muted)] line-through tabular">
+                        {price.original}
+                      </span>
+                      <span className="text-xs text-[var(--color-muted)] uppercase tracking-widest">
+                        {price.currency}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-baseline justify-center gap-2">
                     <span
                       className="text-6xl md:text-7xl font-bold text-[var(--color-fg)] tabular leading-none"
                       style={{ fontFamily: "var(--font-display)" }}
                     >
-                      {p.discountedPrice}
+                      {price ? price.final : <span className="inline-block w-32 h-14 rounded-xl bg-[var(--color-border)] animate-pulse align-middle" aria-label="جاري تحميل السعر" />}
                     </span>
-                    <span
-                      className="text-2xl font-bold text-[var(--color-fg)]"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {p.currency}
-                    </span>
+                    {price && (
+                      <span
+                        className="text-2xl font-bold text-[var(--color-fg)]"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {price.currency}
+                      </span>
+                    )}
                   </div>
                 </div>
 

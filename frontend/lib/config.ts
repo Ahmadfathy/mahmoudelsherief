@@ -20,11 +20,13 @@ export const config = {
   paymentAccounts: {
     vodafone: {
       number: "01113010090",
-      holderName: "محمود الشريف محمد ابراهيم علي", // TODO: replace with the actual account holder's full name
+      // Intentionally shown masked (محمود ش*** م*** ا*** ع***) for privacy; see maskHolderName in Payment.tsx.
+      holderName: "محمود الشريف محمد ابراهيم علي",
     },
     instapay: {
       number: "01113010090",
-      holderName: "محمود الشريف محمد ابراهيم علي", // TODO: replace with actual (can be same or different from vodafone)
+      // Same account holder as Vodafone Cash, also shown masked for privacy.
+      holderName: "محمود الشريف محمد ابراهيم علي",
     },
   },
 
@@ -53,6 +55,11 @@ export const config = {
   // Hero video
   heroVideo: "/videos/hero.mp4",
   heroPoster: "/videos/hero-poster.png",
+
+  // Offline workshop: set to true when a workshop is scheduled (and fill in
+  // offlineCourseContent.scheduled in lib/content.ts with the real details).
+  // While false, /payment?type=offline and the home section show a "no workshop" state.
+  offlineWorkshopActive: false,
 
   // Brand
   brandName: "Mahmoud Sherief",

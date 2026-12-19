@@ -83,3 +83,36 @@ Steps to run on the production server when this change ships. Add a new section 
 
 - **Where new uploads go.** Receipts, uploaded lesson videos and lesson resource files are now saved straight to `storage/app/private`. They can only be reached through the authorized API endpoints.
 - **Bunny lessons are unaffected.** Locally, 25 lessons use Bunny and 3 use uploaded files.
+
+## Phase 2+3 — content + surprises (price, offline page, error pages, link previews)
+
+### Server (developer)
+
+1. **Set the production course price to 1998** (it was 2000 locally). The site now shows the price from the database, so this is the number visitors see crossed out:
+   ```bash
+   php artisan tinker --execute="App\Models\Course::where('slug','kors-altsoyr-balmobayl')->update(['price' => 1998]);"
+   ```
+   - The sale price stays `discounted_price = 999`, so the "خصم 50%" badge works out exactly.
+   - Discount codes apply to the 999, as before.
+   - Check the slug on production first: `php artisan tinker --execute="echo App\Models\Course::pluck('slug');"`. Mahmoud can also change both prices from the admin panel without a developer.
+2. **CORS: on the production `.env` set**
+   ```
+   CORS_ALLOWED_ORIGINS=https://mahmoudelsherief.com,https://www.mahmoudelsherief.com
+   ```
+   **If this is empty, every API call from the live site fails.** The first origin is also the "back to home" link on the backend's error pages. Run `php artisan config:cache` after changing it.
+3. **Deploy the new frontend build** (`npm run build`). It includes the new error page, the offline empty state, the meta tags and the images in `frontend/public/` (`og-image.jpg`, `favicon.png`, `apple-touch-icon.png`).
+4. **Backend error pages** (`resources/views/errors/*.blade.php`) need nothing extra. They show only when `APP_DEBUG=false`; with debug on, Laravel shows its own debug page instead. Run `php artisan view:cache` as usual.
+
+### Before launch (design)
+
+5. **Replace the interim `frontend/public/og-image.jpg`.** The current one (1200×630) was generated from `logo.jpg` plus the site title. A designed image featuring Mahmoud and the course branding is recommended. Keep the same file name and size: `index.html` already points at `https://mahmoudelsherief.com/og-image.jpg`.
+
+### Check it worked
+
+- **Link preview:** paste `https://mahmoudelsherief.com` into the Facebook Sharing Debugger (https://developers.facebook.com/tools/debug/) and press **Scrape Again**. WhatsApp uses the same tags but caches previews for a while, so test with a link it hasn't seen (for example `https://mahmoudelsherief.com/?v=1`).
+- **Not-found page:** `/this-page-does-not-exist` → the Arabic 404 page.
+- **Offline workshop page:** `/payment?type=offline` → "لا يوجد ورشة حضورية مجدولة حالياً".
+
+### Mahmoud (when a workshop is scheduled)
+
+- **To turn the workshop booking back on:** a developer sets `offlineWorkshopActive: true` in `frontend/lib/config.ts`, fills in the real details in `offlineCourseContent.scheduled` (`frontend/lib/content.ts`), and redeploys the frontend.

@@ -23,7 +23,7 @@ This document is for whoever sets up analytics on the site: GA4, Meta Pixel, Tik
 | 5 | `submit_payment` ⭐ | The server accepted the payment receipt. Never fires on validation errors or failed uploads. | `method`, `amount` (number, EGP, after any coupon), `currency` (`"EGP"`), `has_coupon` (boolean) | `Payment.tsx` | How many checkouts convert, and how many use a discount code? |
 | 6 | `register_account` | The registration email code (OTP) is verified, so the account is active. | none | `frontend/lib/auth-context.tsx` (`verifyRegistration`) | How many visitors create an account? |
 | 7 | `login` | A login succeeds. | `role`: `"student"` \| `"admin"` | Students: `lib/auth-context.tsx` (`login`). Admin: `lib/admin-auth.ts` (`adminLogin`) | How many returning students log in? |
-| 8 | `join_whatsapp_channel` | The WhatsApp channel button is clicked (it opens in a new tab). | none | `frontend/components/sections/WhatsAppChannel.tsx` | Does the channel CTA get used? |
+| 8 | `join_whatsapp_channel` | A WhatsApp channel button is clicked (it opens in a new tab). | `location`: `channel_section` \| `offline_section` \| `offline_payment` | `frontend/components/sections/WhatsAppChannel.tsx`, `frontend/components/sections/OfflineCourse.tsx`, `frontend/src/pages/Payment.tsx` | Does the channel CTA get used? Do visitors with no workshop to book follow the channel instead? |
 | 9 | `view_offline_section` | The offline (in-person) course section (`#offline`) is at least 50% visible. Once per page load. | none | `frontend/components/sections/OfflineCourse.tsx` | How much interest is there in the in-person workshop? |
 | 10 | `preview_free_lesson` | A free lesson is clicked in the lesson list of a course the visitor hasn't subscribed to. | `lesson_id` (string) | `frontend/src/pages/CourseDetail.tsx` | Do free previews lead to subscriptions? Which lessons sell the course? |
 
@@ -47,7 +47,7 @@ This document is for whoever sets up analytics on the site: GA4, Meta Pixel, Tik
 // 7
 { event: "login", role: "student" }
 // 8
-{ event: "join_whatsapp_channel" }
+{ event: "join_whatsapp_channel", location: "channel_section" }
 // 9
 { event: "view_offline_section" }
 // 10
