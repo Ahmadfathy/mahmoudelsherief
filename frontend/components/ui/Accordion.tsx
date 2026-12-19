@@ -147,7 +147,7 @@ function AccordionItem({
                           {lesson.title}
                         </span>
                         {lesson.isPreview && (
-                          <span className="flex items-center gap-1 text-xs font-medium text-[var(--color-secondary)] bg-[var(--color-secondary)]/10 px-2 py-1 rounded-full whitespace-nowrap">
+                          <span className="flex items-center gap-1 text-sm font-medium text-[var(--color-secondary)] bg-[var(--color-secondary)]/10 px-2 py-1 rounded-full whitespace-nowrap">
                             <PlayCircle size={12} strokeWidth={2} />
                             درس مجاني
                           </span>

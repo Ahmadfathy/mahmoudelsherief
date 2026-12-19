@@ -36,6 +36,16 @@ function TikTokIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+/** Phone number / email inside Arabic text: reads left-to-right, and wraps (email before the "@") instead of overflowing. */
+function LtrValue({ value }: { value: string }) {
+  const at = value.indexOf("@");
+  return (
+    <span dir="ltr" className="inline-block max-w-full text-right [overflow-wrap:anywhere]">
+      {at === -1 ? value : <>{value.slice(0, at)}<wbr />{value.slice(at)}</>}
+    </span>
+  );
+}
+
 export function Contact() {
   const reduceMotion = useReducedMotion();
   const buttonHrefs: Record<string, string> = {
@@ -100,7 +110,7 @@ export function Contact() {
         </div>
 
         {/* Contact cards */}
-        <div className="grid md:grid-cols-3 gap-5 md:gap-7 mb-16 mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-7 mb-16 mx-auto">
           {contactContent.buttons.map((btn, i) => {
             const Icon = iconMap[btn.icon as keyof typeof iconMap];
             const href = buttonHrefs[btn.type];
@@ -137,10 +147,10 @@ export function Contact() {
                         {btn.label}
                       </div>
                       <div
-                        className="text-base md:text-md font-semibold text-[var(--color-fg)] truncate"
+                        className="text-base font-semibold text-[var(--color-fg)] text-start"
                         style={{ fontFamily: "var(--font-display)" }}
                       >
-                        {btn.value}
+                        {btn.type === "whatsapp" ? btn.value : <LtrValue value={btn.value} />}
                       </div>
                     </div>
                   </div>

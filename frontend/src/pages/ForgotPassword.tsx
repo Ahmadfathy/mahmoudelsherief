@@ -69,8 +69,8 @@ export default function ForgotPassword() {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
-          <Link to="/subscribe" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)] hover:text-[var(--color-fg)]"><ArrowRight size={17} />الرجوع لتسجيل الدخول</Link>
-          <Link to="/" className="flex items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]"><Camera size={16} /></span>{config.brandName}</Link>
+          <Link to="/subscribe" className="tap-link gap-2 text-sm font-bold text-[var(--color-muted)] hover:text-[var(--color-fg)]"><ArrowRight size={17} />الرجوع لتسجيل الدخول</Link>
+          <Link to="/" className="flex min-h-10 items-center gap-2 font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]"><Camera size={16} /></span>{config.brandName}</Link>
         </div>
       </header>
       <main className="mx-auto max-w-lg px-5 py-16 md:py-24">

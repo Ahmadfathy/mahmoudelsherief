@@ -3,7 +3,7 @@ import { LogOut, Shield, UserRoundCog, Menu, Home } from "lucide-react";
 import { adminLogout } from "@/lib/admin-auth";
 
 const profileLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `h-9 px-4 rounded-full text-sm font-bold flex items-center gap-1.5 transition-colors ${
+  `h-10 px-4 rounded-full text-sm font-bold flex items-center gap-1.5 transition-colors ${
     isActive
       ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
       : "hover:bg-[var(--color-subtle)] text-[var(--color-fg)]"
@@ -37,7 +37,7 @@ export function AdminHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
           {/* Back to public site — text on desktop, icon-only on mobile */}
           <Link
             to="/"
-            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
+            className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
           >
             <Home size={15} strokeWidth={1.75} />
             <span>العودة للموقع</span>
@@ -45,7 +45,7 @@ export function AdminHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
           <Link
             to="/"
             aria-label="العودة للموقع"
-            className="md:hidden grid place-items-center w-9 h-9 rounded-full border border-[var(--color-border)] hover:border-[var(--color-fg)] text-[var(--color-fg)] transition-colors"
+            className="md:hidden grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] hover:border-[var(--color-fg)] text-[var(--color-fg)] transition-colors"
           >
             <Home size={16} strokeWidth={1.75} />
           </Link>
@@ -58,7 +58,7 @@ export function AdminHeader({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
             onClick={() => {
               void adminLogout().finally(() => navigate("/admin/login", { replace: true }));
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-red-500 transition-colors hover:bg-red-500/10"
+            className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold text-red-500 transition-colors hover:bg-red-500/10"
           >
             <LogOut size={15} />
             <span className="hidden lg:inline">تسجيل الخروج</span>

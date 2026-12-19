@@ -74,14 +74,14 @@ function LoginForm({
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <div>
           <PhoneInput value={phone} onChange={(value) => { setPhone(value); setError(""); }} country={loginCountry} onCountryChange={setLoginCountry} invalid={Boolean(error) && !isValidPhoneInput(phone, loginCountry)} autoFocus={!prefill?.phone} className="h-11 rounded-lg" inputBackgroundClassName="bg-[var(--color-bg)]" />
-          <p className="mt-1 text-xs text-[var(--color-muted)]">رقم الموبايل بدون الصفر الأول</p>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">رقم الموبايل بدون الصفر الأول</p>
         </div>
         <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" autoFocus={Boolean(prefill?.phone)} className="h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-[var(--color-fg)]" />
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
             onClick={onNavigateAway}
-            className="text-xs font-bold text-[var(--color-primary)] hover:underline"
+            className="tap-link text-sm font-bold text-[var(--color-primary)] hover:underline"
           >
             نسيت كلمة السر؟
           </Link>
@@ -207,7 +207,7 @@ export function AuthModal({
               type="button"
               onClick={close}
               aria-label="إغلاق"
-              className="absolute top-3 end-3 grid place-items-center w-8 h-8 rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
+              className="absolute top-2 end-2 grid place-items-center w-10 h-10 rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-subtle)] transition-colors"
             >
               <X size={18} />
             </button>
@@ -231,7 +231,7 @@ export function AuthModal({
                       role="tab"
                       aria-selected={mode === tab.value}
                       onClick={() => { setMode(tab.value); setLoginPrefill(null); }}
-                      className={`h-9 rounded-full text-sm font-bold transition-colors ${
+                      className={`h-10 rounded-full text-sm font-bold transition-colors ${
                         mode === tab.value
                           ? "bg-[var(--color-fg)] text-[var(--color-bg)]"
                           : "text-[var(--color-muted)] hover:text-[var(--color-fg)]"

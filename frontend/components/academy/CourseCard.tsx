@@ -5,8 +5,10 @@ import type { Course } from "@/lib/academy-data";
 import { useAuth } from "@/lib/auth-context";
 
 export function CourseCard({ course, index = 0 }: { course: Course; index?: number }) {
-  const { hasAccess } = useAuth();
-  const locked = course.requiresSubscription && !hasAccess(course.slug);
+  const { user, loading, sessionError, hasAccess } = useAuth();
+  // No "subscribers only" badge until the saved session is checked: it may be a subscriber.
+  const sessionPending = loading || (sessionError && !user);
+  const locked = !sessionPending && course.requiresSubscription && !hasAccess(course.slug);
   const lessonCount = course.units.length
     ? course.units.reduce((sum, u) => sum + u.lessons.length, 0)
     : course.lessonsCount ?? 0;
@@ -46,7 +48,7 @@ export function CourseCard({ course, index = 0 }: { course: Course; index?: numb
           </div>
 
           {locked && (
-            <span className="absolute top-3 end-3 flex items-center gap-1 bg-black/70 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+            <span className="absolute top-3 end-3 flex items-center gap-1 bg-black/70 text-white text-sm font-bold px-2.5 py-1 rounded-full">
               <Lock size={12} strokeWidth={2} />
               للمشتركين فقط
             </span>

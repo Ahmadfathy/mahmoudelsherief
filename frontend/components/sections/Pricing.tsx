@@ -42,7 +42,7 @@ export function Pricing() {
               </div>
 
               <div className="px-8 md:px-10 pt-6 pb-0 text-center">
-                <div className="inline-flex items-center gap-1.5 bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-3 py-1 rounded-full text-xs font-bold">
+                <div className="inline-flex items-center gap-1.5 bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-3 py-1 rounded-full text-sm font-bold">
                   <Monitor size={11} strokeWidth={2.5} />
                   النسخة الأون لاين
                 </div>
@@ -114,7 +114,7 @@ export function Pricing() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2 mb-1">
                         <span className="font-bold text-[var(--color-fg)]">{p.guarantee.title}</span>
-                        <span className="text-xs tabular text-[var(--color-secondary)] font-bold">
+                        <span className="text-sm tabular text-[var(--color-secondary)] font-bold">
                           {p.guarantee.duration}
                         </span>
                       </div>

@@ -62,12 +62,12 @@ export function Footer() {
             >
               {footerContent.navHeading}
             </h4>
-            <ul className="space-y-2">
+            <ul>
               {visibleNavItems.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors text-sm"
+                    className="tap-link -ms-1 text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors text-sm"
                   >
                     {item.label}
                   </a>
@@ -121,11 +121,11 @@ export function Footer() {
 
           {/* Legal links — centered on mobile, between copyright and credit on desktop */}
           <div className="flex items-center gap-3 md:gap-4">
-            <Link to="/privacy" className="hover:text-[var(--color-primary)] transition-colors">
+            <Link to="/privacy" className="tap-link hover:text-[var(--color-primary)] transition-colors">
               سياسة الخصوصية
             </Link>
             <span className="w-1 h-1 rounded-full bg-[var(--color-border)]" aria-hidden />
-            <Link to="/terms" className="hover:text-[var(--color-primary)] transition-colors">
+            <Link to="/terms" className="tap-link hover:text-[var(--color-primary)] transition-colors">
               الشروط والأحكام
             </Link>
           </div>
@@ -136,7 +136,7 @@ export function Footer() {
               href="https://wa.me/01155155788"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--color-primary)] hover:underline bold mx-1"
+              className="text-[var(--color-primary)] hover:underline bold tap-link"
             >
               Ahmad Fathy
             </a>

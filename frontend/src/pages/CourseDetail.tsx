@@ -17,6 +17,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { AcademyHeader } from "@/components/academy/AcademyHeader";
+import { LoadingShell, SessionConnectionError } from "@/components/academy/SessionStatus";
 import type { Lesson } from "@/lib/academy-data";
 import { useCourses } from "@/lib/courses-store";
 import { useAuth } from "@/lib/auth-context";
@@ -165,14 +166,14 @@ function CourseVideoPlayer({ src, title }: { src: string; title?: string }) {
         </button>
       )}
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-4 pb-3 pt-8 text-white" dir="ltr">
-        <button type="button" onClick={togglePlayback} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+        <button type="button" onClick={togglePlayback} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25">
           {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
         </button>
         <span className="shrink-0 text-xs tabular-nums">{formatVideoTime(currentTime)} / {formatVideoTime(duration)}</span>
-        <input type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={(event) => seek(Number(event.target.value))} aria-label="وقت الفيديو" className="min-w-0 flex-1 accent-[var(--color-primary)]" />
+        <input type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={(event) => seek(Number(event.target.value))} aria-label="وقت الفيديو" className="h-10 min-w-0 flex-1 accent-[var(--color-primary)]" />
         <Volume2 size={17} className="hidden shrink-0 sm:block" />
-        <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="مستوى الصوت" className="hidden w-20 accent-[var(--color-primary)] sm:block" />
-        <button type="button" onClick={() => void playerRef.current?.requestFullscreen()} aria-label="ملء الشاشة" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15">
+        <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="مستوى الصوت" className="hidden h-10 w-20 accent-[var(--color-primary)] sm:block" />
+        <button type="button" onClick={() => void playerRef.current?.requestFullscreen()} aria-label="ملء الشاشة" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/15">
           <Maximize size={18} />
         </button>
       </div>
@@ -254,14 +255,14 @@ function YouTubeVideoPlayer({ videoId }: { videoId: string; title?: string }) {
     <div ref={hostRef} className="relative h-full w-full overflow-hidden bg-black">
       <div ref={playerRef} className="h-full w-full" />
       <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-4 pb-3 pt-8 text-white" dir="ltr">
-        <button type="button" disabled={!ready} onClick={togglePlayback} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50">
+        <button type="button" disabled={!ready} onClick={togglePlayback} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50">
           {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
         </button>
         <span className="shrink-0 text-xs tabular-nums">{formatVideoTime(currentTime)} / {formatVideoTime(duration)}</span>
-        <input type="range" min="0" max={duration || 0} step="1" value={Math.min(currentTime, duration || 0)} disabled={!ready} onChange={(event) => seek(Number(event.target.value))} aria-label="وقت الفيديو" className="min-w-0 flex-1 accent-[var(--color-primary)]" />
+        <input type="range" min="0" max={duration || 0} step="1" value={Math.min(currentTime, duration || 0)} disabled={!ready} onChange={(event) => seek(Number(event.target.value))} aria-label="وقت الفيديو" className="h-10 min-w-0 flex-1 accent-[var(--color-primary)]" />
         <Volume2 size={17} className="hidden shrink-0 sm:block" />
-        <input type="range" min="0" max="100" step="1" value={volume} disabled={!ready} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="مستوى الصوت" className="hidden w-20 accent-[var(--color-primary)] sm:block" />
-        <button type="button" onClick={() => void hostRef.current?.requestFullscreen()} aria-label="ملء الشاشة" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15">
+        <input type="range" min="0" max="100" step="1" value={volume} disabled={!ready} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="مستوى الصوت" className="hidden h-10 w-20 accent-[var(--color-primary)] sm:block" />
+        <button type="button" onClick={() => void hostRef.current?.requestFullscreen()} aria-label="ملء الشاشة" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/15">
           <Maximize size={18} />
         </button>
       </div>
@@ -271,10 +272,12 @@ function YouTubeVideoPlayer({ videoId }: { videoId: string; title?: string }) {
 
 export default function CourseDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const { user, hasAccess } = useAuth();
+  const { user, loading: authLoading, sessionError, hasAccess } = useAuth();
   const { openLogin } = useAuthModal();
-  const { courses, loadCourse } = useCourses();
+  const { courses, loading: coursesLoading, loadCourse } = useCourses();
   const course = courses.find((c) => c.slug === slug);
+  // Wraps the player in both views (locked preview / enrolled); lesson taps scroll to it on mobile.
+  const playerAnchorRef = useRef<HTMLDivElement>(null);
   const [pageLoading, setPageLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [protectedVideoUrl, setProtectedVideoUrl] = useState("");
@@ -296,7 +299,9 @@ export default function CourseDetail() {
   );
 
   useEffect(() => {
-    if (!slug) return;
+    // Wait until we know who is asking and which courses exist: loading earlier would fetch the
+    // public version of the course (no videos) for a subscriber.
+    if (!slug || authLoading || sessionError || coursesLoading) return;
     setPageLoading(true);
     setPageError("");
     const canLoadProtected = Boolean(user && course && (!course.requiresSubscription || hasAccess(course.slug)));
@@ -305,7 +310,7 @@ export default function CourseDetail() {
         ? "رابط الكورس غير موجود أو تم تغييره. ارجع إلى قائمة الكورسات واختر الكورس من جديد."
         : friendlyApiError(requestError, "تعذر تحميل الكورس.")))
       .finally(() => setPageLoading(false));
-  }, [slug, user?.id, courseLocked]);
+  }, [slug, user?.id, courseLocked, authLoading, sessionError, coursesLoading]);
 
   useEffect(() => {
     if (!course?.units.length) return;
@@ -358,7 +363,16 @@ export default function CourseDetail() {
     setThumbnailDismissed(false);
   }, [activeLessonId]);
 
-  if (pageLoading && !course) return <div className="min-h-screen grid place-items-center">جاري تحميل الكورس...</div>;
+  // Never show the "log in / subscribe" card before the session and the course are both known.
+  const sessionUnknown = sessionError && !user;
+  if (authLoading || pageLoading || sessionUnknown) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
+        <AcademyHeader />
+        {sessionUnknown ? <SessionConnectionError /> : <LoadingShell label="جاري تحميل الكورس..." />}
+      </div>
+    );
+  }
   if (!course) return (
     <div className="min-h-screen grid place-items-center px-5">
       <div className="max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center">
@@ -379,6 +393,14 @@ export default function CourseDetail() {
 
   function selectLesson(lessonId: string) {
     setActiveLessonId(lessonId);
+    // Below lg the player isn't next to the list, so a tap would look like it did nothing.
+    if (window.innerWidth < 1024) {
+      // After React has rendered the new lesson.
+      window.setTimeout(() => {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        playerAnchorRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }, 100);
+    }
   }
 
   async function goNext() {
@@ -414,7 +436,7 @@ export default function CourseDetail() {
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-6">
         <Link
           to="/academy"
-          className="inline-flex items-center gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors mb-4"
+          className="tap-link -ms-1 mb-2 gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors"
         >
           <ArrowLeft size={16} className="flip-rtl" />
           رجوع للأكاديمية
@@ -424,10 +446,10 @@ export default function CourseDetail() {
 
         {locked ? (
           <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-            <div className="min-w-0">
+            <div ref={playerAnchorRef} className="min-w-0 scroll-mt-20">
               {activeLesson?.isPreview ? (
                 <>
-                  <div className="mb-3 flex items-center justify-between gap-3"><div><span className="inline-flex rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-600">درس مجاني</span><h1 className="mt-2 text-xl font-black">{activeLesson.title}</h1></div></div>
+                  <div className="mb-3 flex items-center justify-between gap-3"><div><span className="inline-flex rounded-full bg-green-500/15 px-3 py-1 text-sm font-bold text-green-600">درس مجاني</span><h1 className="mt-2 text-xl font-black">{activeLesson.title}</h1></div></div>
                   <div className="grid aspect-video place-items-center overflow-hidden rounded-2xl border border-[var(--color-border)] bg-black">
                     {activeLesson.thumbnailImageUrl && !thumbnailDismissed ? (
                       <button type="button" onClick={() => setThumbnailDismissed(true)} className="group relative h-full w-full" aria-label={`تشغيل ${activeLesson.title}`}><img src={activeLesson.thumbnailImageUrl} alt={`صورة درس ${activeLesson.title}`} className="h-full w-full object-cover" /><span className="absolute inset-0 bg-black/20" /><span className="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-white/90 text-[var(--color-primary)] shadow-xl"><Play size={28} fill="currentColor" /></span></button>
@@ -452,7 +474,7 @@ export default function CourseDetail() {
             <aside className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] lg:sticky lg:top-20 lg:max-h-[75vh] lg:overflow-y-auto">
               <div className="border-b border-[var(--color-border)] p-4">
                 <h2 className="font-black">محتوى الكورس</h2>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">يمكنك مشاهدة عناوين جميع الدروس قبل الاشتراك</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">يمكنك مشاهدة عناوين جميع الدروس قبل الاشتراك</p>
               </div>
               <div>
                 {course.units.map((unit) => (
@@ -492,9 +514,9 @@ export default function CourseDetail() {
                             <span className="min-w-0 flex-1">
                               <span className="block leading-snug">{lesson.title}</span>
                               {lesson.isPreview ? (
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600"><PlayCircle size={11} />درس مجاني</span>
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-sm font-bold text-green-600"><PlayCircle size={14} />درس مجاني</span>
                               ) : (
-                                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold"><Lock size={10} />للمشتركين فقط</span>
+                                <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold"><Lock size={13} />للمشتركين فقط</span>
                               )}
                             </span>
                           </button>
@@ -510,7 +532,7 @@ export default function CourseDetail() {
           <div className="flex flex-col-reverse lg:flex-row gap-6">
             {/* Main content */}
             <div className="flex-1 min-w-0">
-              <div className="rounded-2xl overflow-hidden border border-[var(--color-border)] bg-black aspect-video grid place-items-center">
+              <div ref={playerAnchorRef} className="scroll-mt-20 rounded-2xl overflow-hidden border border-[var(--color-border)] bg-black aspect-video grid place-items-center">
                 {activeLesson?.thumbnailImageUrl && !thumbnailDismissed ? (
                   <button type="button" onClick={() => setThumbnailDismissed(true)} className="group relative h-full w-full" aria-label={`تشغيل ${activeLesson.title}`}>
                     <img src={activeLesson.thumbnailImageUrl} alt={`صورة درس ${activeLesson.title}`} className="h-full w-full object-cover" />
@@ -580,7 +602,7 @@ export default function CourseDetail() {
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-[var(--color-primary)] hover:underline text-sm py-1"
+                          className="flex items-center gap-2 text-[var(--color-primary)] hover:underline text-sm min-h-10 py-1"
                         >
                           <Link2 size={16} />
                           {link.label}
@@ -591,7 +613,7 @@ export default function CourseDetail() {
                           type="button"
                           key={file.url}
                           onClick={() => void downloadResource(file.url, file.label)}
-                          className="flex items-center gap-2 text-[var(--color-primary)] hover:underline text-sm py-1"
+                          className="flex items-center gap-2 text-[var(--color-primary)] hover:underline text-sm min-h-10 py-1"
                         >
                           <FileDown size={16} />
                           {file.label}
@@ -666,8 +688,8 @@ export default function CourseDetail() {
                                       <span className="min-w-0 flex-1 leading-snug">
                                         <span className="block">{lesson.title}</span>
                                         {lesson.isPreview && (
-                                          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600">
-                                            <PlayCircle size={11} />
+                                          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-sm font-bold text-green-600">
+                                            <PlayCircle size={14} />
                                             درس مجاني
                                           </span>
                                         )}

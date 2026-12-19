@@ -150,7 +150,7 @@ export function CourseEditor({ course }: { course: Course }) {
           <p className="text-sm text-[var(--color-muted)] mt-1">
             {course.units.length} وحدة · {lessonsCount} درس
           </p>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">اسحب أي وحدة أو درس من علامة التحريك لتغيير الترتيب.</p>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">اسحب أي وحدة أو درس من علامة التحريك لتغيير الترتيب.</p>
         </div>
         <div className="space-y-2">
           {course.units.map((unit, unitIndex) => {
@@ -200,7 +200,7 @@ export function CourseEditor({ course }: { course: Course }) {
                   <button
                     type="button"
                     onClick={() => setOpenUnitId(isOpen ? null : unit.id)}
-                    className="flex-1 flex items-center justify-between gap-2 text-start"
+                    className="flex-1 flex min-h-10 items-center justify-between gap-2 text-start"
                   >
                     <span className="text-sm font-bold">{unit.title}</span>
                     <ChevronDown
@@ -215,7 +215,7 @@ export function CourseEditor({ course }: { course: Course }) {
                       if (next && next.trim()) updateUnit(course.id, unit.id, next.trim());
                     }}
                     aria-label="تعديل عنوان الوحدة"
-                    className="grid place-items-center w-8 h-8 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
+                    className="grid shrink-0 place-items-center w-10 h-10 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
                   >
                     <Pencil size={14} />
                   </button>
@@ -227,7 +227,7 @@ export function CourseEditor({ course }: { course: Course }) {
                       }
                     }}
                     aria-label="حذف الوحدة"
-                    className="grid place-items-center w-8 h-8 rounded-full hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                    className="grid shrink-0 place-items-center w-10 h-10 rounded-full hover:bg-red-500/10 hover:text-red-500 transition-colors"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -285,14 +285,14 @@ export function CourseEditor({ course }: { course: Course }) {
                               <span className="min-w-5 text-center text-xs font-bold tabular-nums">{lessonIndex + 1}</span>
                             </span>
                             {lesson.thumbnailImageUrl && <img src={lesson.thumbnailImageUrl} alt="" className="h-10 w-16 shrink-0 rounded-md border border-[var(--color-border)] object-cover" />}
-                            <span className="min-w-0"><span className="block truncate">{lesson.title}</span>{lesson.isPreview && <span className="mt-1 inline-flex rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-600">درس مجاني</span>}</span>
+                            <span className="min-w-0"><span className="block truncate">{lesson.title}</span>{lesson.isPreview && <span className="mt-1 inline-flex rounded-full bg-green-500/15 px-2 py-0.5 text-sm font-bold text-green-600">درس مجاني</span>}</span>
                           </span>
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               onClick={() => setEditingLesson({ unitId: unit.id, lessonId: lesson.id })}
                               aria-label="تعديل الدرس"
-                              className="grid place-items-center w-7 h-7 rounded-full hover:bg-[var(--color-card)] transition-colors"
+                              className="grid place-items-center w-10 h-10 rounded-full hover:bg-[var(--color-card)] transition-colors"
                             >
                               <Pencil size={13} />
                             </button>
@@ -304,7 +304,7 @@ export function CourseEditor({ course }: { course: Course }) {
                                 }
                               }}
                               aria-label="حذف الدرس"
-                              className="grid place-items-center w-7 h-7 rounded-full hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                              className="grid shrink-0 place-items-center w-10 h-10 rounded-full hover:bg-red-500/10 hover:text-red-500 transition-colors"
                             >
                               <Trash2 size={13} />
                             </button>
@@ -326,7 +326,7 @@ export function CourseEditor({ course }: { course: Course }) {
                       <button
                         type="button"
                         onClick={() => setAddingLessonUnitId(unit.id)}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--color-subtle)] text-xs font-bold hover:bg-[var(--color-border)] transition-colors"
+                        className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-[var(--color-subtle)] text-sm font-bold hover:bg-[var(--color-border)] transition-colors"
                       >
                         <Plus size={13} />
                         إضافة درس
@@ -347,11 +347,11 @@ export function CourseEditor({ course }: { course: Course }) {
             value={newUnitTitle}
             onChange={(e) => setNewUnitTitle(e.target.value)}
             placeholder="عنوان وحدة جديدة"
-            className="flex-1 h-9 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
+            className="flex-1 min-w-0 h-10 px-3 text-sm rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity"
+            className="inline-flex shrink-0 items-center gap-1.5 h-10 px-3 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <Plus size={14} />
             إضافة وحدة
@@ -380,7 +380,7 @@ export function CourseEditor({ course }: { course: Course }) {
           <div className="p-5 space-y-4">
             {/* Status badges */}
             <div className="flex flex-wrap gap-1.5">
-              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold ${
                 course.isPublished
                   ? "bg-green-500/10 text-green-700"
                   : "bg-[var(--color-subtle)] text-[var(--color-muted)]"
@@ -388,7 +388,7 @@ export function CourseEditor({ course }: { course: Course }) {
                 <span className={`w-1.5 h-1.5 rounded-full ${course.isPublished ? "bg-green-600" : "bg-[var(--color-muted)]"}`} />
                 {course.isPublished ? "منشور" : "غير منشور"}
               </span>
-              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-sm font-bold ${
                 course.requiresSubscription
                   ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                   : "bg-[var(--color-secondary)]/15 text-[var(--color-secondary)]"
@@ -399,7 +399,7 @@ export function CourseEditor({ course }: { course: Course }) {
 
             {/* Title */}
             <div>
-              <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">عنوان الكورس</p>
+              <p className="text-sm text-[var(--color-muted)] mb-1 uppercase tracking-widest">عنوان الكورس</p>
               <h3 className="text-lg font-black text-[var(--color-fg)] leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                 {course.title}
               </h3>
@@ -408,14 +408,14 @@ export function CourseEditor({ course }: { course: Course }) {
             {/* Subtitle */}
             {course.subtitle && (
               <div>
-                <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">الوصف</p>
+                <p className="text-sm text-[var(--color-muted)] mb-1 uppercase tracking-widest">الوصف</p>
                 <p className="text-sm text-[var(--color-fg)] leading-relaxed">{course.subtitle}</p>
               </div>
             )}
 
             {/* Price */}
             <div>
-              <p className="text-xs text-[var(--color-muted)] mb-1 uppercase tracking-widest">السعر</p>
+              <p className="text-sm text-[var(--color-muted)] mb-1 uppercase tracking-widest">السعر</p>
               <div className="flex items-baseline gap-2">
                 <p className="text-2xl font-black text-[var(--color-fg)] tabular" style={{ fontFamily: "var(--font-display)" }}>
                   {effectivePrice > 0 ? `${effectivePrice.toLocaleString("ar-EG")} ج.م` : "مجاني"}
@@ -428,13 +428,13 @@ export function CourseEditor({ course }: { course: Course }) {
 
             {/* Instructor */}
             <div className="pt-4 border-t border-dashed border-[var(--color-border)]">
-              <p className="text-xs text-[var(--color-muted)] mb-2 uppercase tracking-widest">المدرب</p>
+              <p className="text-sm text-[var(--color-muted)] mb-2 uppercase tracking-widest">المدرب</p>
               <p className="font-bold text-[var(--color-fg)]">{course.instructor.name || "—"}</p>
               {course.instructor.title && (
                 <p className="text-sm text-[var(--color-muted)]">{course.instructor.title}</p>
               )}
               {course.instructor.bio && (
-                <p className="text-xs text-[var(--color-muted)] leading-relaxed mt-2 line-clamp-3">
+                <p className="text-sm text-[var(--color-muted)] leading-relaxed mt-2 line-clamp-3">
                   {course.instructor.bio}
                 </p>
               )}

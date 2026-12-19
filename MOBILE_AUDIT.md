@@ -19,7 +19,11 @@ States tested:
 - **Logged-in student without a subscription**, for the payment form and the success modal.
 - **Admin.**
 
-Report only. Nothing was fixed or committed.
+The audit itself was report-only.
+
+**Update, Phase 1 fixes, 2026-12-19:** 14 of the 25 issues are fixed (marked ✅) and P9 is partly fixed. The only blocker is closed. After-screenshots: `mobile-audit-screenshots/phase1-after/`.
+
+**Still open (Phase 2):** I5 (testimonials length), I6 (admin tables), I10 (drawer scroll hint), P3, P5, P6, P7, P8, P9 (inputs), P10, R2. The counts and the per-page table below are from the original audit.
 
 **How the risky steps were tested:**
 - The register request and the payment request were answered inside the browser, so the OTP step and the payment success modal were reached without writing anything to the database.
@@ -55,7 +59,8 @@ Report only. Nothing was fixed or committed.
 
 ## 🔴 Blockers (page unusable on mobile)
 
-### B1 — The home-page header doesn't fit between 768 and 1023px wide. Its subscribe button and theme toggle end up off-screen and can't be reached.
+### ✅ B1 — The home-page header doesn't fit between 768 and 1023px wide. Its subscribe button and theme toggle end up off-screen and can't be reached.
+- **Fixed (Phase 1):** the hamburger menu now stays until 1024px, and the desktop nav is compact from 1024 to 1279 (it did not fit at 1024 as it was). Checked for guest, student and admin at 768, 844, 1023, 1024, 1100 and 1280.
 - **Page:** `/`, logged out and logged in.
 - **Viewport:** 768×1024 (iPad portrait) and 844×390 (phone in landscape).
 - **Issue:**
@@ -78,7 +83,8 @@ Report only. Nothing was fixed or committed.
 
 ## 🟠 Important (bad UX, must fix for launch)
 
-### I1 — An enrolled student who opens a course link directly is shown "subscribers only, log in" until their session loads
+### ✅ I1 — An enrolled student who opens a course link directly is shown "subscribers only, log in" until their session loads
+- **Fixed (Phase 1):** pages show a loading spinner until the session and the right version of the course are known. With 3s of added API latency the student never sees "log in".
 - **Page:** `/academy/:slug` (enrolled student).
 - **Viewport:** all.
 - **Issue:**
@@ -94,7 +100,8 @@ Report only. Nothing was fixed or committed.
 - **Cause:** `courseLocked` (`frontend/src/pages/CourseDetail.tsx:292`) is calculated from `user` without waiting for the auth `loading` state.
 - **Screenshot:** `mobile-audit-screenshots/I1-enrolled-student-sees-lock-375x667.png`
 
-### I2 — A network error during session restore logs the student out
+### ✅ I2 — A network error during session restore logs the student out
+- **Fixed (Phase 1):** only a 401 ends the session. On other errors the session is kept, a "تعذر الاتصال" screen with a retry button appears, and the app reconnects on its own.
 - **Page:** every page, for a logged-in student.
 - **Viewport:** all (this is about the network, not the layout).
 - **Issue:**
@@ -104,7 +111,8 @@ Report only. Nothing was fixed or committed.
   - **Inconsistency:** the 25-second background check right below it already ignores network errors on purpose.
 - **Screenshot:** `mobile-audit-screenshots/I2-offline-session-logout-375x667.png`
 
-### I3 — On phones the course player is below the lesson list, and tapping a lesson doesn't bring the player into view
+### ✅ I3 — On phones the course player is below the lesson list, and tapping a lesson doesn't bring the player into view
+- **Fixed (Phase 1):** below 1024px, tapping a lesson scrolls to the player (enrolled and free-preview views). The list still comes first on the page.
 - **Page:** `/academy/:slug` (enrolled).
 - **Viewport:** 360, 375, 390, 430 and 844×390.
 - **Issue:**
@@ -114,7 +122,8 @@ Report only. Nothing was fixed or committed.
 - **Selector:** the player block (`aspect-video` container) below the units accordion in `CourseDetail.tsx`.
 - **Screenshot:** `mobile-audit-screenshots/I3-player-below-lesson-list-375x667.png`
 
-### I4 — Contact cards: cut off on phones, truncated in landscape and on tablet
+### ✅ I4 — Contact cards: cut off on phones, truncated in landscape and on tablet
+- **Fixed (Phase 1):** cards fit at every width, stack until 1024px, and the email wraps before the "@" when needed.
 - **Page:** `/` `#contact`.
 - **Viewport:**
   - **Phones (clipped):** 375, 390, 360.
@@ -155,7 +164,8 @@ Report only. Nothing was fixed or committed.
 - **Selector:** `div.overflow-x-auto.rounded-xl` (in `UsersListPanel` / `PaymentsPanel`).
 - **Screenshot:** `mobile-audit-screenshots/I6-admin-payments-table-375x667.png`
 
-### I7 — "Back" links are 20px tall
+### ✅ I7 — "Back" links are 20px tall
+- **Fixed (Phase 1):** all back links are at least 40px tall (`tap-link` utility in `src/index.css`).
 - **Page:** the payment pages, `/subscribe`, `/privacy`, `/terms`, `/forgot-password`, `/reset-password` and the course page.
 - **Viewport:** all.
 - **Issue:** the main way back on these pages is a text-only link.
@@ -165,14 +175,16 @@ Report only. Nothing was fixed or committed.
   - "الرجوع لتسجيل الدخول": 20–40px tall
 - **Selector:** `a.flex.items-center.gap-2` "الرجوع…" in each page's header.
 
-### I8 — The academy header's brand text wraps onto 3 lines and is cut off at the top on small phones
+### ✅ I8 — The academy header's brand text wraps onto 3 lines and is cut off at the top on small phones
+- **Fixed (Phase 1):** fixed earlier, with the academy home button: phones show the short "الأكاديمية" brand.
 - **Page:** `/academy`, `/academy/:slug`, `/dashboard`, `/profile`.
 - **Viewport:** 360 and 375 (3 lines, cut off); 390 and 430 wrap onto 2 lines.
 - **Issue:** "Mahmoud Sherief — الأكاديمية" needs 84px of height inside a 65px header, so "Mahmoud" is cut off at the top.
 - **Selector:** `header.sticky.top-0 a.flex.items-center.gap-2` (`frontend/components/academy/AcademyHeader.tsx`).
 - **Screenshot:** `mobile-audit-screenshots/I8-P4-academy-header-wrap-badges-375x667.png`
 
-### I9 — The payment page's transfer instructions are 12px muted text
+### ✅ I9 — The payment page's transfer instructions are 12px muted text
+- **Fixed (Phase 1):** instructions, hints, labels and errors on the payment page are 14px.
 - **Page:** `/payment?type=online`.
 - **Viewport:** all.
 - **Issue:** the money step's instructions are all `text-xs` (12px) in grey:
@@ -194,7 +206,8 @@ Report only. Nothing was fixed or committed.
 - **Selector:** `nav.flex-1.overflow-y-auto` (`Header.tsx:252`).
 - **Screenshot:** `mobile-audit-screenshots/I10-R2-drawer-5-of-10-links-375x667.png`
 
-### I11 — Modal close buttons and the password toggle are 32×32
+### ✅ I11 — Modal close buttons and the password toggle are 32×32
+- **Fixed (Phase 1):** 40×40. The agreed minimum for this project is 40px, not the 44px used in this audit.
 - **Page:** the auth modal (all tabs), the payment success modal, `/subscribe`, `/profile`, `/admin/login`.
 - **Viewport:** all.
 - **Issue:**
@@ -209,18 +222,21 @@ Report only. Nothing was fixed or committed.
 
 ## 🟡 Polish (nice to have)
 
-- **P1 — 40×40 icon buttons and a 32px logo link.**
+- ✅ **P1 — 40×40 icon buttons and a 32px logo link.**
+  - **Fixed (Phase 1):** icon buttons stay 40×40 (the agreed minimum) and the logo links are now 40px tall.
   - **Icon buttons:** the theme toggle, hamburger, account menu, home icon, the social icons in the footer and contact section, and the admin menu are all `w-10 h-10`, 4px short of 44.
   - **Logo link:** the "Mahmoud Sherief" link is 32px tall and sits next to "الرجوع".
   - **Where:** pages with a header. One shared sizing fix covers them all.
-- **P2 — Footer links are 23px tall.**
+- ✅ **P2 — Footer links are 23px tall.**
+  - **Fixed (Phase 1):** footer and legal links are 40px tall. Links inside a sentence are unchanged.
   - **Where:** the home footer's nav column (الرئيسية, من أنا, …), plus "سياسة الخصوصية" / "الشروط والأحكام" (20px) and the links inside `/privacy` and `/terms`.
   - **Effect:** they're stacked tightly.
 - **P3 — The hero video controls are cramped.**
   - **Where:** `#hero` at 360–430.
   - **What's small:** the Plyr controls are 32×32, and the seek bar is only 70–98px wide on 360–375 phones.
   - **Screenshot:** `mobile-audit-screenshots/P3-hero-video-controls-375x667.png`
-- **P4 — Tiny badges.**
+- ✅ **P4 — Tiny badges.**
+  - **Fixed (Phase 1):** the badges are 14px. The lesson count and instructor name on the course card stay 12px.
   - **10px:** "درس مجاني" and "للمشتركين فقط" in the course lesson list.
   - **12px:** "29 درس" and "محمود الشريف" on the academy card.
 - **P5 — Landscape modals.** At 844×390:
@@ -240,13 +256,15 @@ Report only. Nothing was fixed or committed.
   - **Register form:** the labels (الاسم / الإيميل / كلمة السر) have no `htmlFor`/`id` link, so tapping a label doesn't focus its field and screen readers miss it.
   - **`/admin/login`:** the password field has a placeholder but no label.
 - **P9 — Admin details.**
+  - **Partly fixed (Phase 1):** buttons are 40px and emails 14px. The 14px inputs that make iOS zoom are still open.
   - **14px inputs:** the users search and the GTM ID field make iOS zoom in when tapped.
   - **Small buttons:** the filter chips, "إيقاف الحساب" and "حذف" are 32–36px tall.
   - **Small text:** emails are 11.2px.
 - **P10 — Payment step descriptions wrap narrowly.**
   - **Where:** `/payment` steps.
   - **Effect:** each step's description sits in a narrow column next to the "01" number and icon, at about 170px wide.
-- **P11 — The receipt "remove" button is 36px tall.**
+- ✅ **P11 — The receipt "remove" button is 36px tall.**
+  - **Fixed (Phase 1):** 40px tall.
   - **Where:** "حذف الصورة" under the receipt preview.
   - **What works:** the upload area itself is large and clear.
   - **Screenshot:** `mobile-audit-screenshots/OK-receipt-upload-375x667.png`
@@ -255,7 +273,8 @@ Report only. Nothing was fixed or committed.
 
 ## RTL-specific
 
-- **R1 — The phone number displays as "201012205238+".**
+- ✅ **R1 — The phone number displays as "201012205238+".**
+  - **Fixed (Phase 1):** the phone and email use `dir="ltr"`; the numbers in `/privacy` and `/terms` are isolated too.
   - **Where:** `#contact` "اتصل بنا" card, all viewports. In landscape and on tablet it's also truncated ("…1012205238+").
   - **Cause:** the number is a left-to-right value inside right-to-left text, so the "+" moves to the wrong end.
   - **Fix:** wrap it in `dir="ltr"` (or `<bdi>`).

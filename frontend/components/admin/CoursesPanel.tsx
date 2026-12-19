@@ -144,7 +144,7 @@ export function CoursesPanel() {
         <button
           type="button"
           onClick={() => setShowAddForm(true)}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity"
+          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity"
         >
           <Plus size={15} />
           كورس جديد
@@ -182,7 +182,7 @@ export function CoursesPanel() {
                   type="button"
                   onClick={closeModal}
                   aria-label="إغلاق"
-                  className="grid place-items-center w-8 h-8 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
+                  className="grid place-items-center w-10 h-10 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
                 >
                   <X size={16} strokeWidth={1.75} />
                 </button>
@@ -203,7 +203,7 @@ export function CoursesPanel() {
                       <>
                         <img src={coverPreview} alt="معاينة الغلاف" className="absolute inset-0 w-full h-full object-cover" />
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                          <span className="block text-xs text-white text-center">اضغط لتغيير الصورة</span>
+                          <span className="block text-sm text-white text-center">اضغط لتغيير الصورة</span>
                         </span>
                       </>
                     ) : (
@@ -280,7 +280,7 @@ export function CoursesPanel() {
                     placeholder="اختياري — اتركه فارغًا بدون خصم"
                     className={inputClass}
                   />
-                  <p className="mt-1 text-xs text-[var(--color-muted)]">يجب أن يكون أقل من السعر الأصلي، وهو السعر الذي سيدفعه الطالب.</p>
+                  <p className="mt-1 text-sm text-[var(--color-muted)]">يجب أن يكون أقل من السعر الأصلي، وهو السعر الذي سيدفعه الطالب.</p>
                 </div>
 
                 {/* Subtitle */}
@@ -392,7 +392,7 @@ export function CoursesPanel() {
             >
               <div>
                 <p className="font-bold">{course.title}</p>
-                <p className="text-xs text-[var(--color-muted)]">
+                <p className="text-sm text-[var(--color-muted)]">
                   {course.units.length || course.unitsCount || 0} وحدة ·{" "}
                   {course.units.length ? course.units.reduce((n, u) => n + u.lessons.length, 0) : course.lessonsCount || 0} درس ·{" "}
                   {course.requiresSubscription ? "يتطلب اشتراك" : "مجاني"}
@@ -408,7 +408,7 @@ export function CoursesPanel() {
                 }
               }}
               aria-label="حذف الكورس"
-              className="grid place-items-center w-9 h-9 rounded-full text-[var(--color-muted)] hover:bg-red-500/10 hover:text-red-500 transition-colors shrink-0"
+              className="grid place-items-center w-10 h-10 rounded-full text-[var(--color-muted)] hover:bg-red-500/10 hover:text-red-500 transition-colors shrink-0"
             >
               <Trash2 size={15} />
             </button>

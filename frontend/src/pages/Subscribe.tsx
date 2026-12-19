@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { AcademyHeader } from "@/components/academy/AcademyHeader";
+import { LoadingShell } from "@/components/academy/SessionStatus";
 import { RegisterForm } from "@/components/academy/RegisterForm";
 import { RegistrationOtpForm } from "@/components/academy/RegistrationOtpForm";
 import { getPendingVerificationEmail, useAuth } from "@/lib/auth-context";
@@ -20,8 +21,8 @@ export default function Subscribe() {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <AcademyHeader />
       <main className="mx-auto max-w-lg px-5 py-10 md:py-14">
-        <Link to="/subscribe" className="mb-6 inline-block text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">← رجوع</Link>
-        {pendingEmail ? (
+        <Link to="/subscribe" className="tap-link -ms-1 mb-4 text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">← رجوع</Link>
+        {loading ? <LoadingShell /> : pendingEmail ? (
           <RegistrationOtpForm email={pendingEmail} initialMessage={otpMessage} onVerified={() => navigate("/dashboard", { replace: true })} onBack={() => { setPendingEmail(""); setOtpMessage(""); }} />
         ) : <>
         <h1 className="mb-1 text-3xl font-black" style={{ fontFamily: "var(--font-display)" }}>إنشاء حساب جديد</h1>

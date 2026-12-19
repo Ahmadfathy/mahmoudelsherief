@@ -156,7 +156,7 @@ export function CourseMetaModal({
                 type="button"
                 onClick={close}
                 aria-label="إغلاق"
-                className="grid place-items-center w-8 h-8 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
+                className="grid place-items-center w-10 h-10 rounded-full hover:bg-[var(--color-subtle)] transition-colors"
               >
                 <X size={16} strokeWidth={1.75} />
               </button>
@@ -175,7 +175,7 @@ export function CourseMetaModal({
                     <>
                       <img src={coverPreview} alt="معاينة الغلاف" className="absolute inset-0 w-full h-full object-cover" />
                       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                        <span className="block text-xs text-white text-center">اضغط لتغيير الصورة</span>
+                        <span className="block text-sm text-white text-center">اضغط لتغيير الصورة</span>
                       </span>
                     </>
                   ) : (
@@ -251,7 +251,7 @@ export function CourseMetaModal({
                   placeholder="اختياري — اتركه فارغًا بدون خصم"
                   className={inputClass}
                 />
-                <p className="mt-1 text-xs text-[var(--color-muted)]">السعر الفعلي الذي سيدفعه الطالب قبل تطبيق كود الخصم.</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">السعر الفعلي الذي سيدفعه الطالب قبل تطبيق كود الخصم.</p>
               </div>
 
               {/* Subtitle */}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, LogOut, GraduationCap, Home, LayoutDashboard, UserRoundCog } from "lucide-react";
+import { User, LogOut, GraduationCap, Home, LayoutDashboard, Loader2, UserRoundCog } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -9,7 +9,9 @@ import { config } from "@/lib/config";
 import { formatPhone, detectCountry } from "@/components/academy/PhoneInput";
 
 export function AcademyHeader() {
-  const { user, logout } = useAuth();
+  const { user, loading, sessionError, logout } = useAuth();
+  // Saved session not checked yet: a neutral spinner, not a "log in" button.
+  const sessionPending = !user && (loading || sessionError);
   const { openLogin } = useAuthModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,7 @@ export function AcademyHeader() {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             to="/academy"
-            className="flex min-w-0 items-center gap-2 font-bold text-lg"
+            className="flex min-h-10 min-w-0 items-center gap-2 font-bold text-lg"
             style={{ fontFamily: "var(--font-display)" }}
           >
             <GraduationCap size={22} className="shrink-0 text-[var(--color-primary)]" strokeWidth={1.75} />
@@ -44,7 +46,7 @@ export function AcademyHeader() {
             to="/"
             aria-label="العودة للصفحة الرئيسية"
             title="العودة للصفحة الرئيسية"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-9 sm:px-4 rounded-full border border-[var(--color-border)] text-sm font-bold text-[var(--color-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-10 sm:px-4 rounded-full border border-[var(--color-border)] text-sm font-bold text-[var(--color-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
           >
             <Home size={16} strokeWidth={1.75} />
             <span className="hidden sm:inline">الرئيسية</span>
@@ -56,7 +58,7 @@ export function AcademyHeader() {
             <>
               <Link
                 to="/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[var(--color-border)] text-sm font-bold hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-[var(--color-border)] text-sm font-bold hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
               >
                 <LayoutDashboard size={15} strokeWidth={1.75} />
                 لوحة حسابي
@@ -76,7 +78,8 @@ export function AcademyHeader() {
             <button
               type="button"
               onClick={() => (user ? setMenuOpen((o) => !o) : openLogin())}
-              aria-label={user ? "قائمة الحساب" : "تسجيل الدخول"}
+              disabled={sessionPending}
+              aria-label={user ? "قائمة الحساب" : sessionPending ? "جاري تحميل الحساب" : "تسجيل الدخول"}
               className="grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-primary)] transition-colors overflow-hidden"
             >
               {user ? (
@@ -86,6 +89,8 @@ export function AcademyHeader() {
                 >
                   {user.name.trim().charAt(0)}
                 </span>
+              ) : sessionPending ? (
+                <Loader2 size={18} className="animate-spin text-[var(--color-muted)]" />
               ) : (
                 <User size={18} strokeWidth={1.75} />
               )}

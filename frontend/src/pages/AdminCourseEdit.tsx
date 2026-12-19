@@ -25,7 +25,7 @@ export default function AdminCourseEdit() {
       <AdminLayout>
       <Link
         to="/admin/courses"
-        className="inline-flex items-center gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors mb-4"
+        className="tap-link -ms-1 mb-2 gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors"
       >
         <ArrowLeft size={16} className="flip-rtl" />
         رجوع للكورسات

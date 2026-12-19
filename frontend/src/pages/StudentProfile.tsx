@@ -1,14 +1,22 @@
 import { Navigate } from "react-router-dom";
 import { AcademyHeader } from "@/components/academy/AcademyHeader";
+import { LoadingShell, SessionConnectionError } from "@/components/academy/SessionStatus";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { getStudentToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 export default function StudentProfile() {
-  const { user, loading, refreshProfile } = useAuth();
+  const { user, loading, sessionError, refreshProfile } = useAuth();
   const token = getStudentToken();
 
-  if (loading) return <div className="grid min-h-screen place-items-center">جاري تحميل حسابك...</div>;
+  if (loading || (sessionError && !user)) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
+        <AcademyHeader />
+        {loading ? <LoadingShell label="جاري تحميل حسابك..." /> : <SessionConnectionError />}
+      </div>
+    );
+  }
   if (!user || !token) return <Navigate to="/subscribe" replace />;
   if (user.role !== "student") return <Navigate to="/admin" replace />;
 

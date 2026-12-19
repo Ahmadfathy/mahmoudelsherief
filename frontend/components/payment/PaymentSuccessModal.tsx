@@ -108,7 +108,7 @@ export function PaymentSuccessModal({ open, onClose, userData, paymentData }: Pr
               type="button"
               onClick={onClose}
               aria-label={STR.closeAria}
-              className="absolute top-3 end-3 grid place-items-center w-8 h-8 rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-border)]/40 transition-colors"
+              className="absolute top-2 end-2 grid place-items-center w-10 h-10 rounded-full text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-border)]/40 transition-colors"
             >
               <X size={18} strokeWidth={2} />
             </button>

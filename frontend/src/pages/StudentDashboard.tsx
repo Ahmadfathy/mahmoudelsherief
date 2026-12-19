@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BookOpen, CheckCircle2, Lock, PlayCircle } from "lucide-react";
 import { AcademyHeader } from "@/components/academy/AcademyHeader";
+import { LoadingShell, SessionConnectionError } from "@/components/academy/SessionStatus";
 import { useAuth } from "@/lib/auth-context";
 import { useCourses } from "@/lib/courses-store";
 import { apiRequest, getStudentToken } from "@/lib/api";
@@ -15,7 +16,7 @@ type StudentSubscription = {
 };
 
 export default function StudentDashboard() {
-  const { user, loading: authLoading, hasAccess, refreshAccess } = useAuth();
+  const { user, loading: authLoading, sessionError, hasAccess, refreshAccess } = useAuth();
   const { courses, loading, error } = useCourses();
   const [subscriptionStatuses, setSubscriptionStatuses] = useState<Record<string, SubscriptionStatus>>({});
 
@@ -35,7 +36,14 @@ export default function StudentDashboard() {
       .catch(() => setSubscriptionStatuses({}));
   }, [user?.id]);
 
-  if (authLoading) return <div className="min-h-screen grid place-items-center">جاري تحميل حسابك...</div>;
+  if (authLoading || (sessionError && !user)) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
+        <AcademyHeader />
+        {authLoading ? <LoadingShell label="جاري تحميل حسابك..." /> : <SessionConnectionError />}
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/subscribe" replace />;
 
   return (
@@ -62,7 +70,7 @@ export default function StudentDashboard() {
               <motion.article key={course.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }} className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]">
                 <div className="relative grid aspect-video place-items-center overflow-hidden bg-[var(--color-subtle)]">
                   {course.coverImageUrl ? <img src={course.coverImageUrl} alt={course.title} className="h-full w-full object-cover" /> : <BookOpen size={42} className="text-[var(--color-muted)]" />}
-                  <span className={`absolute end-3 top-3 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${active ? "bg-green-500 text-white" : pending ? "bg-amber-500 text-white" : rejected ? "bg-red-500 text-white" : "bg-black/70 text-white"}`}>{active ? <CheckCircle2 size={13} /> : <Lock size={13} />}{active ? "مفعّل" : pending ? "قيد المراجعة" : rejected ? "مرفوض" : "غير مشترك"}</span>
+                  <span className={`absolute end-3 top-3 flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${active ? "bg-green-500 text-white" : pending ? "bg-amber-500 text-white" : rejected ? "bg-red-500 text-white" : "bg-black/70 text-white"}`}>{active ? <CheckCircle2 size={13} /> : <Lock size={13} />}{active ? "مفعّل" : pending ? "قيد المراجعة" : rejected ? "مرفوض" : "غير مشترك"}</span>
                 </div>
                 <div className="p-5">
                   <h3 className="mb-1 text-lg font-black">{course.title}</h3>

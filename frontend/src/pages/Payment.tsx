@@ -14,6 +14,7 @@ import { useCourses } from "@/lib/courses-store";
 import type { Course } from "@/lib/academy-data";
 import { coursePriceDisplay, discountBadgeLabel } from "@/lib/course-price";
 import { useAuth } from "@/lib/auth-context";
+import { SessionConnectionError } from "@/components/academy/SessionStatus";
 import { useAuthModal } from "@/lib/auth-modal-context";
 import { apiRequest, friendlyApiError, getStudentToken } from "@/lib/api";
 import { PaymentSuccessModal, METHOD_LABELS, type PaymentSuccessPaymentData } from "@/components/payment/PaymentSuccessModal";
@@ -57,7 +58,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="flex shrink-0 items-center gap-2 text-sm font-bold px-4 py-2 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+      className="flex shrink-0 items-center gap-2 text-sm font-bold min-h-10 px-4 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
     >
       {copied ? (
         <Check size={14} strokeWidth={2.5} className="text-green-500" />
@@ -85,7 +86,7 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
       <div className="p-6 md:p-7 text-center border-b border-dashed border-[var(--color-border)]">
         {isOffline ? (
           <>
-            <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1 rounded-full text-xs font-bold mb-3">
+            <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1 rounded-full text-sm font-bold mb-3">
               <Sparkles size={11} strokeWidth={2.5} />
               {scheduled.earlyBirdNote}
             </div>
@@ -100,11 +101,11 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
                 {scheduled.earlyBirdPrice}
               </span>
             </div>
-            <p className="mt-3 text-xs text-[var(--color-muted)]">{scheduled.seatsRemaining}</p>
+            <p className="mt-3 text-sm text-[var(--color-muted)]">{scheduled.seatsRemaining}</p>
           </>
         ) : (
           <>
-            <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1 rounded-full text-xs font-bold mb-3">
+            <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1 rounded-full text-sm font-bold mb-3">
               {discountBadgeLabel(price)}
             </div>
             {price?.original && (
@@ -126,7 +127,7 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
                 </span>
               )}
             </div>
-            <p className="mt-3 text-xs text-[var(--color-muted)]">هو ده المبلغ المطلوب تحويله</p>
+            <p className="mt-3 text-sm text-[var(--color-muted)]">هو ده المبلغ المطلوب تحويله</p>
           </>
         )}
       </div>
@@ -153,7 +154,7 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
                 <li key={item.label} className="flex items-start gap-2.5">
                   <Icon size={16} strokeWidth={1.75} className="text-[var(--color-secondary)] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-xs text-[var(--color-muted)] mb-0.5">{item.label}</div>
+                    <div className="text-sm text-[var(--color-muted)] mb-0.5">{item.label}</div>
                     <div className="text-sm font-bold text-[var(--color-fg)]">{item.value || "—"}</div>
                   </div>
                 </li>
@@ -232,7 +233,7 @@ function PaymentMethodsBlock() {
 
         {/* Shared number */}
         <div className="mb-5">
-          <p className="text-xs text-[var(--color-muted)] mb-1.5 uppercase tracking-widest">رقم الحساب</p>
+          <p className="text-sm text-[var(--color-muted)] mb-1.5">رقم الحساب</p>
           <div className="flex items-center gap-3 flex-wrap">
             <p
               className="text-2xl md:text-3xl font-black text-[var(--color-fg)] tabular"
@@ -247,17 +248,17 @@ function PaymentMethodsBlock() {
 
         {/* Shared holder — masked */}
         <div className="mb-5">
-          <p className="text-xs text-[var(--color-muted)] mb-1.5 uppercase tracking-widest">اسم صاحب الحساب</p>
+          <p className="text-sm text-[var(--color-muted)] mb-1.5">اسم صاحب الحساب</p>
           <p className="text-base font-bold text-[var(--color-fg)]">{maskHolderName(sharedHolder)}</p>
         </div>
 
         {/* Shared-number note */}
         <div className="pt-4 border-t border-dashed border-[var(--color-border)]">
-          <p className="text-xs text-[var(--color-secondary)] font-bold flex items-center gap-2">
+          <p className="text-sm text-[var(--color-secondary)] font-bold flex items-center gap-2">
             <Info size={13} strokeWidth={2.5} />
             نفس الرقم شغّال مع محفظة و إنستاباي
           </p>
-          <ul className="mt-3 space-y-1.5 text-xs text-[var(--color-muted)] leading-relaxed">
+          <ul className="mt-3 space-y-2 text-sm text-[var(--color-muted)] leading-relaxed">
             <li>• <span className="font-bold text-[var(--color-fg)]">محفظة:</span> افتح التطبيق ← تحويل ← رقم محفظة</li>
             <li>
               • <span className="font-bold text-[var(--color-fg)]">إنستاباي:</span> افتح التطبيق ← تحويل ← ابعت على الرقم
@@ -600,7 +601,7 @@ function ReceiptUploadForm() {
           <input id={`${fieldId}-coupon`} value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setPricing(null); setCouponError(""); }} placeholder="مثال: SAVE20" dir="ltr" className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 uppercase" />
           <button type="button" onClick={() => void applyCoupon()} disabled={applyingCoupon || !couponCode.trim()} className="h-11 shrink-0 rounded-lg bg-[var(--color-fg)] px-5 text-sm font-bold text-[var(--color-bg)] disabled:opacity-50">{applyingCoupon ? "جاري..." : "تطبيق"}</button>
         </div>
-        {couponError && <p className="mt-2 text-xs font-bold text-red-500">{couponError}</p>}
+        {couponError && <p className="mt-2 text-sm font-bold text-red-500">{couponError}</p>}
         {pricing && (
           <div className="mt-3 space-y-1 rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm">
             <div className="flex justify-between text-[var(--color-muted)]"><span>السعر الأصلي</span><span>{pricing.original_amount.toLocaleString("ar-EG")} ج.م</span></div>
@@ -642,7 +643,7 @@ function ReceiptUploadForm() {
               <span className="font-bold text-[var(--color-fg)]">
                 {receipt ? "تم اختيار الإيصال" : "اختيار صورة إيصال الدفع"}
               </span>
-              <span className="max-w-full truncate text-xs text-[var(--color-muted)]">
+              <span className="max-w-full truncate text-sm text-[var(--color-muted)]">
                 {receipt ? receipt.name : "صورة أو ملف PDF"}
               </span>
             </span>
@@ -659,7 +660,7 @@ function ReceiptUploadForm() {
           <button
             type="button"
             onClick={clearReceipt}
-            className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border)] px-4 text-xs font-bold text-[var(--color-muted)] transition-colors hover:border-red-500 hover:text-red-500"
+            className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-border)] px-4 text-sm font-bold text-[var(--color-muted)] transition-colors hover:border-red-500 hover:text-red-500"
           >
             <X size={14} strokeWidth={2.25} />
             حذف الصورة
@@ -672,7 +673,7 @@ function ReceiptUploadForm() {
         {!user ? "سجّل الدخول لإرسال الإيصال" : submitting ? "جاري الإرسال..." : "إرسال الإيصال للمراجعة"}
       </button>
       {!isFormValid && !submitting && (
-        <p className="-mt-2 text-xs text-center text-[var(--color-muted)]">
+        <p className="-mt-2 text-sm text-center text-[var(--color-muted)]">
           كمّل الحقول المطلوبة (<span className="text-red-500">*</span>) عشان تقدر ترسل.
         </p>
       )}
@@ -730,7 +731,10 @@ export default function Payment() {
   const { courses } = useCourses();
   const requestedCourseId = searchParams.get("course");
   const selectedCourse = courses.find((c) => c.id === requestedCourseId) ?? courses[0];
+  const { user, sessionError } = useAuth();
   const subscription = useSubscriptionStatus(selectedCourse?.slug);
+  // A saved session that couldn't be checked may belong to a subscriber: don't ask them to pay again.
+  const isSessionUnknown = !isOffline && sessionError && !user;
   // Offline workshop bookings are a separate product: never blocked, never wait on the check.
   const isCheckingSubscription = !isOffline && !subscription.ready;
   const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
@@ -751,12 +755,12 @@ export default function Payment() {
         <div className="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="flex items-center gap-2 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors"
+            className="tap-link gap-2 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-fg)] transition-colors"
           >
             <ArrowRight size={16} strokeWidth={2} />
             <span>الرجوع</span>
           </Link>
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg" style={{ fontFamily: "var(--font-display)" }}>
+          <Link to="/" className="flex min-h-10 items-center gap-2 font-bold text-lg" style={{ fontFamily: "var(--font-display)" }}>
             <span className="grid place-items-center w-8 h-8 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} strokeWidth={1.75} />
             </span>
@@ -771,6 +775,8 @@ export default function Payment() {
         <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
           <Loader2 size={28} className="animate-spin text-[var(--color-muted)]" aria-label="جاري التحميل" />
         </main>
+      ) : isSessionUnknown ? (
+        <main className="flex-1"><SessionConnectionError /></main>
       ) : isAlreadySubscribed ? (
         <main className="flex-1 px-5 py-12 md:py-16 flex items-center justify-center">
           <motion.div

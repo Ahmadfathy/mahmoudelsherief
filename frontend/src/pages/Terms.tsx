@@ -109,8 +109,8 @@ const sections: LegalSection[] = [
     title: "التواصل معنا",
     body: `لأي استفسار أو شكوى بخصوص الشروط والأحكام دي:`,
     list: [
-      `البريد الإلكتروني: ${config.email}`,
-      `واتساب: +${config.whatsappNumber}`,
+      `البريد الإلكتروني: \u2066${config.email}\u2069`,
+      `واتساب: \u2066+${config.whatsappNumber}\u2069`,
     ],
   },
 ];
@@ -120,11 +120,11 @@ export default function Terms() {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
-          <Link to="/" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">
+          <Link to="/" className="tap-link gap-2 text-sm font-bold text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">
             <ArrowRight size={17} />
             الرجوع للرئيسية
           </Link>
-          <Link to="/" className="flex items-center gap-2 font-bold">
+          <Link to="/" className="flex min-h-10 items-center gap-2 font-bold">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} />
             </span>

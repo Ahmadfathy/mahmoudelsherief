@@ -13,7 +13,9 @@ import { useAuthModal } from "@/lib/auth-modal-context";
 import { trackEvent } from "@/lib/analytics";
 
 export function Header() {
-  const { user } = useAuth();
+  const { user, loading, sessionError } = useAuth();
+  // A saved session that is still being checked counts as "has an account" here: no "subscribe" flash.
+  const hasAccount = Boolean(user) || loading || sessionError;
   const { openRegister } = useAuthModal();
   const { isAdmin, checking } = useAdminSession();
   // Admin takes precedence over the student state; wait for the /me check to avoid a flash
@@ -112,7 +114,7 @@ export function Header() {
           {/* Logo */}
           <a
             href="#hero"
-            className="flex items-center gap-2 font-bold text-xl group"
+            className="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap font-bold text-xl group"
             style={{ fontFamily: "var(--font-display)" }}
           >
             <img
@@ -120,19 +122,20 @@ export function Header() {
               alt="Logo"
               className="w-9 h-9 rounded-full object-cover transition-transform duration-300 group-hover:scale-110"
             />
-            <span className="text-[var(--color-fg)] hidden md:inline">{config.brandName}</span>
-            <span className="text-[var(--color-fg)] md:hidden">MS</span>
+            {/* Short brand on phones, and again between lg and xl to leave room for the desktop nav */}
+            <span className="text-[var(--color-fg)] hidden md:inline lg:hidden xl:inline">{config.brandName}</span>
+            <span className="text-[var(--color-fg)] md:hidden lg:inline xl:hidden">MS</span>
           </a>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          {/* Desktop nav — compact between lg and xl, where the full spacing doesn't fit */}
+          <nav className="hidden lg:flex items-center xl:gap-1">
             {desktopNavItems.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="relative px-4 py-2 text-sm font-medium transition-colors duration-200 hover:text-[var(--color-primary)]"
+                  className="relative inline-flex min-h-10 items-center whitespace-nowrap px-2 xl:px-4 text-sm font-medium transition-colors duration-200 hover:text-[var(--color-primary)]"
                 >
                   <span
                     className={`relative z-10 ${isActive ? "text-[var(--color-primary)]" : "text-[var(--color-fg)]"}`}
@@ -166,10 +169,10 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3 lg:gap-2 xl:gap-3">
             <Link
               to="/academy"
-              className="hidden md:inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+              className="hidden lg:inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-sm font-bold px-3 xl:px-4 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
             >
               <GraduationCap size={16} strokeWidth={1.75} />
               الأكاديمية
@@ -177,17 +180,17 @@ export function Header() {
             {showAdmin ? (
               <Link
                 to="/admin"
-                className="hidden md:inline-flex items-center justify-center gap-1.5 bg-[var(--color-fg)] text-[var(--color-bg)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
+                className="hidden lg:inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap bg-[var(--color-fg)] text-[var(--color-bg)] text-sm font-bold px-4 xl:px-5 rounded-full hover:scale-105 transition-transform"
               >
                 <Shield size={16} strokeWidth={2} />
                 لوحة الأدمن
               </Link>
-            ) : user ? (
+            ) : hasAccount ? (
               <Link
                 to="/dashboard"
                 aria-label="الدخول إلى حسابي"
                 title="حسابي"
-                className="hidden md:grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] transition-transform hover:scale-105"
+                className="hidden lg:grid h-10 w-10 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] transition-transform hover:scale-105"
               >
                 <CircleUserRound size={22} strokeWidth={1.8} />
               </Link>
@@ -195,7 +198,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => { trackEvent("click_subscribe", { location: "header" }); openRegister(); }}
-                className="hidden md:inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold px-5 py-2 rounded-full hover:scale-105 transition-transform"
+                className="hidden lg:inline-flex min-h-10 items-center justify-center whitespace-nowrap bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold px-4 xl:px-5 rounded-full hover:scale-105 transition-transform"
               >
                 اشترك الآن
               </button>
@@ -205,7 +208,7 @@ export function Header() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="فتح القائمة"
-              className="md:hidden grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] hover:border-[var(--color-fg)] transition-colors"
+              className="lg:hidden grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] hover:border-[var(--color-fg)] transition-colors"
             >
               <Menu size={20} strokeWidth={1.75} />
             </button>
@@ -223,14 +226,14 @@ export function Header() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm lg:hidden"
             />
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-0 bottom-0 end-0 z-[70] w-[85%] max-w-sm bg-[var(--color-bg)] border-s border-[var(--color-border)] flex flex-col md:hidden"
+              className="fixed top-0 bottom-0 end-0 z-[70] w-[85%] max-w-sm bg-[var(--color-bg)] border-s border-[var(--color-border)] flex flex-col overflow-y-auto lg:hidden"
             >
               <div className="flex items-center justify-between p-5 border-b border-[var(--color-border)]">
                 <span
@@ -249,7 +252,8 @@ export function Header() {
                 </button>
               </div>
 
-              <nav className="flex-1 overflow-y-auto p-5">
+              {/* Short screens (phone in landscape): the whole drawer scrolls, otherwise only the links do. */}
+              <nav className="flex-1 overflow-y-auto p-5 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible">
                 <ul className="space-y-1">
                   {visibleNavItems.map((item, i) => (
                     <motion.li
@@ -300,7 +304,7 @@ export function Header() {
                     <Shield size={20} strokeWidth={1.8} />
                     لوحة الأدمن
                   </Link>
-                ) : !user ? (
+                ) : !hasAccount ? (
                 <button
                   type="button"
                   onClick={() => { trackEvent("click_subscribe", { location: "header" }); setMobileOpen(false); openRegister(); }}

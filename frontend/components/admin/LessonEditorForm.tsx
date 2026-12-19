@@ -178,7 +178,7 @@ export function LessonEditorForm({
           <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--color-subtle)]">
             <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--color-primary)]" />
           </div>
-          <p className="mt-3 truncate text-xs font-bold text-[var(--color-primary)]" dir="ltr">{videoFile?.name}</p>
+          <p className="mt-3 truncate text-sm font-bold text-[var(--color-primary)]" dir="ltr">{videoFile?.name}</p>
         </div>
       </div>
     )}
@@ -214,7 +214,7 @@ export function LessonEditorForm({
             dir="ltr"
             className="w-full min-h-20 resize-y rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-left text-sm"
           />
-          <p className="mt-1 text-xs text-[var(--color-muted)]" dir="rtl">يمكنك لصق كود التضمين كاملًا من Bunny Stream، وسيتم حفظ رابط المشغل الآمن فقط.</p>
+          <p className="mt-1 text-sm text-[var(--color-muted)]" dir="rtl">يمكنك لصق كود التضمين كاملًا من Bunny Stream، وسيتم حفظ رابط المشغل الآمن فقط.</p>
         </div>
         <div className="w-28 shrink-0">
           <label htmlFor={`${fieldId}-duration`} className="mb-1.5 block text-sm font-bold">المدة</label>
@@ -239,7 +239,7 @@ export function LessonEditorForm({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-xs font-bold hover:bg-[var(--color-border)] transition-colors"
+          className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-sm font-bold hover:bg-[var(--color-border)] transition-colors"
         >
           <Upload size={13} />
           {uploadedFileName
@@ -257,8 +257,8 @@ export function LessonEditorForm({
             {storedVideoName && <p className="min-w-0 truncate text-[var(--color-muted)]" dir="ltr">{storedVideoName}</p>}
           </div>
         )}
-        {uploadedFileName && <p className="mt-2 truncate text-xs font-bold text-[var(--color-primary)]" dir="ltr">{uploadedFileName}</p>}
-        <p className="text-xs text-[var(--color-muted)] mt-1">
+        {uploadedFileName && <p className="mt-2 truncate text-sm font-bold text-[var(--color-primary)]" dir="ltr">{uploadedFileName}</p>}
+        <p className="text-sm text-[var(--color-muted)] mt-1">
           الصيغ المسموحة MP4 أو WebM أو MOV — بحد أقصى 500 ميجابايت.
         </p>
       </div>
@@ -266,10 +266,10 @@ export function LessonEditorForm({
         <div className="mb-2 flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold">صورة الفيديو المصغرة</p>
-            <p className="mt-0.5 text-xs text-[var(--color-muted)]">تظهر كغلاف للدرس قبل تشغيل الفيديو.</p>
+            <p className="mt-0.5 text-sm text-[var(--color-muted)]">تظهر كغلاف للدرس قبل تشغيل الفيديو.</p>
           </div>
           <input ref={thumbnailInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleThumbnailSelect} className="hidden" />
-          <button type="button" onClick={() => thumbnailInputRef.current?.click()} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] hover:opacity-90">
+          <button type="button" onClick={() => thumbnailInputRef.current?.click()} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] hover:opacity-90">
             <ImagePlus size={16} />
             {thumbnailPreview ? "تغيير الصورة" : "رفع صورة"}
           </button>
@@ -283,7 +283,7 @@ export function LessonEditorForm({
             <span className="flex flex-col items-center gap-2 text-sm"><ImagePlus size={28} />اختر صورة للدرس</span>
           </button>
         )}
-        <p className="mt-2 text-xs text-[var(--color-muted)]">JPG أو PNG أو WebP — الحد الأقصى 5 ميجابايت، والمقاس المقترح 1280×720.</p>
+        <p className="mt-2 text-sm text-[var(--color-muted)]">JPG أو PNG أو WebP — الحد الأقصى 5 ميجابايت، والمقاس المقترح 1280×720.</p>
       </div>
       <div>
         <label htmlFor={`${fieldId}-description`} className="mb-2 block text-sm font-bold">وصف الدرس</label>
@@ -298,7 +298,7 @@ export function LessonEditorForm({
       </div>
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-3">
         <input type="checkbox" checked={isPreview} onChange={(event) => setIsPreview(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]" />
-        <span><strong className="block text-sm">عرض هذا الدرس مجانًا</strong><small className="mt-0.5 block text-xs text-[var(--color-muted)]">يستطيع أي شخص مشاهدة الفيديو بدون شراء الكورس، بينما تظل ملفات الدرس محمية.</small></span>
+        <span><strong className="block text-sm">عرض هذا الدرس مجانًا</strong><small className="mt-0.5 block text-sm text-[var(--color-muted)]">يستطيع أي شخص مشاهدة الفيديو بدون شراء الكورس، بينما تظل ملفات الدرس محمية.</small></span>
       </label>
       <div>
         <label htmlFor={`${fieldId}-links`} className="mb-2 block text-sm font-bold">روابط إضافية</label>
@@ -323,12 +323,12 @@ export function LessonEditorForm({
         <button
           type="button"
           onClick={() => resourceInputRef.current?.click()}
-          className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90"
         >
           <Upload size={15} />
           رفع ملفات الدرس
         </button>
-        <p className="mt-2 text-xs text-[var(--color-muted)]">صور أو PDF أو ملفات صوت — بحد أقصى 10 ملفات، و20 ميجابايت للملف.</p>
+        <p className="mt-2 text-sm text-[var(--color-muted)]">صور أو PDF أو ملفات صوت — بحد أقصى 10 ملفات، و20 ميجابايت للملف.</p>
 
         {(existingFiles.length > 0 || resourceFiles.length > 0) && (
           <div className="mt-3 space-y-2">
@@ -354,7 +354,7 @@ export function LessonEditorForm({
         <button
           type="submit"
           disabled={submitting}
-          className="h-9 px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity disabled:cursor-wait disabled:opacity-50"
+          className="h-10 px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-sm font-bold hover:opacity-90 transition-opacity disabled:cursor-wait disabled:opacity-50"
         >
           {submitting ? "جاري حفظ الدرس..." : "حفظ الدرس"}
         </button>
@@ -362,7 +362,7 @@ export function LessonEditorForm({
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="h-9 px-4 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-sm font-bold hover:bg-[var(--color-border)] transition-colors"
+          className="h-10 px-4 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-sm font-bold hover:bg-[var(--color-border)] transition-colors"
         >
           إلغاء
         </button>

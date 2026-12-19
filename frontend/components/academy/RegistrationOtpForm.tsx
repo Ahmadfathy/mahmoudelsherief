@@ -142,12 +142,12 @@ export function RegistrationOtpForm({ email, initialMessage, courseId, onVerifie
         placeholder="-----"
         aria-describedby={pasteNotice ? "otp-paste-notice" : undefined}
       />
-      {pasteNotice && <p id="otp-paste-notice" aria-live="polite" className="-mt-3 text-xs text-[var(--color-muted)]">{pasteNotice}</p>}
+      {pasteNotice && <p id="otp-paste-notice" aria-live="polite" className="-mt-3 text-sm text-[var(--color-muted)]">{pasteNotice}</p>}
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-right text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><span>{error}</span></div>}
       <button type="submit" disabled={busy !== null} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] disabled:opacity-50">{busy === "verify" ? "جاري التحقق..." : "تأكيد وإنشاء الحساب"}</button>
       <div className="flex items-center justify-between text-sm">
-        <button type="button" onClick={back} disabled={busy !== null} className="inline-flex items-center gap-1.5 text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:underline"><ArrowRight size={14} />رجوع</button>
-        <button type="button" onClick={() => void resend()} disabled={busy !== null || secondsLeft > 0} className="inline-flex items-center gap-1.5 font-bold text-[var(--color-primary)] disabled:opacity-50"><RotateCw size={14} />{busy === "resend" ? "جاري الإرسال..." : secondsLeft > 0 ? `إعادة إرسال (${secondsLeft})` : "إعادة إرسال الكود"}</button>
+        <button type="button" onClick={back} disabled={busy !== null} className="tap-link gap-1.5 text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:underline"><ArrowRight size={14} />رجوع</button>
+        <button type="button" onClick={() => void resend()} disabled={busy !== null || secondsLeft > 0} className="tap-link gap-1.5 font-bold text-[var(--color-primary)] disabled:opacity-50"><RotateCw size={14} />{busy === "resend" ? "جاري الإرسال..." : secondsLeft > 0 ? `إعادة إرسال (${secondsLeft})` : "إعادة إرسال الكود"}</button>
       </div>
     </form>
   );

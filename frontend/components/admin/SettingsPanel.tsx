@@ -125,11 +125,11 @@ export function SettingsPanel() {
                   className={`h-11 w-full max-w-sm rounded-lg border bg-[var(--color-bg)] px-3 font-normal uppercase ${gtmError ? "border-red-400" : "border-[var(--color-border)]"}`}
                 />
                 {gtmError ? (
-                  <span className="block text-xs font-bold text-red-500">{gtmError}</span>
+                  <span className="block text-sm font-bold text-red-500">{gtmError}</span>
                 ) : (
-                  <span className="block text-xs font-normal text-[var(--color-muted)]">
+                  <span className="block text-sm font-normal text-[var(--color-muted)]">
                     هتلاقيه في{" "}
-                    <a href="https://tagmanager.google.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:underline" dir="ltr">
+                    <a href="https://tagmanager.google.com" target="_blank" rel="noopener noreferrer" className="tap-link gap-1 font-bold text-[var(--color-primary)] hover:underline" dir="ltr">
                       tagmanager.google.com <ExternalLink size={12} />
                     </a>{" "}
                     أعلى الصفحة جنب اسم الحاوية.
@@ -140,7 +140,7 @@ export function SettingsPanel() {
               <div className="flex items-center justify-between gap-4 rounded-xl bg-[var(--color-subtle)] px-4 py-3">
                 <div>
                   <span id="tracking-toggle-label" className="block text-sm font-bold">تفعيل التتبع</span>
-                  <span className="block text-xs text-[var(--color-muted)]">
+                  <span className="block text-sm text-[var(--color-muted)]">
                     {form.tracking_enabled ? "التتبع شغّال على الموقع." : "التتبع متوقف، ومفيش أي سكريبت تتبع بيتحمّل."}
                   </span>
                 </div>
@@ -150,13 +150,13 @@ export function SettingsPanel() {
                   aria-checked={form.tracking_enabled}
                   aria-labelledby="tracking-toggle-label"
                   onClick={() => setForm((current) => ({ ...current, tracking_enabled: !current.tracking_enabled }))}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${form.tracking_enabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors before:absolute before:-inset-1.5 ${form.tracking_enabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"}`}
                 >
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${form.tracking_enabled ? "start-6" : "start-1"}`} />
                 </button>
               </div>
               {form.tracking_enabled && !trimmedId && (
-                <p className="text-xs font-bold text-amber-600">التتبع مفعّل لكن مفيش GTM Container ID، فمش هيتحمّل أي سكريبت لحد ما تضيفه.</p>
+                <p className="text-sm font-bold text-amber-600">التتبع مفعّل لكن مفيش GTM Container ID، فمش هيتحمّل أي سكريبت لحد ما تضيفه.</p>
               )}
             </div>
           </section>

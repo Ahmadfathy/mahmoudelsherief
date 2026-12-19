@@ -417,6 +417,17 @@
   transform: translateY(-100%);
 }
 
+/* === Touch targets ===
+   Rule: anything tappable is at least 40px tall, and icon-only buttons are 40x40 (w-10 h-10).
+   tap-link is for standalone text links (back links, footer links, "resend"...): it pads the
+   tappable area without changing the text size. Links inside a sentence don't need it. */
+@utility tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.25rem;
+}
+
 /* === RTL-aware utilities === */
 [dir="rtl"] .flip-rtl {
   transform: scaleX(-1);

@@ -108,7 +108,7 @@ function ScheduledPreviewBlock() {
     <div className="mt-8 pt-8 border-t border-dashed border-[var(--color-border)]">
       {/* Early-bird badge */}
       {scheduled.earlyBirdNote && (
-        <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1.5 rounded-full text-xs font-bold mb-4">
+        <div className="inline-flex items-center gap-2 bg-[var(--color-secondary)] text-[#1A1A1A] px-3 py-1.5 rounded-full text-sm font-bold mb-4">
           <Sparkles size={12} strokeWidth={2.5} />
           {scheduled.earlyBirdNote}
         </div>

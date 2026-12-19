@@ -99,10 +99,10 @@ export function SubscriptionRequestsPanel() {
                 <tr key={subscription.id} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-4 py-3 font-bold whitespace-nowrap">{subscription.user.name}</td>
                   <td className="px-4 py-3 text-[var(--color-muted)]">{subscription.user.email}</td>
-                  <td className="px-4 py-3 text-[var(--color-muted)]">{subscription.user.phone || "—"}</td>
+                  <td className="px-4 py-3 text-[var(--color-muted)]"><span dir="ltr">{subscription.user.phone || "—"}</span></td>
                   <td className="px-4 py-3 whitespace-nowrap">{subscription.course.title}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${STATUS_STYLE[subscription.status]}`}>
+                    <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${STATUS_STYLE[subscription.status]}`}>
                       {STATUS_LABEL[subscription.status]}
                     </span>
                   </td>
@@ -114,7 +114,7 @@ export function SubscriptionRequestsPanel() {
                           type="button"
                           disabled={busyId === subscription.id}
                           onClick={() => void updateStatus(subscription, "approve")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-green-600 text-white text-xs font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 h-10 px-3 rounded-full bg-green-600 text-white text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
                         >
                           <CheckCircle2 size={13} /> تأكيد
                         </button>
@@ -122,7 +122,7 @@ export function SubscriptionRequestsPanel() {
                           type="button"
                           disabled={busyId === subscription.id}
                           onClick={() => void updateStatus(subscription, "reject")}
-                          className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-red-500/10 text-red-500 text-xs font-bold transition-opacity hover:opacity-80 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 h-10 px-3 rounded-full bg-red-500/10 text-red-500 text-sm font-bold transition-opacity hover:opacity-80 disabled:opacity-50"
                         >
                           <XCircle size={13} /> رفض
                         </button>

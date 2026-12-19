@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, Camera, LogIn, UserPlus } from "lucide-react";
 import { PhoneInput, isValidPhoneInput, phoneForSubmit, DEFAULT_COUNTRY } from "@/components/academy/PhoneInput";
 import { PasswordInput } from "@/components/academy/PasswordInput";
+import { LoadingShell } from "@/components/academy/SessionStatus";
 import { RegistrationOtpForm, resendForUnverifiedLogin } from "@/components/academy/RegistrationOtpForm";
 import { DUPLICATE_MESSAGES, duplicateAccountField, loginPrefillFor, type DuplicateField } from "@/components/academy/RegisterForm";
 import { config } from "@/lib/config";
@@ -22,7 +23,7 @@ const LOGIN_ERROR_MESSAGES: Partial<Record<LoginResult, string>> = {
 
 export default function SubscriptionEntry() {
   const navigate = useNavigate();
-  const { user, login, register, resendRegistrationOtp } = useAuth();
+  const { user, loading: authLoading, login, register, resendRegistrationOtp } = useAuth();
   const [tab, setTab] = useState<Tab>("register");
   const [loginPhone, setLoginPhone] = useState("");
   const [loginCountry, setLoginCountry] = useState(DEFAULT_COUNTRY);
@@ -140,11 +141,11 @@ export default function SubscriptionEntry() {
     <div className="min-h-screen bg-[var(--color-bg)]" dir="rtl">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
-          <Link to="/" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">
+          <Link to="/" className="tap-link gap-2 text-sm font-bold text-[var(--color-muted)] transition-colors hover:text-[var(--color-fg)]">
             <ArrowRight size={17} />
             الرجوع
           </Link>
-          <Link to="/" className="flex items-center gap-2 font-bold">
+          <Link to="/" className="flex min-h-10 items-center gap-2 font-bold">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               <Camera size={16} />
             </span>
@@ -155,6 +156,7 @@ export default function SubscriptionEntry() {
 
       <main className="mx-auto flex max-w-lg flex-col px-5 py-12 md:py-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-sm md:p-8">
+          {authLoading ? <LoadingShell /> : <>
           <div className="mb-7 text-center">
             <h1 className="mb-2 text-3xl font-black" style={{ fontFamily: "var(--font-display)" }}>ابدأ اشتراكك</h1>
             <p className="text-sm text-[var(--color-muted)]">أنشئ حسابًا جديدًا أو سجّل الدخول لو عندك حساب بالفعل</p>
@@ -196,9 +198,9 @@ export default function SubscriptionEntry() {
             <form onSubmit={handleRegister} noValidate className="space-y-4">
               <div><label className="mb-1.5 block text-sm font-bold">الاسم</label><input type="text" value={registerName} onChange={(event) => { setRegisterName(event.target.value); if (errorField === "name") { setError(""); setErrorField(null); } }} autoComplete="name" aria-invalid={errorField === "name"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 ${errorField === "name" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)] focus-visible:ring-[var(--color-primary)]"}`} /></div>
               <div><label className="mb-1.5 block text-sm font-bold">الإيميل</label><input type="email" value={registerEmail} onChange={(event) => { setRegisterEmail(event.target.value); if (errorField === "email") { setError(""); setErrorField(null); } }} autoComplete="email" aria-invalid={errorField === "email"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 ${errorField === "email" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)] focus-visible:ring-[var(--color-primary)]"}`} /></div>
-              <div><label className="mb-1.5 block text-sm font-bold">رقم الموبايل</label><PhoneInput value={registerPhone} onChange={(value) => { setRegisterPhone(value); if (errorField === "phone") { setError(""); setErrorField(null); } }} country={registerCountry} onCountryChange={setRegisterCountry} invalid={errorField === "phone"} inputBackgroundClassName="bg-[var(--color-bg)]" /><p className="mt-1 text-xs text-[var(--color-muted)]">اكتب الرقم بدون الصفر الأول</p></div>
-              <div><label className="mb-1.5 block text-sm font-bold">كلمة السر</label><PasswordInput value={registerPassword} onChange={(value) => { setRegisterPassword(value); if (errorField === "password") { setError(""); setErrorField(null); } }} autoComplete="new-password" minLength={8} invalid={errorField === "password"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors ${errorField === "password" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)]"}`} /><p className="mt-1 text-xs text-[var(--color-muted)]">8 حروف أو أرقام على الأقل</p></div>
-              {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><div><span>{error}</span>{duplicate && <button type="button" onClick={() => switchToLogin(duplicate)} className="mt-2 flex h-9 items-center rounded-full bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700">تسجيل الدخول</button>}</div></div>}
+              <div><label className="mb-1.5 block text-sm font-bold">رقم الموبايل</label><PhoneInput value={registerPhone} onChange={(value) => { setRegisterPhone(value); if (errorField === "phone") { setError(""); setErrorField(null); } }} country={registerCountry} onCountryChange={setRegisterCountry} invalid={errorField === "phone"} inputBackgroundClassName="bg-[var(--color-bg)]" /><p className="mt-1 text-sm text-[var(--color-muted)]">اكتب الرقم بدون الصفر الأول</p></div>
+              <div><label className="mb-1.5 block text-sm font-bold">كلمة السر</label><PasswordInput value={registerPassword} onChange={(value) => { setRegisterPassword(value); if (errorField === "password") { setError(""); setErrorField(null); } }} autoComplete="new-password" minLength={8} invalid={errorField === "password"} className={`h-12 w-full rounded-xl border bg-[var(--color-bg)] px-4 transition-colors ${errorField === "password" ? "border-red-400 focus-visible:ring-red-200" : "border-[var(--color-border)]"}`} /><p className="mt-1 text-sm text-[var(--color-muted)]">8 حروف أو أرقام على الأقل</p></div>
+              {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle className="mt-0.5 shrink-0" size={17} /><div><span>{error}</span>{duplicate && <button type="button" onClick={() => switchToLogin(duplicate)} className="mt-2 flex h-10 items-center rounded-full bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700">تسجيل الدخول</button>}</div></div>}
               <button type="submit" disabled={submitting} className="h-12 w-full rounded-full bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50">{submitting ? "جاري إنشاء الحساب..." : "إنشاء الحساب"}</button>
             </form>
           ) : (
@@ -207,13 +209,13 @@ export default function SubscriptionEntry() {
               <div>
                 <label className="mb-1.5 block text-sm font-bold">رقم الموبايل</label>
                 <PhoneInput value={loginPhone} onChange={(value) => { setLoginPhone(value); setError(""); }} country={loginCountry} onCountryChange={setLoginCountry} invalid={Boolean(error) && !isValidPhoneInput(loginPhone, loginCountry)} inputBackgroundClassName="bg-[var(--color-bg)]" />
-                <p className="mt-1 text-xs text-[var(--color-muted)]">اكتب الرقم بدون الصفر الأول</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">اكتب الرقم بدون الصفر الأول</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-bold">كلمة السر</label>
                 <PasswordInput value={loginPassword} onChange={setLoginPassword} autoComplete="current-password" className="h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4" />
-                <div className="mt-2 flex justify-end">
-                  <Link to="/forgot-password" className="text-xs font-bold text-[var(--color-primary)] hover:underline">
+                <div className="mt-1 flex justify-end">
+                  <Link to="/forgot-password" className="tap-link text-sm font-bold text-[var(--color-primary)] hover:underline">
                     نسيت كلمة السر؟
                   </Link>
                 </div>
@@ -224,6 +226,7 @@ export default function SubscriptionEntry() {
               </button>
             </form>
           )}
+          </>}
         </motion.div>
       </main>
     </div>

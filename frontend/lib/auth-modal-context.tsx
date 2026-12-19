@@ -37,11 +37,11 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
 
   // An unfinished registration (reload, or came back later): reopen the modal at its OTP step.
   // No code is re-sent here; the student can press "إعادة إرسال الكود".
-  const { user, loading } = useAuth();
+  const { user, loading, sessionError } = useAuth();
   const { pathname } = useLocation();
   const autoOpened = useRef(false);
   useEffect(() => {
-    if (loading || autoOpened.current) return;
+    if (loading || sessionError || autoOpened.current) return;
     const pending = getPendingVerificationEmail();
     if (!pending) return;
     if (user) {
@@ -58,7 +58,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     }
     autoOpened.current = true;
     open("register");
-  }, [loading, user, pathname]);
+  }, [loading, sessionError, user, pathname]);
 
   const value: AuthModalContextValue = {
     open,

@@ -64,7 +64,12 @@ type RegisterInput = {
 
 type AuthContextValue = {
   user: AuthUser | null;
+  /** True while a saved session is being checked: we don't know yet whether the visitor is logged in. */
   loading: boolean;
+  /** A saved session exists but couldn't be checked (offline, timeout, 5xx). It is kept, not logged out. */
+  sessionError: boolean;
+  retryingSession: boolean;
+  retrySession: () => Promise<void>;
   login: (phone: string, password: string) => Promise<LoginOutcome>;
   register: (input: RegisterInput) => Promise<{ email: string; message: string }>;
   verifyRegistration: (email: string, otp: string, courseId?: string) => Promise<void>;
@@ -110,25 +115,47 @@ async function fetchApprovedSlugs(token: string) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Guests (no saved token) are known to be logged out from the first render.
+  const [loading, setLoading] = useState(() => Boolean(getStudentToken()));
+  const [sessionError, setSessionError] = useState(false);
+  const [retryingSession, setRetryingSession] = useState(false);
+  const restoringSession = useRef(false);
   const [sessionExpired, setSessionExpired] = useState(false);
   const checkingSession = useRef(false);
 
   const restoreSession = useCallback(async () => {
     const token = getStudentToken();
     if (!token) {
+      setSessionError(false);
       setLoading(false);
       return;
     }
+    if (restoringSession.current) return;
 
+    restoringSession.current = true;
+    setRetryingSession(true);
     try {
       const response = await apiRequest<{ user: ApiUser }>("/me", { token });
       const slugs = response.user.role === "student" ? await fetchApprovedSlugs(token) : [];
+      // The visitor logged in or out while this was running: that result wins.
+      if (getStudentToken() !== token) return;
       setUser(mapUser(response.user, slugs));
-    } catch {
-      setStudentToken(null);
-      setUser(null);
+      setSessionError(false);
+    } catch (error) {
+      // Only an explicit 401 ends the session (apiRequest has already emitted the expired event).
+      // Network errors and 5xx keep the token; the effect below tries again.
+      const currentToken = getStudentToken();
+      if (currentToken && currentToken !== token) return; // logged in again meanwhile
+      if (error instanceof ApiError && error.status === 401) {
+        setStudentToken(null);
+        setUser(null);
+        setSessionError(false);
+      } else if (currentToken) {
+        setSessionError(true);
+      }
     } finally {
+      restoringSession.current = false;
+      setRetryingSession(false);
       setLoading(false);
     }
   }, []);
@@ -137,10 +164,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void restoreSession();
   }, [restoreSession]);
 
+  // Reconnect on its own: when the network is back, when the tab is reopened, and every 10 seconds.
+  useEffect(() => {
+    if (!sessionError) return;
+    const retry = () => void restoreSession();
+    const retryWhenVisible = () => {
+      if (document.visibilityState === "visible") retry();
+    };
+    const interval = window.setInterval(retryWhenVisible, 10_000);
+    window.addEventListener("online", retry);
+    document.addEventListener("visibilitychange", retryWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", retryWhenVisible);
+    };
+  }, [sessionError, restoreSession]);
+
   useEffect(() => {
     const expireSession = () => {
       setStudentToken(null);
       setUser(null);
+      setSessionError(false);
       setSessionExpired(true);
     };
 
@@ -199,6 +244,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStudentToken(response.token);
       const slugs = response.user.role === "student" ? await fetchApprovedSlugs(response.token) : [];
       setUser(mapUser(response.user, slugs));
+      setSessionError(false);
       trackEvent("login", { role: "student" });
       return { status: "ok" };
     } catch (error) {
@@ -243,6 +289,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionExpired(false);
     setStudentToken(response.token);
     setUser(mapUser(response.user));
+    setSessionError(false);
     trackEvent("register_account");
     if (courseId) {
       await apiRequest("/subscriptions", {
@@ -292,6 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setStudentToken(null);
       setUser(null);
+      setSessionError(false);
     }
   }
 
@@ -299,6 +347,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
+      sessionError,
+      retryingSession,
+      retrySession: restoreSession,
       login,
       register,
       verifyRegistration,
@@ -309,7 +360,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requestSubscription,
       hasAccess: (courseSlug) => Boolean(user?.approvedCourseSlugs.includes(courseSlug)),
     }),
-    [user, loading]
+    [user, loading, sessionError, retryingSession, restoreSession]
   );
 
   return (

@@ -113,7 +113,7 @@ export function AdminSidebar({ mobileOpen, onMobileClose }: { mobileOpen: boolea
                   type="button"
                   onClick={onMobileClose}
                   aria-label="إغلاق القائمة"
-                  className="grid place-items-center w-9 h-9 rounded-full hover:bg-[var(--color-subtle)]"
+                  className="grid place-items-center w-10 h-10 rounded-full hover:bg-[var(--color-subtle)]"
                 >
                   <X size={18} strokeWidth={1.75} />
                 </button>

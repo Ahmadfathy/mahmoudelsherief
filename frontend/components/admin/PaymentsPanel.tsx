@@ -154,7 +154,7 @@ function ReceiptCell({ payment }: { payment: Payment }) {
         download={`receipt-${payment.id}.${extension}`}
         title="تحميل الإيصال"
         aria-label="تحميل الإيصال"
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-subtle)] transition-colors hover:bg-[var(--color-border)]"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-subtle)] transition-colors hover:bg-[var(--color-border)]"
       >
         <Download size={15} />
       </a>
@@ -192,7 +192,7 @@ export function PaymentsPanel() {
     <div>
       <div className="flex flex-wrap gap-2 mb-5">
         {(["all", "pending", "verified", "rejected"] as const).map((item) => (
-          <button key={item} onClick={() => setFilter(item)} className={`h-9 px-4 rounded-full text-sm font-bold ${filter === item ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]" : "bg-[var(--color-subtle)]"}`}>
+          <button key={item} onClick={() => setFilter(item)} className={`h-10 px-4 rounded-full text-sm font-bold ${filter === item ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]" : "bg-[var(--color-subtle)]"}`}>
             {item === "all" ? "الكل" : labels[item]}
           </button>
         ))}
@@ -206,18 +206,18 @@ export function PaymentsPanel() {
             </tr></thead>
             <tbody>{payments.map((payment) => (
               <tr key={payment.id} className="border-b border-[var(--color-border)] last:border-0">
-                <td className="p-3"><p className="font-bold">{payment.user.name}</p><p className="text-xs text-[var(--color-muted)]">{payment.user.email}</p></td>
+                <td className="p-3"><p className="font-bold">{payment.user.name}</p><p className="text-sm text-[var(--color-muted)]">{payment.user.email}</p></td>
                 <td className="p-3">{payment.course.title}</td>
                 <td className="p-3 whitespace-nowrap">
                   <p className="font-bold">{Number(payment.amount).toLocaleString("ar-EG")} {payment.currency}</p>
-                  {Number(payment.discount_amount ?? 0) > 0 && <p className="text-xs text-green-600">خصم {Number(payment.discount_amount).toLocaleString("ar-EG")} — {payment.discount_code?.code}</p>}
-                  {Number(payment.discount_amount ?? 0) > 0 && <p className="text-xs text-[var(--color-muted)] line-through">{Number(payment.original_amount).toLocaleString("ar-EG")}</p>}
+                  {Number(payment.discount_amount ?? 0) > 0 && <p className="text-sm text-green-600">خصم {Number(payment.discount_amount).toLocaleString("ar-EG")} — {payment.discount_code?.code}</p>}
+                  {Number(payment.discount_amount ?? 0) > 0 && <p className="text-sm text-[var(--color-muted)] line-through">{Number(payment.original_amount).toLocaleString("ar-EG")}</p>}
                 </td>
                 <td className="p-3 whitespace-nowrap">{payment.method === "instapay" ? "InstaPay" : "Vodafone Cash"}</td>
                 <td className="p-3" dir="ltr">{payment.sender_phone || "—"}</td>
                 <td className="p-3" dir="ltr">{payment.transaction_reference || "—"}</td>
                 <td className="p-3 whitespace-nowrap text-[var(--color-muted)]">{payment.created_at ? new Date(payment.created_at).toLocaleDateString("ar-EG") : "—"}</td>
-                <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[payment.status]}`}>{labels[payment.status]}</span></td>
+                <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-bold ${STATUS_STYLE[payment.status]}`}>{labels[payment.status]}</span></td>
                 <td className="p-3"><ReceiptCell payment={payment} /></td>
               </tr>
             ))}</tbody>

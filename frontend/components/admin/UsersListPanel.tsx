@@ -88,7 +88,7 @@ function AddSubscriberModal({ onClose, onCreated }: { onClose: () => void; onCre
       <form onSubmit={submit} className="my-6 w-full max-w-2xl rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-2xl md:p-8">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div><h2 id="add-subscriber-title" className="text-2xl font-black">إضافة مشترك جديد</h2><p className="mt-1 text-sm text-[var(--color-muted)]">الحساب سيكون مفعّلًا بدون الحاجة إلى OTP.</p></div>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-subtle)]"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="إغلاق" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-subtle)]"><X size={18} /></button>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -199,7 +199,7 @@ export function UsersListPanel({ subscriptionStatus }: { subscriptionStatus: Use
             key={item.value}
             type="button"
             onClick={() => setAccountStatus(item.value)}
-            className={`h-9 rounded-full px-4 text-sm font-bold transition-colors ${
+            className={`h-10 rounded-full px-4 text-sm font-bold transition-colors ${
               accountStatus === item.value
                 ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                 : "bg-[var(--color-subtle)] hover:bg-[var(--color-border)]"
@@ -221,13 +221,13 @@ export function UsersListPanel({ subscriptionStatus }: { subscriptionStatus: Use
             <tbody>
               {users.map((user) => (
                 <tr key={user.id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="px-4 py-3"><div className="flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]"><UserRound size={17} /></span><span><strong className="block">{user.name}</strong><small className="text-[var(--color-muted)]">{user.email}</small></span></div></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]"><UserRound size={17} /></span><span><strong className="block">{user.name}</strong><small className="text-sm text-[var(--color-muted)]">{user.email}</small></span></div></td>
                   <td className="px-4 py-3" dir="ltr">{user.phone || "—"}</td>
                   {showCourses && (
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         {(user.subscriptions ?? []).filter((subscription) => subscription.course).map((subscription) => (
-                          <span key={subscription.id} className="whitespace-nowrap rounded-full bg-[var(--color-primary)]/10 px-2.5 py-1 text-xs font-bold text-[var(--color-primary)]">
+                          <span key={subscription.id} className="whitespace-nowrap rounded-full bg-[var(--color-primary)]/10 px-2.5 py-1 text-sm font-bold text-[var(--color-primary)]">
                             {subscription.course?.title}
                           </span>
                         ))}
@@ -236,8 +236,8 @@ export function UsersListPanel({ subscriptionStatus }: { subscriptionStatus: Use
                   )}
                   <td className="px-4 py-3">{user.subscriptions_count}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-[var(--color-muted)]">{new Date(user.created_at).toLocaleDateString("ar-EG")}</td>
-                  <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.status === "active" ? "bg-green-500/15 text-green-600" : "bg-red-500/15 text-red-500"}`}>{user.status === "active" ? "نشط" : "موقوف"}</span></td>
-                  <td className="px-4 py-3"><div className="flex items-center gap-2 whitespace-nowrap"><button type="button" disabled={busyId === user.id} onClick={() => void toggleStatus(user)} className={`h-8 rounded-full px-3 text-xs font-bold disabled:opacity-50 ${user.status === "active" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600"}`}>{user.status === "active" ? "إيقاف الحساب" : "تفعيل الحساب"}</button><button type="button" disabled={busyId === user.id} onClick={() => void deleteUser(user)} aria-label={`حذف ${user.name}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-red-600 px-3 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"><Trash2 size={13} />حذف</button></div></td>
+                  <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-sm font-bold ${user.status === "active" ? "bg-green-500/15 text-green-600" : "bg-red-500/15 text-red-500"}`}>{user.status === "active" ? "نشط" : "موقوف"}</span></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-2 whitespace-nowrap"><button type="button" disabled={busyId === user.id} onClick={() => void toggleStatus(user)} className={`h-10 rounded-full px-3 text-sm font-bold disabled:opacity-50 ${user.status === "active" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600"}`}>{user.status === "active" ? "إيقاف الحساب" : "تفعيل الحساب"}</button><button type="button" disabled={busyId === user.id} onClick={() => void deleteUser(user)} aria-label={`حذف ${user.name}`} className="inline-flex h-10 items-center gap-1 rounded-full bg-red-600 px-3 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"><Trash2 size={13} />حذف</button></div></td>
                 </tr>
               ))}
             </tbody>
