@@ -29,6 +29,9 @@ export const config = {
       holderName: "محمود الشريف محمد ابراهيم علي",
     },
   },
+  // InstaPay payment link: opens the InstaPay app with this account already selected.
+  // Shown on /payment only after the student picks InstaPay as the payment method.
+  instapayShortcut: "https://ipn.eg/S/mahmoudsherief6/instapay/9njrIY",
 
   // CTA destinations
   whatsappDetails:

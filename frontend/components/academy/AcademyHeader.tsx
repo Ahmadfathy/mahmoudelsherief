@@ -27,30 +27,49 @@ export function AcademyHeader() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-[var(--color-bg)]/90 border-b border-[var(--color-border)]">
       <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
-        <Link
-          to="/academy"
-          className="flex items-center gap-2 font-bold text-lg"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          <GraduationCap size={22} className="text-[var(--color-primary)]" strokeWidth={1.75} />
-          <span className="text-[var(--color-fg)]">{config.brandName} — الأكاديمية</span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Link
+            to="/academy"
+            className="flex min-w-0 items-center gap-2 font-bold text-lg"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            <GraduationCap size={22} className="shrink-0 text-[var(--color-primary)]" strokeWidth={1.75} />
+            {/* Brand name hidden on small phones so the header keeps one line next to the home button. */}
+            <span className="truncate text-[var(--color-fg)]">
+              <span className="hidden sm:inline">{config.brandName} — </span>الأكاديمية
+            </span>
+          </Link>
+          {/* Way back to the main site from every academy page (icon only on mobile). */}
+          <Link
+            to="/"
+            aria-label="العودة للصفحة الرئيسية"
+            title="العودة للصفحة الرئيسية"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-9 sm:px-4 rounded-full border border-[var(--color-border)] text-sm font-bold text-[var(--color-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+          >
+            <Home size={16} strokeWidth={1.75} />
+            <span className="hidden sm:inline">الرئيسية</span>
+          </Link>
+        </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            to={user ? "/dashboard" : "/"}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[var(--color-border)] text-sm font-bold hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
-          >
-            {user ? <LayoutDashboard size={15} strokeWidth={1.75} /> : <Home size={15} strokeWidth={1.75} />}
-            {user ? "لوحة حسابي" : "العودة للرئيسية"}
-          </Link>
-          <Link
-            to={user ? "/dashboard" : "/"}
-            aria-label={user ? "لوحة حسابي" : "العودة للرئيسية"}
-            className="sm:hidden grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
-          >
-            {user ? <LayoutDashboard size={16} strokeWidth={1.75} /> : <Home size={16} strokeWidth={1.75} />}
-          </Link>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {user && (
+            <>
+              <Link
+                to="/dashboard"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[var(--color-border)] text-sm font-bold hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+              >
+                <LayoutDashboard size={15} strokeWidth={1.75} />
+                لوحة حسابي
+              </Link>
+              <Link
+                to="/dashboard"
+                aria-label="لوحة حسابي"
+                className="sm:hidden grid place-items-center w-10 h-10 rounded-full border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors"
+              >
+                <LayoutDashboard size={16} strokeWidth={1.75} />
+              </Link>
+            </>
+          )}
           <ThemeToggle />
 
           <div className="relative" ref={menuRef}>

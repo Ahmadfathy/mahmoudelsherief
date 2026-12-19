@@ -5,7 +5,7 @@ import {
   Sparkles, Landmark, Calendar, Clock, MapPin,
   Infinity as InfinityIcon, RefreshCw, Video, MessageCircle,
   Send, UserPlus, HelpCircle,
-  Copy, Check, Info, ImageUp, X, CheckCircle2, Loader2, CalendarX,
+  Copy, Check, Info, ImageUp, X, CheckCircle2, Loader2, CalendarX, ExternalLink,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { config } from "@/lib/config";
@@ -21,6 +21,7 @@ import { useSubscriptionStatus } from "@/lib/subscription";
 import { trackEvent } from "@/lib/analytics";
 
 type Variant = "online" | "offline";
+type PaymentMethod = "vodafone_cash" | "instapay" | "";
 
 const featureIconMap = {
   Infinity: InfinityIcon,
@@ -180,7 +181,7 @@ function CombinedSummaryCard({ isOffline, course }: { isOffline: boolean; course
   );
 }
 
-function PaymentMethodsBlock() {
+function PaymentMethodsBlock({ method }: { method: PaymentMethod }) {
   const { paymentAccounts } = config;
   // Both methods share the same account (see the note above paymentAccounts in lib/config.ts).
   const sharedNumber = paymentAccounts.vodafone.number;
@@ -243,6 +244,19 @@ function PaymentMethodsBlock() {
             </p>
             <CopyButton text={sharedNumber} label="نسخ الرقم" />
           </div>
+          {/* Shown only once the student has picked InstaPay in the upload form below. */}
+          {method === "instapay" && (
+            <a
+              href={config.instapayShortcut}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("click_instapay_shortcut", { method: "instapay" })}
+              className="mt-4 flex w-full sm:inline-flex sm:w-auto items-center justify-center gap-2 h-12 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-card)]"
+            >
+              <ExternalLink size={18} strokeWidth={2} />
+              افتح إنستاباي مباشرة
+            </a>
+          )}
         </div>
 
         {/* Shared holder — masked */}
@@ -267,7 +281,7 @@ function PaymentMethodsBlock() {
   );
 }
 
-function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant: Variant }) {
+function ActionStepsBlock({ isOffline, variant, method, onMethodChange }: { isOffline: boolean; variant: Variant; method: PaymentMethod; onMethodChange: (method: PaymentMethod) => void }) {
   const { openRegister } = useAuthModal();
   const paymentConfirmationWhatsApp =
     `https://wa.me/${config.whatsappNumber}?text=` +
@@ -299,7 +313,7 @@ function ActionStepsBlock({ isOffline, variant }: { isOffline: boolean; variant:
       icon: ImageUp,
       title: "ارفع إيصال التحويل",
       description: "بعد ما تحوّل المبلغ، اختار طريقة الدفع وارفع صورة الإيصال هنا وهنراجعه ونفعّل اشتراكك.",
-      render: () => <ReceiptUploadForm />,
+      render: () => <ReceiptUploadForm method={method} onMethodChange={onMethodChange} />,
     },
     {
       key: "whatsapp",
@@ -424,14 +438,13 @@ type DiscountPricing = {
  * Direct receipt upload — step 01 of the online variant (restored from before commit 6ceb6ab).
  * Posts to /payments for admin review. Rendered inside its ActionStepsBlock card, so no card chrome here.
  */
-function ReceiptUploadForm() {
+function ReceiptUploadForm({ method, onMethodChange: setMethod }: { method: PaymentMethod; onMethodChange: (method: PaymentMethod) => void }) {
   const [searchParams] = useSearchParams();
   const { courses } = useCourses();
   const { user } = useAuth();
   const { openLogin } = useAuthModal();
   const fieldId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [method, setMethod] = useState<"vodafone_cash" | "instapay" | "">("");
   const [senderPhone, setSenderPhone] = useState("");
   const [reference, setReference] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -723,6 +736,8 @@ export default function Payment() {
   const isAlreadySubscribed = !isOffline && subscription.isSubscribed;
   // No workshop scheduled: show the empty state instead of placeholder workshop details.
   const isOfflineUnavailable = isOffline && !config.offlineWorkshopActive;
+  // Lives here (not in the upload form) so the InstaPay shortcut in the account card can follow it.
+  const [method, setMethod] = useState<PaymentMethod>("");
   // Once per variant: the ref survives StrictMode's dev double-run, and ?type=offline ↔ online counts again.
   const trackedVariant = useRef<Variant | null>(null);
   useEffect(() => {
@@ -811,8 +826,8 @@ export default function Payment() {
 
             {/* Payment methods + action steps */}
             <div className="min-w-0 space-y-10">
-              <PaymentMethodsBlock />
-              <ActionStepsBlock isOffline={isOffline} variant={variant} />
+              <PaymentMethodsBlock method={method} />
+              <ActionStepsBlock isOffline={isOffline} variant={variant} method={method} onMethodChange={setMethod} />
             </div>
 
           </div>
